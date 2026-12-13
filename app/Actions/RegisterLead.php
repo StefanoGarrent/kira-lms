@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
 use App\Support\PhoneNumber;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -13,7 +14,27 @@ use Illuminate\Support\Str;
  */
 class RegisterLead
 {
+    /** Detik maksimal menunggu kiriman lain untuk anak yang sama selesai diproses. */
+    public const LOCK_WAIT_SECONDS = 5;
+
+    public static function lockKey(string $whatsapp, string $childName): string
+    {
+        return 'register-lead:'.$whatsapp.':'.md5(Str::lower(Str::squish($childName)));
+    }
+
+    /**
+     * Kiriman bersamaan untuk anak yang sama (klik ganda, kirim ulang di sinyal lambat) diproses satu per satu,
+     * sehingga kiriman kedua menemukan data pertama dan memperbaruinya.
+     */
     public function handle(array $validated): Lead
+    {
+        $whatsapp = PhoneNumber::normalize($validated['parent_whatsapp']);
+
+        return Cache::lock(self::lockKey($whatsapp, $validated['child_name']), 10)
+            ->block(self::LOCK_WAIT_SECONDS, fn () => $this->store($validated));
+    }
+
+    private function store(array $validated): Lead
     {
         $whatsapp = PhoneNumber::normalize($validated['parent_whatsapp']);
         $childName = Str::squish($validated['child_name']);

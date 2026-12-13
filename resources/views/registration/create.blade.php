@@ -128,7 +128,7 @@
                 @error('consent') <p class="{{ $error }}">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="w-full rounded-full bg-gradient-to-br from-orange-soft to-orange px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-orange/40">
+            <button type="submit" data-disable-on-submit class="w-full rounded-full bg-gradient-to-br from-orange-soft to-orange px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-orange/40">
                 Kirim Pendaftaran
             </button>
         </form>
@@ -143,6 +143,14 @@
             const sync = () => { wrap.hidden = !needsNote.includes(source.value); };
             source.addEventListener('change', sync);
             sync();
+
+            // Cegah kirim ganda: tombol dimatikan setelah formulir dikirim.
+            const form = source.form;
+            form.addEventListener('submit', () => {
+                const button = form.querySelector('[data-disable-on-submit]');
+                button.disabled = true;
+                button.textContent = 'Mengirim...';
+            });
         })();
     </script>
 @endsection

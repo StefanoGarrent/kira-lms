@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Actions\RegisterLead;
 use App\Enums\LeadSource;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Lead;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
@@ -95,6 +98,25 @@ class RegistrationTest extends TestCase
 
         $this->assertSame(1, Lead::count());
         $this->assertSame('ai_smart_life', Lead::first()->entry_class->value);
+    }
+
+    public function test_concurrent_submission_for_same_child_waits_for_lock(): void
+    {
+        $lock = Cache::lock(RegisterLead::lockKey('6281295031000', 'Budi Santoso'), 10);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->expectException(LockTimeoutException::class);
+            app(RegisterLead::class)->handle($this->validData());
+        } finally {
+            $lock->release();
+            $this->assertSame(0, Lead::count());
+        }
+    }
+
+    public function test_submit_button_disables_itself_after_click(): void
+    {
+        $this->get('/daftar')->assertSee('data-disable-on-submit', false);
     }
 
     public function test_honeypot_filled_stores_nothing(): void
