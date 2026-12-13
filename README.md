@@ -83,7 +83,11 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
    ```
 
 6. Setelah deploy pertama berhasil: login di `https://app.academykira.com/panel`, ganti kata sandi,
-   lalu **hapus `INITIAL_ADMIN_PASSWORD` dari `.env`**.
+   lalu **hapus `INITIAL_ADMIN_PASSWORD` dari `.env`**, lalu jalankan ulang workflow (langkah di bawah).
+
+> **Penting:** server menyimpan salinan isi `.env` (cache konfigurasi). Setiap kali `.env` di server
+> diubah, perubahan baru berlaku setelah workflow dijalankan ulang: GitHub → tab **Actions** →
+> **Deploy ke Rumahweb** → **Run workflow** (cabang `main`).
 7. Cek: `https://app.academykira.com/.env` harus **tidak** menampilkan isi file.
 
 Kredensial tidak pernah ditulis di repo; hanya di `.env` server dan GitHub Secrets.

@@ -126,12 +126,25 @@ class RegistrationTest extends TestCase
         $this->assertSame(0, Lead::count());
     }
 
-    public function test_rate_limited_after_five_attempts(): void
+    public function test_rate_limited_after_five_attempts_for_same_number(): void
     {
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/daftar', $this->validData(['parent_whatsapp' => '08129503100'.$i]));
+            $this->post('/daftar', $this->validData());
         }
-        $this->post('/daftar', $this->validData(['parent_whatsapp' => '081295031009']))->assertStatus(429);
+        $this->post('/daftar', $this->validData())
+            ->assertStatus(429)
+            ->assertSee('Terlalu banyak percobaan')
+            ->assertSee('/daftar', false);
+    }
+
+    public function test_many_parents_on_same_network_are_not_blocked(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/daftar', $this->validData([
+                'parent_whatsapp' => '08129503'.str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+            ]))->assertRedirect(route('registration.thanks'));
+        }
+        $this->assertSame(10, Lead::count());
     }
 
     public function test_source_note_required_for_other_and_school(): void

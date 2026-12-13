@@ -22,7 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Formulir pendaftaran publik: maksimal 5 kiriman per menit per IP.
-        RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        // Formulir pendaftaran publik: maksimal 5 kiriman per menit untuk nomor WA yang sama, dan 30 per menit
+        // per IP. Banyak orang tua bisa berbagi satu IP (jaringan seluler/wifi sekolah), jadi batas IP dibuat longgar.
+        RateLimiter::for('registration', fn (Request $request) => [
+            Limit::perMinute(5)->by('wa:'.$request->ip().'|'.preg_replace('/\D+/', '', (string) $request->input('parent_whatsapp'))),
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+        ]);
     }
 }
