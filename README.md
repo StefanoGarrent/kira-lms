@@ -26,6 +26,64 @@ Database lokal: `kira_lms` (aplikasi) dan `kira_lms_test` (tes), user `root` tan
 php artisan test
 ```
 
-## Deploy
+## Deploy (Rumahweb, tanpa SSH)
 
-Lihat bagian "Persiapan server sekali jalan" (ditambahkan pada Task 6) dan `.github/workflows/deploy.yml`.
+Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
+
+1. Tes di GitHub Actions (PHP 8.4 + MySQL 8).
+2. `composer install --no-dev` dan `npm run build`.
+3. Upload seluruh aplikasi (termasuk `vendor/` dan `public/build/`) lewat FTPS ke folder subdomain.
+   File `deploy/root.htaccess` dipasang sebagai `.htaccess` di akar folder, sehingga semua permintaan
+   dilayani dari `public/` dan `.env`, `vendor/`, `storage/` tidak bisa dibuka dari browser.
+4. Memanggil `POST https://app.academykira.com/_ops/deploy` dengan header `X-Deploy-Token`:
+   menjalankan migrasi, membuat Admin pertama bila belum ada, lalu `optimize`.
+   Tanpa token yang cocok, endpoint ini membalas 404.
+
+### Secrets GitHub (Settings → Secrets and variables → Actions)
+
+| Nama | Isi |
+|---|---|
+| `FTP_SERVER` | `ftp.academykira.com` |
+| `FTP_USERNAME` | akun FTP khusus folder subdomain aplikasi |
+| `FTP_PASSWORD` | sandi akun FTP tersebut |
+| `DEPLOY_TOKEN` | string acak panjang (sama persis dengan `DEPLOY_TOKEN` di `.env` server) |
+
+### Persiapan server sekali jalan (DirectAdmin)
+
+1. **Subdomain** `app.academykira.com` dibuat, PHP diatur ke **8.4** lewat *Per Domain Settings*.
+   Pastikan ekstensi aktif: `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `fileinfo`, `zip`, `gd`, `openssl`.
+2. **Database MySQL** + user-nya dibuat.
+3. **Akun FTP** khusus folder subdomain dibuat (folder akarnya = folder subdomain).
+4. **SSL** untuk subdomain diaktifkan (Let's Encrypt di DirectAdmin).
+5. **`.env` produksi** dibuat lewat File Manager di akar folder subdomain, berisi:
+
+   ```
+   APP_NAME="KIRA Academy"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://app.academykira.com
+   APP_KEY=            # buat di laptop: php artisan key:generate --show
+   APP_LOCALE=id
+
+   DB_CONNECTION=mysql
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_DATABASE=        # nama database dari langkah 2
+   DB_USERNAME=
+   DB_PASSWORD=
+
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   LOG_CHANNEL=daily
+
+   DEPLOY_TOKEN=       # sama dengan secret DEPLOY_TOKEN
+   INITIAL_ADMIN_EMAIL=
+   INITIAL_ADMIN_PASSWORD=   # hapus baris ini setelah login pertama
+   ```
+
+6. Setelah deploy pertama berhasil: login di `https://app.academykira.com/panel`, ganti kata sandi,
+   lalu **hapus `INITIAL_ADMIN_PASSWORD` dari `.env`**.
+7. Cek: `https://app.academykira.com/.env` harus **tidak** menampilkan isi file.
+
+Kredensial tidak pernah ditulis di repo; hanya di `.env` server dan GitHub Secrets.

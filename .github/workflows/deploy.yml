@@ -1,0 +1,97 @@
+# Deploy otomatis ke Rumahweb (app.academykira.com) tanpa SSH.
+# Alur: tes (MySQL, PHP 8.4) → composer --no-dev + build aset → upload FTPS → panggil /_ops/deploy (migrasi).
+# Secrets repo: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (akun FTP khusus folder subdomain), DEPLOY_TOKEN.
+name: Deploy ke Rumahweb
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-app-rumahweb
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: kira_lms_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, bcmath, pdo_mysql, zip, gd, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PASSWORD: root
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, bcmath, pdo_mysql, zip, gd, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - name: Siapkan .htaccess akar subdomain dan folder storage
+        run: |
+          cp deploy/root.htaccess .htaccess
+          for d in storage/logs storage/framework/sessions storage/framework/views storage/framework/cache/data storage/app/public bootstrap/cache; do
+            mkdir -p "$d" && touch "$d/.keep"
+          done
+      - name: Upload ke folder subdomain
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .superpowers/**
+            node_modules/**
+            tests/**
+            docs/**
+            deploy/**
+            .env
+            .env.*
+      - name: Jalankan migrasi di server
+        run: |
+          curl -fsS -X POST \
+            -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
+            -H "Accept: application/json" \
+            https://app.academykira.com/_ops/deploy
