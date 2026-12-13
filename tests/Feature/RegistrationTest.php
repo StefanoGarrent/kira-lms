@@ -1,0 +1,189 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Actions\RegisterLead;
+use App\Enums\LeadSource;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Lead;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
+use Tests\TestCase;
+
+class RegistrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        RateLimiter::clear('registration');
+    }
+
+    private function validData(array $overrides = []): array
+    {
+        return array_merge([
+            'child_name' => 'Budi Santoso',
+            'child_birth_date' => now()->subYears(9)->toDateString(),
+            'child_school' => 'SDN 05 Kalideres',
+            'child_grade' => 'SD kelas 3',
+            'entry_class' => 'ai_fantasy_zoo',
+            'parent_name' => 'Sri Wahyuni',
+            'parent_whatsapp' => '0812-9503-1000',
+            'parent_email' => 'sri@example.com',
+            'source' => 'media_sosial',
+            'source_note' => null,
+            'consent' => '1',
+            'website' => '',
+        ], $overrides);
+    }
+
+    public function test_form_renders(): void
+    {
+        $response = $this->get('/daftar')->assertOk();
+
+        $response->assertSee('Dari mana Anda mengetahui KIRA?');
+        foreach (LeadSource::cases() as $source) {
+            $response->assertSee($source->label());
+        }
+    }
+
+    public function test_valid_submission_creates_lead_and_redirects(): void
+    {
+        $this->post('/daftar', $this->validData())->assertRedirect(route('registration.thanks'));
+
+        $this->assertSame(1, Lead::count());
+        $lead = Lead::first();
+        $this->assertSame('6281295031000', $lead->parent_whatsapp);
+        $this->assertSame('baru', $lead->status->value);
+        $this->assertNotNull($lead->consent_at);
+    }
+
+    public function test_thanks_page_shows_whatsapp_button(): void
+    {
+        $this->get('/daftar/terima-kasih')->assertOk()->assertSee('https://wa.me/6281295031000');
+    }
+
+    public function test_consent_is_required(): void
+    {
+        $this->post('/daftar', $this->validData(['consent' => null]))->assertSessionHasErrors('consent');
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_invalid_whatsapp_rejected(): void
+    {
+        $this->post('/daftar', $this->validData(['parent_whatsapp' => '12345']))
+            ->assertSessionHasErrors(['parent_whatsapp' => 'Nomor WhatsApp tidak valid.']);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_birth_date_out_of_range_rejected(): void
+    {
+        foreach ([now()->addDay(), now()->subYears(3), now()->subYears(19)] as $date) {
+            $this->post('/daftar', $this->validData(['child_birth_date' => $date->toDateString()]))
+                ->assertSessionHasErrors('child_birth_date');
+        }
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_duplicate_submission_updates_existing_lead(): void
+    {
+        $this->post('/daftar', $this->validData());
+        $this->post('/daftar', $this->validData([
+            'parent_whatsapp' => '+62 812 9503 1000',
+            'child_name' => ' budi santoso ',
+            'entry_class' => 'ai_smart_life',
+        ]))->assertRedirect(route('registration.thanks'));
+
+        $this->assertSame(1, Lead::count());
+        $this->assertSame('ai_smart_life', Lead::first()->entry_class->value);
+    }
+
+    public function test_concurrent_submission_for_same_child_waits_for_lock(): void
+    {
+        $lock = Cache::lock(RegisterLead::lockKey('6281295031000', 'Budi Santoso'), 10);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->expectException(LockTimeoutException::class);
+            app(RegisterLead::class)->handle($this->validData());
+        } finally {
+            $lock->release();
+            $this->assertSame(0, Lead::count());
+        }
+    }
+
+    public function test_array_inputs_get_validation_errors_not_server_error(): void
+    {
+        $this->post('/daftar', $this->validData(['parent_whatsapp' => ['0812'], 'source' => ['lainnya']]))
+            ->assertSessionHasErrors(['parent_whatsapp', 'source']);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_lock_timeout_still_shows_thanks_page(): void
+    {
+        $lock = Cache::lock(RegisterLead::lockKey('6281295031000', 'Budi Santoso'), 30);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->post('/daftar', $this->validData())->assertRedirect(route('registration.thanks'));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function test_submit_button_is_reenabled_when_page_is_restored(): void
+    {
+        $this->get('/daftar')->assertSee("addEventListener('pageshow'", false);
+    }
+
+    public function test_submit_button_disables_itself_after_click(): void
+    {
+        $this->get('/daftar')->assertSee('data-disable-on-submit', false);
+    }
+
+    public function test_honeypot_filled_stores_nothing(): void
+    {
+        $this->post('/daftar', $this->validData(['website' => 'http://spam.example']))
+            ->assertRedirect(route('registration.thanks'));
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_rate_limited_after_five_attempts_for_same_number(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/daftar', $this->validData());
+        }
+        $this->post('/daftar', $this->validData())
+            ->assertStatus(429)
+            ->assertSee('Terlalu banyak percobaan')
+            ->assertSee('/daftar', false);
+    }
+
+    public function test_many_parents_on_same_network_are_not_blocked(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/daftar', $this->validData([
+                'parent_whatsapp' => '08129503'.str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+            ]))->assertRedirect(route('registration.thanks'));
+        }
+        $this->assertSame(10, Lead::count());
+    }
+
+    public function test_source_note_is_dropped_when_source_does_not_need_it(): void
+    {
+        $this->post('/daftar', $this->validData(['source' => 'media_sosial', 'source_note' => 'SDN 05 Kalideres']));
+
+        $this->assertNull(Lead::first()->source_note);
+    }
+
+    public function test_source_note_required_for_other_and_school(): void
+    {
+        foreach (['lainnya', 'kerja_sama_sekolah'] as $source) {
+            $this->post('/daftar', $this->validData(['source' => $source, 'source_note' => '']))
+                ->assertSessionHasErrors('source_note');
+        }
+        $this->assertSame(0, Lead::count());
+    }
+}

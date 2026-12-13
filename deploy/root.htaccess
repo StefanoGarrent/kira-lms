@@ -1,0 +1,24 @@
+# Diunggah sebagai .htaccess di akar folder aplikasi (domains/academykira.com/lms).
+# Docroot lms.academykira.com sudah menunjuk ke public/, jadi file ini hanya lapisan cadangan
+# bila docroot suatu saat diarahkan ke akar folder.
+# Semua permintaan diarahkan ke folder public/, sehingga .env, vendor/, storage/, app/ dll.
+# tidak pernah bisa dibuka langsung dari browser.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Paksa HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Semua permintaan dilayani dari public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Lapisan kedua: tolak file sensitif bila mod_rewrite tidak aktif
+<FilesMatch "^(\.env.*|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes

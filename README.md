@@ -1,58 +1,93 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KIRA Academy · LMS + CRM
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pendaftaran calon siswa (CRM) dan pembelajaran (LMS) KIRA Academy – PT Tirta Widya Pradipta.
+Laravel 13 + Filament + MySQL + Tailwind CSS. Produksi: **https://lms.academykira.com**.
 
-## About Laravel
+Dokumen desain dan rencana kerja ada di `docs/`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Menjalankan di laptop (Laragon)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Butuh PHP 8.3+ (lokal: `C:\laragon\bin\php\php-8.5-Win32-vs17-x64\php.exe`), MySQL 8 Laragon, Node 22+.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+npm install
+copy .env.example .env      # sekali saja, lalu: php artisan key:generate
+php artisan migrate
+npm run build                # atau: npm run dev
+php artisan serve            # buka http://127.0.0.1:8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Database lokal: `kira_lms` (aplikasi) dan `kira_lms_test` (tes), user `root` tanpa sandi.
 
-## Contributing
+## Tes
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+php artisan test
+```
 
-## Code of Conduct
+## Deploy (Rumahweb, tanpa SSH)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
 
-## Security Vulnerabilities
+1. Tes di GitHub Actions (PHP 8.4 + MySQL 8).
+2. `composer install --no-dev` dan `npm run build`.
+3. Upload seluruh aplikasi (termasuk `vendor/` dan `public/build/`) lewat FTPS ke folder subdomain.
+   File `deploy/root.htaccess` dipasang sebagai `.htaccess` di akar folder, sehingga semua permintaan
+   dilayani dari `public/` dan `.env`, `vendor/`, `storage/` tidak bisa dibuka dari browser.
+4. Memanggil `POST https://lms.academykira.com/_ops/deploy` dengan header `X-Deploy-Token`:
+   menjalankan migrasi, membuat Admin pertama bila belum ada, lalu `optimize`.
+   Tanpa token yang cocok, endpoint ini membalas 404.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Secrets GitHub (Settings → Secrets and variables → Actions)
 
-## License
+| Nama | Isi |
+|---|---|
+| `FTP_SERVER` | `ftp.academykira.com` |
+| `FTP_USERNAME` | akun FTP khusus folder subdomain aplikasi |
+| `FTP_PASSWORD` | sandi akun FTP tersebut |
+| `DEPLOY_TOKEN` | string acak panjang (sama persis dengan `DEPLOY_TOKEN` di `.env` server) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Persiapan server sekali jalan (DirectAdmin)
+
+1. **Subdomain** `lms.academykira.com` dibuat, PHP diatur ke **8.4** lewat *Per Domain Settings*.
+   Pastikan ekstensi aktif: `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `fileinfo`, `zip`, `gd`, `openssl`.
+2. **Database MySQL** + user-nya dibuat.
+3. **Akun FTP** khusus folder subdomain dibuat (folder akarnya = folder subdomain).
+4. **SSL** untuk subdomain diaktifkan (Let's Encrypt di DirectAdmin).
+5. **`.env` produksi** dibuat lewat File Manager di akar folder subdomain, berisi:
+
+   ```
+   APP_NAME="KIRA Academy"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://lms.academykira.com
+   APP_KEY=            # buat di laptop: php artisan key:generate --show
+   APP_LOCALE=id
+
+   DB_CONNECTION=mysql
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_DATABASE=        # nama database dari langkah 2
+   DB_USERNAME=
+   DB_PASSWORD=
+
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   LOG_CHANNEL=daily
+
+   DEPLOY_TOKEN=       # sama dengan secret DEPLOY_TOKEN
+   INITIAL_ADMIN_EMAIL=
+   INITIAL_ADMIN_PASSWORD=   # hapus baris ini setelah login pertama
+   ```
+
+6. Setelah deploy pertama berhasil: login di `https://lms.academykira.com/panel`, ganti kata sandi,
+   lalu **hapus `INITIAL_ADMIN_PASSWORD` dari `.env`**, lalu jalankan ulang workflow (langkah di bawah).
+
+> **Penting:** server menyimpan salinan isi `.env` (cache konfigurasi). Setiap kali `.env` di server
+> diubah, perubahan baru berlaku setelah workflow dijalankan ulang: GitHub → tab **Actions** →
+> **Deploy ke Rumahweb** → **Run workflow** (cabang `main`).
+7. Cek: `https://lms.academykira.com/.env` harus **tidak** menampilkan isi file.
+
+Kredensial tidak pernah ditulis di repo; hanya di `.env` server dan GitHub Secrets.

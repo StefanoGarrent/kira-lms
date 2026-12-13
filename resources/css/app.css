@@ -1,9 +1,29 @@
 @import 'tailwindcss';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Token merek KIRA Academy (sama dengan landing page academykira.com) */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-teal: #009b91;
+    --color-teal-dark: #007a72;
+    --color-turquoise: #00bdaa;
+    --color-orange: #ff8a00;
+    --color-orange-soft: #ffb347;
+    --color-aqua: #ddf7f3;
+    --color-ink: #0b3b38;
+    --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    h1, h2, h3, h4 {
+        font-family: var(--font-heading);
+    }
 }
