@@ -9,4 +9,8 @@ return [
 
     // Token untuk endpoint operasional deploy (kosong = endpoint mati).
     'deploy_token' => env('DEPLOY_TOKEN'),
+
+    // Akun Admin pertama (dibuat sekali oleh kira:bootstrap-admin bila tabel users kosong).
+    'initial_admin_email' => env('INITIAL_ADMIN_EMAIL'),
+    'initial_admin_password' => env('INITIAL_ADMIN_PASSWORD'),
 ];
