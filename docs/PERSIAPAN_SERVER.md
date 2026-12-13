@@ -32,6 +32,9 @@ Target tayang: **Selasa, 15 Desember 2026**.
 
 ### 4. SSL
 - [x] Sudah tercakup sertifikat Let's Encrypt wildcard `*.academykira.com` (berlaku sampai 10 Maret 2027).
+- [ ] **Domain Setup** → `lms.academykira.com` → centang **Force SSL with https redirect**.
+      (Dicek 2026-12-13: `http://lms.academykira.com` belum dialihkan ke `https://`. Karena docroot
+      langsung ke `public/`, aturan HTTPS di `.htaccess` akar tidak terpakai.)
 
 ---
 
