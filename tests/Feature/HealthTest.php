@@ -15,4 +15,11 @@ class HealthTest extends TestCase
     {
         $this->assertSame('Asia/Jakarta', config('app.timezone'));
     }
+
+    public function test_mysql_tables_use_innodb_engine(): void
+    {
+        // Rumahweb memakai MyISAM sebagai default (batas indeks 1000 byte); migrasi utf8mb4 butuh InnoDB.
+        $this->assertSame('InnoDB', config('database.connections.mysql.engine'));
+        $this->assertSame('InnoDB', config('database.connections.mariadb.engine'));
+    }
 }
