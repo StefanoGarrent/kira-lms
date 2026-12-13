@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Pada Selasa 15 Desember 2026, orang tua bisa mendaftarkan anak lewat `https://app.academykira.com/daftar`, dan staf KIRA melihat serta menindaklanjuti calon siswa di panel staf.
+**Goal:** Pada Selasa 15 Desember 2026, orang tua bisa mendaftarkan anak lewat `https://lms.academykira.com/daftar`, dan staf KIRA melihat serta menindaklanjuti calon siswa di panel staf.
 
 **Architecture:** Satu aplikasi Laravel baru (repo `C:\Garrent\Coding\Job\Mitsindo\Kira-LMS`). Halaman publik memakai Blade + Tailwind (Vite); panel staf memakai Filament di `/panel`. Deploy tanpa SSH: GitHub Actions menjalankan tes, `composer install --no-dev`, build aset, upload FTPS ke folder subdomain, lalu memanggil endpoint operasional bertoken untuk migrasi.
 
@@ -14,7 +14,7 @@
 
 - Produksi memakai **PHP 8.4** (Rumahweb, per domain); lokal memakai Laragon PHP 8.5 (`C:\laragon\bin\php\php-8.5-Win32-vs17-x64\php.exe`) dan MySQL 8.0.30. Jangan pakai fitur yang hanya ada di 8.5.
 - **Tidak ada SSH** di server. Semua `composer`/`artisan` produksi lewat GitHub Actions atau endpoint operasional bertoken.
-- Domain aplikasi: **`app.academykira.com`**. Landing page: `https://academykira.com`.
+- Domain aplikasi: **`lms.academykira.com`**. Landing page: `https://academykira.com`.
 - Merek: Teal `#009B91`, Teal gelap `#007A72`, Turquoise `#00BDAA`, Orange `#FF8A00`, Light Aqua `#DDF7F3`, Ink `#0B3B38`; Montserrat (judul), Poppins (isi); sudut membulat; tanpa animasi berat. Logo dari `C:\Garrent\Coding\Job\Mitsindo\Kira-Academy\src\assets\brand\logo-horizontal.png`.
 - Bahasa antarmuka **Bahasa Indonesia**; nama kode (kelas, kolom) bahasa Inggris.
 - Kanal (urutan tampil): Iklan / Instagram (media sosial), Canvasing, Flyer, Kerja sama sekolah, Lainnya.
@@ -158,27 +158,27 @@ Isi formulir (label Indonesia, urutan ini): Nama anak · Tanggal lahir anak · S
 **Interfaces:**
 - Produces: `POST /_ops/deploy` dengan header `X-Deploy-Token`. Bila `config('kira.deploy_token')` (env `DEPLOY_TOKEN`) kosong atau token tidak cocok (`hash_equals`) → **404**. Bila cocok → menjalankan `migrate --force`, `kira:bootstrap-admin`, `optimize:clear`, `optimize`; respons JSON `{"ok":true}` 200. Dikecualikan dari CSRF; throttle 10/menit.
 - Produces: `deploy/root.htaccess` — semua permintaan dialihkan (rewrite internal) ke `public/`; akses langsung ke `.env`, `vendor/`, `storage/`, `app/`, dll. menghasilkan 404/403.
-- Produces: workflow `deploy.yml` — pemicu push/PR ke `main` + manual. Job `test`: service MySQL 8, PHP 8.4, `composer install`, `npm ci && npm run build`, `php artisan test`. Job `deploy` (hanya push ke `main`): `composer install --no-dev --optimize-autoloader`, build aset, upload FTPS (`SamKirkland/FTP-Deploy-Action`, `protocol: ftps`, exclude `.env`, `.git*`, `node_modules/`, `tests/`, `storage/logs/*`, `storage/framework/sessions/*`), lalu `curl -fsS -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" https://app.academykira.com/_ops/deploy`. Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `DEPLOY_TOKEN`.
+- Produces: workflow `deploy.yml` — pemicu push/PR ke `main` + manual. Job `test`: service MySQL 8, PHP 8.4, `composer install`, `npm ci && npm run build`, `php artisan test`. Job `deploy` (hanya push ke `main`): `composer install --no-dev --optimize-autoloader`, build aset, upload FTPS (`SamKirkland/FTP-Deploy-Action`, `protocol: ftps`, exclude `.env`, `.git*`, `node_modules/`, `tests/`, `storage/logs/*`, `storage/framework/sessions/*`), lalu `curl -fsS -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" https://lms.academykira.com/_ops/deploy`. Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `DEPLOY_TOKEN`.
 
 - [ ] **Step 1:** Tulis `OpsDeployTest`: tanpa header → 404; token salah → 404; `DEPLOY_TOKEN` kosong + header apa pun → 404; token benar → 200 dan tabel `leads` ada. Jalankan → GAGAL.
 - [ ] **Step 2:** Implementasi controller, rute, config. Jalankan → LULUS.
-- [ ] **Step 3:** Tulis workflow dan `root.htaccess`; README bagian "Persiapan server sekali jalan": (a) subdomain `app.academykira.com` PHP 8.4 + cek ekstensi `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `fileinfo`, `zip`, `gd`, `openssl`; (b) DB + user MySQL; (c) akun FTP khusus folder subdomain; (d) pemilik proyek membuat `.env` produksi lewat File Manager (APP_ENV=production, APP_DEBUG=false, APP_URL, APP_KEY dibuat lokal dengan `php artisan key:generate --show`, DB_*, DEPLOY_TOKEN, INITIAL_ADMIN_EMAIL, INITIAL_ADMIN_PASSWORD; hapus INITIAL_ADMIN_PASSWORD setelah login pertama); (e) izin tulis `storage/` & `bootstrap/cache/`; (f) aktifkan SSL subdomain.
+- [ ] **Step 3:** Tulis workflow dan `root.htaccess`; README bagian "Persiapan server sekali jalan": (a) subdomain `lms.academykira.com` PHP 8.4 + cek ekstensi `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `fileinfo`, `zip`, `gd`, `openssl`; (b) DB + user MySQL; (c) akun FTP khusus folder subdomain; (d) pemilik proyek membuat `.env` produksi lewat File Manager (APP_ENV=production, APP_DEBUG=false, APP_URL, APP_KEY dibuat lokal dengan `php artisan key:generate --show`, DB_*, DEPLOY_TOKEN, INITIAL_ADMIN_EMAIL, INITIAL_ADMIN_PASSWORD; hapus INITIAL_ADMIN_PASSWORD setelah login pertama); (e) izin tulis `storage/` & `bootstrap/cache/`; (f) aktifkan SSL subdomain.
 - [ ] **Step 4:** Commit "ci: deploy otomatis ke Rumahweb via FTPS".
 - [ ] **Step 5 (perlu persetujuan pemilik proyek):** Buat repo GitHub privat `kira-lms`, push, pemilik proyek mengisi secrets. Jalankan workflow; pastikan job test hijau dan deploy berhasil.
-- [ ] **Step 6:** Uji produksi: buka `https://app.academykira.com/daftar` di HP, kirim satu pendaftaran uji, pastikan muncul di `/panel`, lalu ubah status lead uji menjadi "Tidak lanjut" dengan catatan "data uji". Cek `https://app.academykira.com/.env` → bukan isi file.
+- [ ] **Step 6:** Uji produksi: buka `https://lms.academykira.com/daftar` di HP, kirim satu pendaftaran uji, pastikan muncul di `/panel`, lalu ubah status lead uji menjadi "Tidak lanjut" dengan catatan "data uji". Cek `https://lms.academykira.com/.env` → bukan isi file.
 
 ### Task 7: Sambungkan tombol "Daftar" di landing page
 
 **Files (repo `Kira-Academy`):**
-- Modify: `src/data/site.ts` (`registerUrl: 'https://app.academykira.com/daftar'`)
+- Modify: `src/data/site.ts` (`registerUrl: 'https://lms.academykira.com/daftar'`)
 - Modify: komponen yang menampilkan teks tombol daftar ("DM kami di Instagram" → "Daftar Sekarang" untuk tombol yang memakai `registerUrl`; tombol Instagram galeri/kontak tetap Instagram)
 - Modify: `tests/e2e/*.spec.ts`, `tests/unit/links.test.ts` yang mengharapkan `registerUrl` = Instagram
-- Modify: `README.md` (contoh domain `app.academykira.com`), `PROGRESS.md`
+- Modify: `README.md` (contoh domain `lms.academykira.com`), `PROGRESS.md`
 
 **Interfaces:**
 - Consumes: URL produksi Task 6 yang sudah lulus uji.
 
-- [ ] **Step 1:** Di cabang baru `feat/daftar-ke-lms`, ubah tes yang mengharapkan tombol daftar → `https://app.academykira.com/daftar` dan teks "Daftar Sekarang"; jalankan `npm test` & `npm run test:e2e` → GAGAL.
+- [ ] **Step 1:** Di cabang baru `feat/daftar-ke-lms`, ubah tes yang mengharapkan tombol daftar → `https://lms.academykira.com/daftar` dan teks "Daftar Sekarang"; jalankan `npm test` & `npm run test:e2e` → GAGAL.
 - [ ] **Step 2:** Ubah `site.ts` dan teks tombol; tes → LULUS.
 - [ ] **Step 3:** Commit, push cabang, buka PR (preview Vercel untuk dicek).
 - [ ] **Step 4 (perlu persetujuan pemilik proyek):** Merge ke `main` → landing page otomatis ter-deploy. Cek tombol di academykira.com membuka formulir.

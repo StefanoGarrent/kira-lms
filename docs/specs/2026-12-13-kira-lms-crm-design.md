@@ -52,7 +52,7 @@ Excel. Fitur akademik lain menyusul sesuai kapan dipakai.
 - **Stack:** PHP Laravel (versi terbaru yang didukung hosting) + MySQL + Tailwind CSS; **Filament**
   sebagai panel staf. Sesuai naskah Pra-TA.
 - **Hosting (dicek pemilik proyek 2026-12-13):** akun Rumahweb (DirectAdmin) yang sama dengan landing
-  page; aplikasi di subdomain **`app.academykira.com`**. PHP 8.2–8.5 tersedia dan bisa diatur per
+  page; aplikasi di subdomain **`lms.academykira.com`**. PHP 8.2–8.5 tersedia dan bisa diatur per
   domain (pakai **8.4** untuk subdomain aplikasi; situs utama tetap). Ekstensi PHP dicek ulang setelah
   pindah ke 8.x. **Tidak ada SSH**: `composer install` dan build aset dijalankan di **GitHub Actions**,
   hasilnya (termasuk `vendor/`) diunggah lewat **FTPS** seperti deploy landing page; migrasi database
@@ -94,7 +94,7 @@ pendaftaran akun mandiri oleh publik.
 
 ### 5.2 Alur inti CRM → LMS (Rilis 1)
 
-1. **Formulir pendaftaran publik** (`app.academykira.com/daftar`, Blade, bermerek KIRA): data anak
+1. **Formulir pendaftaran publik** (`lms.academykira.com/daftar`, Blade, bermerek KIRA): data anak
    (nama, tanggal lahir/usia, sekolah, kelas/jenjang sekolah), data orang tua (nama, WA, email),
    **"Dari mana Anda mengetahui KIRA?"** (iklan/Instagram, canvasing, flyer, kerja sama sekolah,
    lainnya), minat kelas. Setelah kirim: halaman terima kasih + tombol WA admin. Tombol "Daftar" di
@@ -144,7 +144,7 @@ pendaftaran akun mandiri oleh publik.
 
 | Rilis | Target | Isi |
 |---|---|---|
-| **1a** | **Selasa 15 Desember 2026** | Fondasi minimal (Laravel + Filament + tema KIRA, login staf), **formulir pendaftaran publik** (data anak & orang tua, kanal, persetujuan data), daftar calon siswa di panel Admin (lihat, cari, ubah status, catatan tindak lanjut), deploy otomatis ke `app.academykira.com`, tombol "Daftar" di landing page diarahkan ke formulir |
+| **1a** | **Selasa 15 Desember 2026** | Fondasi minimal (Laravel + Filament + tema KIRA, login staf), **formulir pendaftaran publik** (data anak & orang tua, kanal, persetujuan data), daftar calon siswa di panel Admin (lihat, cari, ubah status, catatan tindak lanjut), deploy otomatis ke `lms.academykira.com`, tombol "Daftar" di landing page diarahkan ke formulir |
 | **1b** | Sebelum kelas pertama (paling awal 11 Januari 2027) | Sisa Rilis 1: 6 peran + log aktivitas, data master (jenjang, 17 modul, semester, ruang, kelas), jadwal trial, asesmen & rapor trial, keputusan penempatan, daftar tunggu, konversi menjadi siswa + akun, portal minimal, laporan per kanal |
 | **2** | Minggu-minggu awal semester | Jadwal kelas 13–14 pertemuan, presensi (Hadir/Izin/Sakit/Alpa) + penanda risiko tertinggal, materi per pertemuan (ringan untuk HP), ruang belajar siswa, portal orang tua (jadwal & presensi), notifikasi internal |
 | **3** | Sebelum akhir semester | Penilaian lima aspek + persetujuan + rapor PDF ber-QR + halaman verifikasi, portofolio karya (video kelompok, komentar orang tua, Performance Week), dashboard per peran, notifikasi koreksi Direktur; lalu Black-Box Testing & SUS untuk skripsi |

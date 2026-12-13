@@ -1,4 +1,4 @@
-# Deploy otomatis ke Rumahweb (app.academykira.com) tanpa SSH.
+# Deploy otomatis ke Rumahweb (lms.academykira.com) tanpa SSH.
 # Alur: tes (MySQL, PHP 8.4) → composer --no-dev + build aset → upload FTPS → panggil /_ops/deploy (migrasi).
 # Secrets repo: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (akun FTP khusus folder subdomain), DEPLOY_TOKEN.
 name: Deploy ke Rumahweb
@@ -95,4 +95,4 @@ jobs:
           curl -fsS --max-time 300 --retry 2 --retry-delay 15 -X POST \
             -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
             -H "Accept: application/json" \
-            https://app.academykira.com/_ops/deploy
+            https://lms.academykira.com/_ops/deploy

@@ -1,7 +1,7 @@
 # KIRA Academy · LMS + CRM
 
 Aplikasi pendaftaran calon siswa (CRM) dan pembelajaran (LMS) KIRA Academy – PT Tirta Widya Pradipta.
-Laravel 13 + Filament + MySQL + Tailwind CSS. Produksi: **https://app.academykira.com**.
+Laravel 13 + Filament + MySQL + Tailwind CSS. Produksi: **https://lms.academykira.com**.
 
 Dokumen desain dan rencana kerja ada di `docs/`.
 
@@ -35,7 +35,7 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
 3. Upload seluruh aplikasi (termasuk `vendor/` dan `public/build/`) lewat FTPS ke folder subdomain.
    File `deploy/root.htaccess` dipasang sebagai `.htaccess` di akar folder, sehingga semua permintaan
    dilayani dari `public/` dan `.env`, `vendor/`, `storage/` tidak bisa dibuka dari browser.
-4. Memanggil `POST https://app.academykira.com/_ops/deploy` dengan header `X-Deploy-Token`:
+4. Memanggil `POST https://lms.academykira.com/_ops/deploy` dengan header `X-Deploy-Token`:
    menjalankan migrasi, membuat Admin pertama bila belum ada, lalu `optimize`.
    Tanpa token yang cocok, endpoint ini membalas 404.
 
@@ -50,7 +50,7 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
 
 ### Persiapan server sekali jalan (DirectAdmin)
 
-1. **Subdomain** `app.academykira.com` dibuat, PHP diatur ke **8.4** lewat *Per Domain Settings*.
+1. **Subdomain** `lms.academykira.com` dibuat, PHP diatur ke **8.4** lewat *Per Domain Settings*.
    Pastikan ekstensi aktif: `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `fileinfo`, `zip`, `gd`, `openssl`.
 2. **Database MySQL** + user-nya dibuat.
 3. **Akun FTP** khusus folder subdomain dibuat (folder akarnya = folder subdomain).
@@ -61,7 +61,7 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
    APP_NAME="KIRA Academy"
    APP_ENV=production
    APP_DEBUG=false
-   APP_URL=https://app.academykira.com
+   APP_URL=https://lms.academykira.com
    APP_KEY=            # buat di laptop: php artisan key:generate --show
    APP_LOCALE=id
 
@@ -82,12 +82,12 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
    INITIAL_ADMIN_PASSWORD=   # hapus baris ini setelah login pertama
    ```
 
-6. Setelah deploy pertama berhasil: login di `https://app.academykira.com/panel`, ganti kata sandi,
+6. Setelah deploy pertama berhasil: login di `https://lms.academykira.com/panel`, ganti kata sandi,
    lalu **hapus `INITIAL_ADMIN_PASSWORD` dari `.env`**, lalu jalankan ulang workflow (langkah di bawah).
 
 > **Penting:** server menyimpan salinan isi `.env` (cache konfigurasi). Setiap kali `.env` di server
 > diubah, perubahan baru berlaku setelah workflow dijalankan ulang: GitHub → tab **Actions** →
 > **Deploy ke Rumahweb** → **Run workflow** (cabang `main`).
-7. Cek: `https://app.academykira.com/.env` harus **tidak** menampilkan isi file.
+7. Cek: `https://lms.academykira.com/.env` harus **tidak** menampilkan isi file.
 
 Kredensial tidak pernah ditulis di repo; hanya di `.env` server dan GitHub Secrets.
