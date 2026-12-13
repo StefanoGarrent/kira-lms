@@ -46,6 +46,16 @@ class Lead extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Keterangan kanal hanya berlaku untuk "Kerja sama sekolah" dan "Lainnya".
+        static::saving(function (Lead $lead) {
+            if (! $lead->source?->needsNote()) {
+                $lead->source_note = null;
+            }
+        });
+    }
+
     public function followUps(): HasMany
     {
         return $this->hasMany(LeadFollowUp::class)->latest('contacted_at');

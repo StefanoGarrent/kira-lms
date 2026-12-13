@@ -48,7 +48,8 @@ jobs:
 
   deploy:
     needs: test
-    if: github.event_name != 'pull_request'
+    # Hanya main yang boleh tayang (termasuk saat dijalankan manual lewat Run workflow).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,7 +92,7 @@ jobs:
             .env.*
       - name: Jalankan migrasi di server
         run: |
-          curl -fsS -X POST \
+          curl -fsS --max-time 300 --retry 2 --retry-delay 15 -X POST \
             -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
             -H "Accept: application/json" \
             https://app.academykira.com/_ops/deploy

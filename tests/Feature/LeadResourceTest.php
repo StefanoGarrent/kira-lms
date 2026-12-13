@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\Leads\LeadResource;
@@ -73,6 +74,21 @@ class LeadResourceTest extends TestCase
         $followUp = $lead->followUps()->first();
         $this->assertNotNull($followUp);
         $this->assertSame($this->staff->id, $followUp->user_id);
+    }
+
+    public function test_editing_source_to_social_media_clears_source_note(): void
+    {
+        $lead = Lead::factory()->create([
+            'source' => LeadSource::SchoolPartnership,
+            'source_note' => 'SDN 05 Kalideres',
+        ]);
+
+        Livewire::test(EditLead::class, ['record' => $lead->getRouteKey()])
+            ->fillForm(['source' => LeadSource::SocialMedia->value])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($lead->fresh()->source_note);
     }
 
     public function test_leads_cannot_be_deleted(): void

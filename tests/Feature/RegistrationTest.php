@@ -147,6 +147,13 @@ class RegistrationTest extends TestCase
         $this->assertSame(10, Lead::count());
     }
 
+    public function test_source_note_is_dropped_when_source_does_not_need_it(): void
+    {
+        $this->post('/daftar', $this->validData(['source' => 'media_sosial', 'source_note' => 'SDN 05 Kalideres']));
+
+        $this->assertNull(Lead::first()->source_note);
+    }
+
     public function test_source_note_required_for_other_and_school(): void
     {
         foreach (['lainnya', 'kerja_sama_sekolah'] as $source) {
