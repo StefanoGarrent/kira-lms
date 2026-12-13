@@ -25,4 +25,19 @@ final class PhoneNumber
 
         return $digits;
     }
+
+    /**
+     * Mengubah potongan nomor yang diketik staf (mis. "0812-9503") menjadi potongan format tersimpan
+     * ("628129503") untuk pencarian. Null bila tidak berisi angka.
+     */
+    public static function searchFragment(string $search): ?string
+    {
+        $digits = preg_replace('/\D+/', '', $search) ?? '';
+
+        if ($digits === '') {
+            return null;
+        }
+
+        return str_starts_with($digits, '0') ? '62'.substr($digits, 1) : $digits;
+    }
 }

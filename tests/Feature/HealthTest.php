@@ -10,4 +10,9 @@ class HealthTest extends TestCase
     {
         $this->get('/')->assertRedirect('/daftar');
     }
+
+    public function test_application_uses_jakarta_time(): void
+    {
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+    }
 }
