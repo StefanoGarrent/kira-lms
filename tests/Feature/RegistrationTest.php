@@ -114,6 +114,30 @@ class RegistrationTest extends TestCase
         }
     }
 
+    public function test_array_inputs_get_validation_errors_not_server_error(): void
+    {
+        $this->post('/daftar', $this->validData(['parent_whatsapp' => ['0812'], 'source' => ['lainnya']]))
+            ->assertSessionHasErrors(['parent_whatsapp', 'source']);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_lock_timeout_still_shows_thanks_page(): void
+    {
+        $lock = Cache::lock(RegisterLead::lockKey('6281295031000', 'Budi Santoso'), 30);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->post('/daftar', $this->validData())->assertRedirect(route('registration.thanks'));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function test_submit_button_is_reenabled_when_page_is_restored(): void
+    {
+        $this->get('/daftar')->assertSee("addEventListener('pageshow'", false);
+    }
+
     public function test_submit_button_disables_itself_after_click(): void
     {
         $this->get('/daftar')->assertSee('data-disable-on-submit', false);

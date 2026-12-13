@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('role', 30)->default('admin')->after('password')->index();
+            $table->string('role', 30)->default('orang_tua')->after('password')->index();
             $table->boolean('is_active')->default(true)->after('role');
         });
     }

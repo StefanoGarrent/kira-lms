@@ -58,6 +58,17 @@ class PanelAccessTest extends TestCase
         $this->actingAs($user)->get('/panel')->assertForbidden();
     }
 
+    public function test_user_inserted_without_role_cannot_open_panel(): void
+    {
+        $id = \Illuminate\Support\Facades\DB::table('users')->insertGetId([
+            'name' => 'Tanpa Peran',
+            'email' => 'tanpa-peran@example.com',
+            'password' => bcrypt('rahasia-123456'),
+        ]);
+
+        $this->actingAs(User::find($id))->get('/panel')->assertForbidden();
+    }
+
     public function test_role_labels_are_indonesian(): void
     {
         $this->assertSame('Manajer Operasional', UserRole::OperationsManager->label());

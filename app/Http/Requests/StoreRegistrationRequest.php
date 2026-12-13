@@ -53,11 +53,12 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($this->filled('parent_whatsapp') && PhoneNumber::normalize((string) $this->input('parent_whatsapp')) === null) {
+                $whatsapp = $this->input('parent_whatsapp');
+                if (is_string($whatsapp) && $whatsapp !== '' && PhoneNumber::normalize($whatsapp) === null) {
                     $validator->errors()->add('parent_whatsapp', 'Nomor WhatsApp tidak valid.');
                 }
 
-                $source = LeadSource::tryFrom((string) $this->input('source'));
+                $source = is_string($this->input('source')) ? LeadSource::tryFrom($this->input('source')) : null;
                 if ($source?->needsNote() && blank($this->input('source_note'))) {
                     $validator->errors()->add('source_note', $source === LeadSource::SchoolPartnership
                         ? 'Mohon tuliskan nama sekolahnya.'

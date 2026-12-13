@@ -146,10 +146,16 @@
 
             // Cegah kirim ganda: tombol dimatikan setelah formulir dikirim.
             const form = source.form;
+            const button = form.querySelector('[data-disable-on-submit]');
+            const label = button.textContent;
             form.addEventListener('submit', () => {
-                const button = form.querySelector('[data-disable-on-submit]');
                 button.disabled = true;
                 button.textContent = 'Mengirim...';
+            });
+            // Halaman dibuka lagi lewat tombol Back: aktifkan kembali tombol kirim.
+            window.addEventListener('pageshow', () => {
+                button.disabled = false;
+                button.textContent = label;
             });
         })();
     </script>

@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
 use App\Support\PhoneNumber;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -30,8 +31,21 @@ class RegisterLead
     {
         $whatsapp = PhoneNumber::normalize($validated['parent_whatsapp']);
 
-        return Cache::lock(self::lockKey($whatsapp, $validated['child_name']), 10)
+        return Cache::lock(self::lockKey($whatsapp, $validated['child_name']), 30)
             ->block(self::LOCK_WAIT_SECONDS, fn () => $this->store($validated));
+    }
+
+    /**
+     * Versi untuk formulir publik: bila kiriman lain untuk anak yang sama masih diproses terlalu lama,
+     * kiriman ini dilewati (data pertama yang dipakai). Mengembalikan null dalam kasus itu.
+     */
+    public function handleOrSkip(array $validated): ?Lead
+    {
+        try {
+            return $this->handle($validated);
+        } catch (LockTimeoutException) {
+            return null;
+        }
     }
 
     private function store(array $validated): Lead

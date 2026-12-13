@@ -23,7 +23,7 @@ class RegistrationController extends Controller
     public function store(StoreRegistrationRequest $request, RegisterLead $registerLead): RedirectResponse
     {
         if (! $request->isSpam()) {
-            $registerLead->handle($request->validated());
+            $registerLead->handleOrSkip($request->validated());
         }
 
         return redirect()->route('registration.thanks');
