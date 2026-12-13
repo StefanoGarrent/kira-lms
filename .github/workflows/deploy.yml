@@ -70,26 +70,31 @@ jobs:
           for d in storage/logs storage/framework/sessions storage/framework/views storage/framework/cache/data storage/app/public bootstrap/cache; do
             mkdir -p "$d" && touch "$d/.keep"
           done
+      # Satu file zip, bukan ribuan file satu per satu: unggahan per file lewat FTPS ke shared hosting
+      # lambat dan bisa menggantung. Zip dibongkar di server oleh deploy/unzip.php (tanpa Laravel).
+      - name: Bungkus rilis
+        run: |
+          zip -qr release.zip . \
+            -x '.git/*' '.github/*' '.superpowers/*' 'node_modules/*' 'tests/*' 'docs/*' 'deploy/*' \
+               '.env' '.env.*' 'release.zip'
+          ls -lh release.zip
       - name: Upload ke folder subdomain
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./
-          server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .superpowers/**
-            node_modules/**
-            tests/**
-            docs/**
-            deploy/**
-            .env
-            .env.*
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD" > "$RUNNER_TEMP/netrc"
+          for pair in "release.zip:release.zip" "deploy/unzip.php:public/_unzip.php"; do
+            curl -fsS --ssl-reqd --ftp-pasv --ftp-create-dirs --retry 3 --max-time 900 \
+              --netrc-file "$RUNNER_TEMP/netrc" -T "${pair%%:*}" "ftp://$FTP_SERVER/${pair#*:}"
+          done
+          rm -f "$RUNNER_TEMP/netrc"
+      - name: Bongkar rilis di server
+        run: |
+          curl -fsS --max-time 600 -X POST \
+            -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
+            https://lms.academykira.com/_unzip.php
       - name: Jalankan migrasi di server
         run: |
           curl -fsS --max-time 300 -X POST \

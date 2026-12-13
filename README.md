@@ -32,7 +32,9 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`:
 
 1. Tes di GitHub Actions (PHP 8.4 + MySQL 8).
 2. `composer install --no-dev` dan `npm run build`.
-3. Upload seluruh aplikasi (termasuk `vendor/` dan `public/build/`) lewat FTPS ke folder subdomain.
+3. Seluruh aplikasi (termasuk `vendor/` dan `public/build/`) dibungkus menjadi satu `release.zip`,
+   diunggah lewat FTPS bersama `deploy/unzip.php` (sebagai `public/_unzip.php`), lalu dibongkar di server
+   dengan memanggil skrip itu memakai `X-Deploy-Token`. Skrip dan zip terhapus sendiri setelah berhasil.
    File `deploy/root.htaccess` dipasang sebagai `.htaccess` di akar folder, sehingga semua permintaan
    dilayani dari `public/` dan `.env`, `vendor/`, `storage/` tidak bisa dibuka dari browser.
 4. Memanggil `POST https://lms.academykira.com/_ops/deploy` dengan header `X-Deploy-Token`:
