@@ -14,6 +14,13 @@
             <a href="{{ config('kira.landing_url') }}" class="inline-flex">
                 <img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="h-9 w-auto">
             </a>
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="flex items-center gap-3 text-sm">
+                    @csrf
+                    <span class="hidden text-ink/70 sm:inline">{{ auth()->user()->name }}</span>
+                    <button type="submit" class="rounded-full border border-ink/20 px-4 py-1.5 font-medium hover:bg-aqua">Keluar</button>
+                </form>
+            @endauth
         </div>
     </header>
 

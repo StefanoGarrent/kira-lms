@@ -1,4 +1,4 @@
-@extends('layouts.public', ['title' => 'Daftar Trial Class'])
+@extends('layouts.public', ['title' => 'Formulir Pendaftaran'])
 
 @php
     $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
@@ -9,10 +9,11 @@
 @section('content')
     <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
         <p class="text-sm font-semibold uppercase tracking-wide text-orange">Pendaftaran calon siswa</p>
-        <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Daftarkan anak untuk Trial Class</h1>
+        <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Daftarkan anak di KIRA Academy</h1>
         <p class="mt-2 text-ink/70">
-            Isi data di bawah ini. Admin KIRA Academy akan menghubungi Anda lewat WhatsApp untuk menjadwalkan
-            trial class.
+            Isi data di bawah ini. Admin KIRA Academy akan memeriksa pendaftaran Anda. Hasilnya bisa dilihat di
+            halaman <a href="{{ route('status.show') }}" class="font-semibold text-teal underline">Cek Status</a>
+            dengan email yang Anda isi.
         </p>
 
         @if ($errors->any())
@@ -64,6 +65,13 @@
                 </div>
 
                 <div>
+                    <label for="child_email" class="{{ $label }}">Email anak</label>
+                    <input id="child_email" name="child_email" type="email" value="{{ old('child_email') }}" class="{{ $input }}" autocomplete="off" required>
+                    <p class="mt-1 text-sm text-ink/60">Wajib diisi, dipakai anak untuk masuk ke LMS. Harus berbeda dari email orang tua.</p>
+                    @error('child_email') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
                     <span class="{{ $label }}">Kelas yang diminati</span>
                     <div class="mt-2 grid gap-2 sm:grid-cols-2">
                         @foreach ($entryClasses as $value => $text)
@@ -93,8 +101,8 @@
                         @error('parent_whatsapp') <p class="{{ $error }}">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="parent_email" class="{{ $label }}">Email <span class="text-ink/50">(opsional)</span></label>
-                        <input id="parent_email" name="parent_email" type="email" value="{{ old('parent_email') }}" class="{{ $input }}" autocomplete="email">
+                        <label for="parent_email" class="{{ $label }}">Email orang tua</label>
+                        <input id="parent_email" name="parent_email" type="email" value="{{ old('parent_email') }}" class="{{ $input }}" autocomplete="email" required>
                         @error('parent_email') <p class="{{ $error }}">{{ $message }}</p> @enderror
                     </div>
                 </div>

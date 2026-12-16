@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
+        $middleware->redirectUsersTo(fn (Request $request) => \App\Http\Controllers\LoginController::homeFor($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

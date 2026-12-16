@@ -36,6 +36,12 @@ class LeadForm
                             ->label('Kelas di sekolah')
                             ->options(array_combine(StoreRegistrationRequest::GRADES, StoreRegistrationRequest::GRADES))
                             ->required(),
+                        TextInput::make('child_email')
+                            ->label('Email anak')
+                            ->email()
+                            ->maxLength(150)
+                            ->different('parent_email')
+                            ->helperText('Dipakai anak untuk masuk ke LMS.'),
                         Select::make('entry_class')
                             ->label('Kelas yang diminati')
                             ->options(EntryClass::options())
@@ -55,7 +61,7 @@ class LeadForm
                                 }
                             })
                             ->dehydrateStateUsing(fn (?string $state) => $state ? PhoneNumber::normalize($state) : $state),
-                        TextInput::make('parent_email')->label('Email')->email()->maxLength(150),
+                        TextInput::make('parent_email')->label('Email orang tua')->email()->maxLength(150),
                         Select::make('source')
                             ->label('Dari mana mengetahui KIRA')
                             ->options(LeadSource::options())
