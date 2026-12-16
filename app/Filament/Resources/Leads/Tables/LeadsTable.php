@@ -36,9 +36,20 @@ class LeadsTable
                     ->label('Nama anak')
                     ->searchable()
                     ->weight('medium'),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (LeadStatus $state) => $state->label())
+                    ->color(fn (LeadStatus $state) => match ($state) {
+                        LeadStatus::New => 'warning',
+                        LeadStatus::Approved, LeadStatus::Enrolled => 'success',
+                        LeadStatus::Rejected => 'danger',
+                        LeadStatus::Dropped => 'gray',
+                        default => 'primary',
+                    }),
                 TextColumn::make('child_grade')
                     ->label('Kelas di sekolah')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('entry_class')
                     ->label('Minat kelas')
                     ->formatStateUsing(fn (EntryClass $state) => $state->label())
@@ -58,18 +69,7 @@ class LeadsTable
                 TextColumn::make('source')
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())
-                    ->toggleable(),
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (LeadStatus $state) => $state->label())
-                    ->color(fn (LeadStatus $state) => match ($state) {
-                        LeadStatus::New => 'warning',
-                        LeadStatus::Approved, LeadStatus::Enrolled => 'success',
-                        LeadStatus::Rejected => 'danger',
-                        LeadStatus::Dropped => 'gray',
-                        default => 'primary',
-                    }),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')

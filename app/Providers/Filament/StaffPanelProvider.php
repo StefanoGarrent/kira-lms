@@ -38,6 +38,8 @@ class StaffPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->font('Poppins')
+            // Urutan grup menu: yang paling sering dipakai Admin di atas.
+            ->navigationGroups(['Pendaftaran', 'Akademik', 'Laporan', 'Pengaturan'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

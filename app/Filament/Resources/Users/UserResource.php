@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** Akun staf (4 peran internal). Akun siswa & orang tua dikelola di Rilis 1b. */
 class UserResource extends Resource
@@ -30,6 +31,8 @@ class UserResource extends Resource
     protected static ?string $navigationLabel = 'Akun Staf';
 
     protected static ?int $navigationSort = 90;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Pengaturan';
 
     public static function getEloquentQuery(): Builder
     {
