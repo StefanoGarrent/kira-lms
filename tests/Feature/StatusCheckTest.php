@@ -161,4 +161,14 @@ class StatusCheckTest extends TestCase
         $this->assertSame(LeadStatus::New, $lead->status);
         $this->assertNull($lead->rejection_reason);
     }
+
+    public function test_form_and_status_pages_have_back_button_to_choice_page(): void
+    {
+        foreach (['/daftar/formulir', '/status'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('data-back-link', false)
+                ->assertSee('href="'.route('registration.start').'"', false)
+                ->assertSee('Kembali');
+        }
+    }
 }

@@ -7,6 +7,8 @@
 @endphp
 
 @section('content')
+    <x-back-link :href="route('registration.start')" />
+
     <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
         <p class="text-sm font-semibold uppercase tracking-wide text-orange">Pendaftaran KIRA Academy</p>
         <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Cek Status Pendaftaran</h1>
