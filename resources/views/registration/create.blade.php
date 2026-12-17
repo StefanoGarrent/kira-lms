@@ -1,4 +1,4 @@
-@extends('layouts.public', ['title' => 'Formulir Pendaftaran'])
+@extends('layouts.public', ['title' => 'Formulir Pendaftaran', 'width' => 'max-w-4xl'])
 
 @php
     $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
@@ -6,25 +6,28 @@
     $error = 'mt-1 text-sm text-red-600';
 @endphp
 
+@section('hero')
+    <x-page-hero :back="route('registration.start')" eyebrow="Pendaftaran calon siswa" title="Daftarkan anak di KIRA Academy">
+        Isi data di bawah ini. Admin KIRA Academy akan memeriksa pendaftaran Anda. Hasilnya bisa dilihat di
+        halaman <a href="{{ route('status.show') }}" class="font-semibold text-white underline">Cek Status</a>
+        dengan email yang Anda isi.
+    </x-page-hero>
+    <ol class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/90">
+        <li>① Data anak</li>
+        <li>② Data orang tua</li>
+        <li>③ Persetujuan &amp; kirim</li>
+    </ol>
+@endsection
+
 @section('content')
-    <x-back-link :href="route('registration.start')" />
-
-    <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
-        <p class="text-sm font-semibold uppercase tracking-wide text-orange">Pendaftaran calon siswa</p>
-        <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Daftarkan anak di KIRA Academy</h1>
-        <p class="mt-2 text-ink/70">
-            Isi data di bawah ini. Admin KIRA Academy akan memeriksa pendaftaran Anda. Hasilnya bisa dilihat di
-            halaman <a href="{{ route('status.show') }}" class="font-semibold text-teal underline">Cek Status</a>
-            dengan email yang Anda isi.
-        </p>
-
+    <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8 lg:p-10">
         @if ($errors->any())
-            <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+            <div class="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
                 Ada isian yang perlu diperbaiki. Silakan cek bagian yang ditandai merah.
             </div>
         @endif
 
-        <form method="POST" action="{{ route('registration.store') }}" class="mt-6 space-y-8" novalidate>
+        <form method="POST" action="{{ route('registration.store') }}" class="space-y-10" novalidate>
             @csrf
 
             {{-- Kolom jebakan bot: tidak terlihat oleh manusia --}}
@@ -34,18 +37,19 @@
             </div>
 
             <fieldset class="space-y-5">
-                <legend class="text-lg font-semibold text-teal-dark">Data anak</legend>
+                <legend class="text-lg font-semibold text-teal-dark">① Data anak</legend>
 
-                <div>
-                    <label for="child_name" class="{{ $label }}">Nama lengkap anak</label>
-                    <input id="child_name" name="child_name" type="text" value="{{ old('child_name') }}" class="{{ $input }}" autocomplete="off" required>
-                    @error('child_name') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="child_birth_date" class="{{ $label }}">Tanggal lahir anak</label>
-                    <input id="child_birth_date" name="child_birth_date" type="date" value="{{ old('child_birth_date') }}" class="{{ $input }}" required>
-                    @error('child_birth_date') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="child_name" class="{{ $label }}">Nama lengkap anak</label>
+                        <input id="child_name" name="child_name" type="text" value="{{ old('child_name') }}" class="{{ $input }}" autocomplete="off" required>
+                        @error('child_name') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="child_birth_date" class="{{ $label }}">Tanggal lahir anak</label>
+                        <input id="child_birth_date" name="child_birth_date" type="date" value="{{ old('child_birth_date') }}" class="{{ $input }}" required>
+                        @error('child_birth_date') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -75,7 +79,7 @@
 
                 <div>
                     <span class="{{ $label }}">Kelas yang diminati</span>
-                    <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($entryClasses as $value => $text)
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink/15 bg-white px-4 py-3 has-[:checked]:border-teal has-[:checked]:bg-aqua">
                                 <input type="radio" name="entry_class" value="{{ $value }}" class="accent-teal" @checked(old('entry_class') === $value)>
@@ -88,7 +92,7 @@
             </fieldset>
 
             <fieldset class="space-y-5">
-                <legend class="text-lg font-semibold text-teal-dark">Data orang tua / wali</legend>
+                <legend class="text-lg font-semibold text-teal-dark">② Data orang tua / wali</legend>
 
                 <div>
                     <label for="parent_name" class="{{ $label }}">Nama orang tua / wali</label>
@@ -128,6 +132,7 @@
             </fieldset>
 
             <div>
+                <p class="mb-3 text-lg font-semibold text-teal-dark">③ Persetujuan</p>
                 <label class="flex items-start gap-3 rounded-xl bg-aqua p-4">
                     <input type="checkbox" name="consent" value="1" class="mt-1 size-5 accent-teal" @checked(old('consent'))>
                     <span class="text-sm">

@@ -1,16 +1,19 @@
-@extends('layouts.public', ['title' => 'Masuk'])
+@extends('layouts.public', ['title' => 'Masuk', 'width' => 'max-w-xl'])
 
 @php
     $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
     $label = 'block text-sm font-medium text-ink';
 @endphp
 
-@section('content')
-    <div class="mx-auto max-w-md rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
-        <h1 class="text-2xl font-bold text-teal-dark">Masuk ke LMS KIRA Academy</h1>
-        <p class="mt-2 text-ink/70">Untuk siswa, orang tua, dan staf.</p>
+@section('hero')
+    <x-page-hero eyebrow="LMS KIRA Academy" title="Masuk">
+        Untuk siswa, orang tua, dan staf.
+    </x-page-hero>
+@endsection
 
-        <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-5">
+@section('content')
+    <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
+        <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
             @csrf
             <div>
                 <label for="email" class="{{ $label }}">Email</label>

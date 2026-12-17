@@ -7,6 +7,9 @@ return [
     // Landing page resmi.
     'landing_url' => env('KIRA_LANDING_URL', 'https://academykira.com'),
 
+    // Hari pertama kelas reguler (jawaban Pak Andi, 16 Des 2026). Tampil di kotak "Langkah berikutnya".
+    'first_class_date' => env('KIRA_FIRST_CLASS_DATE', '2027-01-11'),
+
     // Token untuk endpoint operasional deploy (kosong = endpoint mati).
     'deploy_token' => env('DEPLOY_TOKEN'),
 

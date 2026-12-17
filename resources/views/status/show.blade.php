@@ -6,19 +6,19 @@
     $secondary = 'rounded-full border-2 border-teal px-6 py-3 text-center font-semibold text-teal hover:bg-aqua';
 @endphp
 
+@section('hero')
+    <x-page-hero :back="route('registration.start')" eyebrow="Pendaftaran KIRA Academy" title="Cek Status Pendaftaran">
+        Masukkan email anak atau email orang tua yang diisi di formulir pendaftaran.
+    </x-page-hero>
+@endsection
+
 @section('content')
-    <x-back-link :href="route('registration.start')" />
-
     <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8">
-        <p class="text-sm font-semibold uppercase tracking-wide text-orange">Pendaftaran KIRA Academy</p>
-        <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Cek Status Pendaftaran</h1>
-        <p class="mt-2 text-ink/70">Masukkan email anak atau email orang tua yang diisi di formulir pendaftaran.</p>
-
         @if (session('notice'))
-            <div class="mt-6 rounded-xl border border-orange/30 bg-orange/5 p-4 text-sm" role="status">{{ session('notice') }}</div>
+            <div class="mb-6 rounded-xl border border-orange/30 bg-orange/5 p-4 text-sm" role="status">{{ session('notice') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('status.check') }}" class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form method="POST" action="{{ route('status.check') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             @csrf
             <div class="flex-1">
                 <label for="email" class="block text-sm font-medium text-ink">Email</label>
