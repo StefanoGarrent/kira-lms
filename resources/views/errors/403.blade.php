@@ -22,7 +22,7 @@
                class="inline-block rounded-full bg-teal px-6 py-3 font-semibold text-white shadow-lg shadow-teal/30 hover:brightness-105">
                 Kembali ke dashboard saya
             </a>
-            <p class="mt-4 text-sm text-ink/70">Ingin masuk dengan akun lain? Klik <span class="font-semibold">Keluar</span> di kanan atas.</p>
+            <p class="mt-4 text-sm text-ink/70">Ingin masuk dengan akun lain? Pilih <span class="font-semibold">Keluar</span> di menu, lalu masuk lagi.</p>
         @else
             <a href="{{ route('login') }}" class="inline-block rounded-full bg-teal px-6 py-3 font-semibold text-white hover:brightness-105">Masuk</a>
         @endif
