@@ -24,6 +24,7 @@ class PortalLayoutTest extends TestCase
             ->assertSee('data-portal-sidebar', false)
             ->assertSee('data-portal-drawer', false)
             ->assertSee('popovertarget="portal-drawer"', false)
+            ->assertSee('data-sidebar-toggle', false)
             ->assertSeeInOrder(['Beranda', 'Jadwal', 'Materi', 'Presensi', 'Tugas &amp; Karya', 'Rapor'], false)
             ->assertSee('Langkah berikutnya')
             ->assertSee('11 Januari 2027');
@@ -38,6 +39,22 @@ class PortalLayoutTest extends TestCase
             ->assertSee('data-portal-sidebar', false)
             ->assertSeeInOrder(['Beranda', 'Jadwal Anak', 'Presensi', 'Rapor', 'Portofolio'], false)
             ->assertSee('Langkah berikutnya');
+    }
+
+    public function test_profile_menu_sits_in_top_header_with_role_and_logout(): void
+    {
+        $student = User::factory()->create(['role' => UserRole::Student, 'name' => 'Rafi Pratama']);
+
+        $html = $this->actingAs($student)->get('/siswa')->assertOk()->getContent();
+
+        $header = str($html)->after('<header')->before('</header>');
+        $this->assertStringContainsString('data-profile-menu', $header);
+        $this->assertStringContainsString('Rafi Pratama', $header);
+        $this->assertStringContainsString('Siswa', $header);
+        $this->assertStringContainsString(route('logout'), $header);
+
+        $sidebar = str($html)->after('data-portal-sidebar')->before('</aside>');
+        $this->assertStringNotContainsString(route('logout'), $sidebar);
     }
 
     public function test_guest_pages_show_public_links_not_portal_menu(): void

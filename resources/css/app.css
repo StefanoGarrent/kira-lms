@@ -8,6 +8,21 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Sidebar portal versi ikon saja ("rail"): selalu di tablet (md sampai lg),
+ * dan di laptop hanya bila pengguna mengecilkannya (kelas .sidebar-collapsed di <html>).
+ */
+@custom-variant rail {
+    @media (width >= 48rem) and (width < 64rem) {
+        @slot;
+    }
+    @media (width >= 64rem) {
+        .sidebar-collapsed & {
+            @slot;
+        }
+    }
+}
+
 /* Token merek KIRA Academy (sama dengan landing page academykira.com) */
 @theme {
     --color-teal: #009b91;

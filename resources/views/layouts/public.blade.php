@@ -7,10 +7,12 @@
     <title>{{ $title ?? 'KIRA Academy' }} · KIRA Academy</title>
     <link rel="icon" type="image/png" href="{{ asset('images/kira-symbol.png') }}">
     @vite(['resources/css/app.css'])
+    <script>if (localStorage.getItem('kira-sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed');</script>
 </head>
 @php
     // Susunan tampilan (keputusan Stefano, 17 Des 2026): siswa dan orang tua memakai menu di sidebar kiri.
-    // Laptop: sidebar penuh. Tablet: sidebar ikon saja. HP: tombol menu membuka laci dari kiri.
+    // Laptop: sidebar penuh, bisa dikecilkan jadi ikon. Tablet: sidebar ikon saja. HP: tombol menu membuka laci dari kiri.
+    // Profil (nama, peran, Keluar) ada di pojok kanan atas.
     // Pengunjung (belum login) dan staf tetap memakai header atas.
     $width = $width ?? 'max-w-3xl';
     $user = auth()->user();
@@ -30,24 +32,32 @@
 <body class="min-h-screen bg-aqua font-body text-ink antialiased">
 @if ($nav)
     <div class="flex min-h-screen">
-        <aside data-portal-sidebar class="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-teal/10 bg-white p-3 md:flex md:w-20 lg:w-64 lg:p-4">
-            <a href="{{ $home }}" class="mb-6 flex h-12 items-center justify-center lg:justify-start lg:px-2">
-                <img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="hidden h-9 w-auto lg:block">
-                <img src="{{ asset('images/kira-symbol.png') }}" alt="KIRA Academy" class="h-9 w-auto lg:hidden">
+        <aside data-portal-sidebar class="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-teal/10 bg-white p-3 transition-[width] md:flex md:w-20 lg:w-64 lg:p-4 rail:w-20 rail:p-3">
+            <a href="{{ $home }}" class="mb-6 flex h-12 items-center justify-center lg:justify-start lg:px-2 rail:justify-center rail:px-0">
+                <img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="hidden h-9 w-auto lg:block rail:hidden">
+                <img src="{{ asset('images/kira-symbol.png') }}" alt="KIRA Academy" class="h-9 w-auto lg:hidden rail:block">
             </a>
             <nav aria-label="Menu utama" class="flex flex-1 flex-col gap-1 overflow-y-auto">
                 @include('layouts._nav-items', ['mode' => 'sidebar'])
             </nav>
-            @include('layouts._account', ['compact' => true])
+            {{-- Hanya di laptop: kecilkan sidebar jadi ikon saja. Pilihan disimpan di browser. --}}
+            <button type="button" data-sidebar-toggle onclick="kiraToggleSidebar()"
+                    class="mt-4 hidden items-center gap-3 rounded-xl border-t border-teal/10 px-3 pt-4 pb-2 text-sm font-medium text-ink/60 hover:text-ink lg:flex rail:justify-center rail:px-0">
+                <x-heroicon-o-chevron-double-left class="h-5 w-5 shrink-0 rail:hidden" aria-hidden="true" />
+                <x-heroicon-o-chevron-double-right class="hidden h-5 w-5 shrink-0 rail:block" aria-hidden="true" />
+                <span class="rail:sr-only">Kecilkan menu</span>
+            </button>
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-teal/10 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+            <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-teal/10 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
                 <button type="button" popovertarget="portal-drawer" aria-label="Buka menu"
-                        class="-ml-1 rounded-lg p-2 text-ink hover:bg-aqua">
+                        class="-ml-1 rounded-lg p-2 text-ink hover:bg-aqua md:hidden">
                     <x-heroicon-o-bars-3 class="h-6 w-6" aria-hidden="true" />
                 </button>
-                <a href="{{ $home }}" class="inline-flex"><img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="h-8 w-auto"></a>
+                <a href="{{ $home }}" class="inline-flex md:hidden"><img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="h-8 w-auto"></a>
+                <div class="flex-1"></div>
+                @include('layouts._profile-menu')
             </header>
 
             @include('layouts._page')
@@ -67,8 +77,23 @@
         <nav aria-label="Menu utama" class="flex flex-1 flex-col gap-1 overflow-y-auto">
             @include('layouts._nav-items', ['mode' => 'drawer'])
         </nav>
-        @include('layouts._account', ['compact' => false])
     </div>
+
+    <script>
+        function kiraToggleSidebar() {
+            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('kira-sidebar', collapsed ? 'collapsed' : 'open');
+            document.querySelector('[data-sidebar-toggle] span').textContent = collapsed ? 'Lebarkan menu' : 'Kecilkan menu';
+        }
+        if (document.documentElement.classList.contains('sidebar-collapsed')) {
+            document.querySelector('[data-sidebar-toggle] span').textContent = 'Lebarkan menu';
+        }
+        // Tutup menu profil saat menekan di luar menu.
+        document.addEventListener('click', (e) => {
+            const menu = document.querySelector('[data-profile-menu]');
+            if (menu?.open && !menu.contains(e.target)) menu.open = false;
+        });
+    </script>
 @else
     <div class="flex min-h-screen flex-col">
         <header class="sticky top-0 z-20 border-b border-teal/10 bg-white/95 backdrop-blur">

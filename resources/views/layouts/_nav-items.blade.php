@@ -1,13 +1,13 @@
 {{--
     Item menu portal. Menu tanpa route belum dibuat: tampil redup dengan label "segera".
-    $mode: 'sidebar' (laptop penuh, tablet ikon saja) atau 'drawer' (laci menu di HP, selalu dengan nama).
+    $mode: 'sidebar' (laptop penuh atau ikon bila dikecilkan, tablet ikon saja) atau 'drawer' (laci menu di HP, selalu dengan nama).
 --}}
 @php
     $compact = $mode === 'sidebar';
     $item = 'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition'
-        . ($compact ? ' md:max-lg:justify-center md:max-lg:px-0' : '');
-    $text = $compact ? 'md:max-lg:sr-only' : '';
-    $badge = 'ml-auto rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide' . ($compact ? ' md:max-lg:hidden' : '');
+        . ($compact ? ' rail:justify-center rail:px-0' : '');
+    $text = $compact ? 'rail:sr-only' : '';
+    $badge = 'ml-auto rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide' . ($compact ? ' rail:hidden' : '');
 @endphp
 @foreach ($nav as [$label, $route, $icon])
     @if ($route)
