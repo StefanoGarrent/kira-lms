@@ -2,11 +2,13 @@
 
 @php
     $user = auth()->user();
-    $staffOnly = request()->is('panel', 'panel/*');
+    $inPanel = request()->is('panel', 'panel/*');
+    $staffOnly = $inPanel && ! $user?->role?->isStaff();
+    $otherRoleMenu = $inPanel && ! $staffOnly;
 @endphp
 
 @section('hero')
-    <x-page-hero eyebrow="Akses ditolak" title="{{ $staffOnly ? 'Halaman ini khusus staf' : 'Anda tidak punya akses ke halaman ini' }}">
+    <x-page-hero eyebrow="Akses ditolak" title="{{ $staffOnly ? 'Halaman ini khusus staf' : ($otherRoleMenu ? 'Menu ini bukan untuk peran Anda' : 'Anda tidak punya akses ke halaman ini') }}">
         @if ($staffOnly)
             Panel Admin hanya untuk staf KIRA Academy. Siswa dan orang tua memakai dashboard masing-masing.
         @else
