@@ -57,6 +57,16 @@ class PortalLayoutTest extends TestCase
         $this->assertStringNotContainsString(route('logout'), $sidebar);
     }
 
+    public function test_login_page_has_brand_art_panel_and_form(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-login-art', false)
+            ->assertSeeInOrder(['Selamat datang', 'Masuk ke akun Anda', 'Email', 'Kata sandi'], false)
+            ->assertSee(route('login.store'), false)
+            ->assertSee(route('status.show'), false);
+    }
+
     public function test_guest_pages_show_public_links_not_portal_menu(): void
     {
         $this->get('/daftar')
