@@ -27,7 +27,7 @@ class StaffPanelProvider extends PanelProvider
             ->default()
             ->id('panel')
             ->path('panel')
-            ->login()
+            // Tanpa ->login(): staf masuk lewat halaman Masuk yang sama dengan siswa dan orang tua (/masuk).
             ->brandName('KIRA Academy')
             ->brandLogo(asset('images/kira-logo.png'))
             ->brandLogoHeight('2.25rem')

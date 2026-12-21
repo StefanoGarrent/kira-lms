@@ -14,7 +14,9 @@ class PanelAccessTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->get('/panel')->assertRedirect('/panel/login');
+        // Satu halaman Masuk untuk semua pengguna (17/21 Des 2026): panel tidak punya login sendiri.
+        $this->get('/panel')->assertRedirect(route('login'));
+        $this->get('/panel/login')->assertNotFound();
     }
 
     public static function staffRoles(): array
