@@ -71,9 +71,11 @@
     backdrop-filter: blur(8px);
 }
 
-/* Kartu, tabel, dan bagian formulir: membulat, tanpa garis tepi keras */
+/* Kartu, tabel, dan bagian formulir: membulat, tanpa garis tepi keras.
+   Section "not-contained" hanya pembungkus tak terlihat (mis. baris kartu ringkasan di Dasbor);
+   tanpa pengecualian ini bayangannya muncul sebagai pita panjang di bawah kartu (22 Des 2026). */
 .fi-ta-ctn,
-.fi-section,
+.fi-section:not(.fi-section-not-contained),
 .fi-wi-stats-overview-stat,
 .fi-in-section {
     border-radius: 1.25rem;
