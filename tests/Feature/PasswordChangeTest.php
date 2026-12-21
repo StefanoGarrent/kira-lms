@@ -36,7 +36,9 @@ class PasswordChangeTest extends TestCase
             ->assertOk()
             ->assertSee('Kata sandi sekarang')
             ->assertSee('Kata sandi baru')
-            ->assertSee('Ulangi kata sandi baru');
+            ->assertSee('Ulangi kata sandi baru')
+            ->assertSee('data-password-art', false)
+            ->assertSee('Keamanan akun');
     }
 
     public function test_guest_is_sent_to_login(): void
@@ -102,7 +104,10 @@ class PasswordChangeTest extends TestCase
             ->assertOk()
             ->assertSee('Ganti kata sandi');
 
-        $this->get(GantiKataSandi::getUrl())->assertOk();
+        $this->get(GantiKataSandi::getUrl())
+            ->assertOk()
+            ->assertSee('data-password-art', false)
+            ->assertSee('Keamanan akun');
     }
 
     public function test_staff_changes_password_in_panel(): void

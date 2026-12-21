@@ -16,9 +16,11 @@ class GantiKataSandi extends EditProfile
 
     protected static ?string $slug = 'kata-sandi';
 
+    protected string $view = 'filament.pages.ganti-kata-sandi';
+
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->inlineLabel(false)->components([
             $this->getCurrentPasswordFormComponent(),
             $this->getPasswordFormComponent(),
             $this->getPasswordConfirmationFormComponent(),
