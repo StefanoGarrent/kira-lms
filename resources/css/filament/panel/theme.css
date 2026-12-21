@@ -97,8 +97,44 @@
 .kira-stat-primary .fi-wi-stats-overview-stat-value { color: var(--primary-600); }
 .kira-stat-danger .fi-wi-stats-overview-stat-value { color: var(--danger-600); }
 
+/* Ikon kartu ringkasan dalam kotak berwarna (mockup Dasbor, 22 Des 2026) */
+.kira-stat .fi-wi-stats-overview-stat-label-ctn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+}
+
 .kira-stat .fi-wi-stats-overview-stat-label-ctn .fi-icon {
-    color: rgb(11 59 56 / 0.35);
+    box-sizing: content-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    color: #1f5fbf;
+    background-color: #e6f0ff;
+}
+
+.kira-stat-warning .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: #e07800; background-color: #fff1e0; }
+.kira-stat-primary .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: var(--primary-600); background-color: #dff4f1; }
+.kira-stat-danger .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: var(--danger-600); background-color: #fde8e8; }
+
+/* Kartu widget Dasbor buatan sendiri: bayangan sama dengan kartu lain */
+.kira-card {
+    box-shadow: 0 8px 24px -16px rgb(11 59 56 / 0.25), 0 0 0 1px rgb(0 155 145 / 0.08);
+}
+
+/* Angka di menu sidebar: pil oranye penuh */
+.fi-sidebar-item .fi-badge {
+    background-color: var(--kira-orange);
+    color: #fff;
+    --tw-ring-color: transparent;
+    border-radius: 9999px;
+}
+
+/* Avatar di bilah atas sedikit lebih besar */
+.fi-topbar .fi-user-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
 }
 
 /* Tab filter status berbentuk pil */
