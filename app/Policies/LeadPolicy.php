@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * Rilis 1a: semua staf aktif boleh melihat, menambah, dan mengubah calon siswa.
- * Hak akses rinci per peran menyusul di Sprint 2 (PB-07).
+ * Hak akses rinci per peran menyusul di Sprint 4 (PB-07).
  * Sprint 2: calon siswa boleh dihapus (bisa dipulihkan, tercatat penghapusnya); tidak dihapus permanen.
  */
 class LeadPolicy

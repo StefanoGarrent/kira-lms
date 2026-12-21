@@ -28,25 +28,21 @@ class LeadsTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('created_at')
-                    ->label('Tgl daftar')
-                    ->dateTime('d M Y H:i')
-                    ->sortable(),
-                TextColumn::make('child_name')
-                    ->label('Nama anak')
-                    ->searchable()
-                    ->weight('medium'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (LeadStatus $state) => $state->label())
                     ->color(fn (LeadStatus $state) => match ($state) {
                         LeadStatus::New => 'warning',
-                        LeadStatus::Approved, LeadStatus::Enrolled => 'success',
+                        LeadStatus::Approved, LeadStatus::Enrolled => 'primary',
                         LeadStatus::Rejected => 'danger',
                         LeadStatus::Dropped => 'gray',
                         default => 'primary',
                     }),
+                TextColumn::make('child_name')
+                    ->label('Nama anak')
+                    ->searchable()
+                    ->weight('medium'),
                 TextColumn::make('child_grade')
                     ->label('Kelas di sekolah')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -70,6 +66,10 @@ class LeadsTable
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->label('Tgl daftar')
+                    ->dateTime('d M Y H:i')
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -90,9 +90,9 @@ class LeadsTable
                 TrashedFilter::make()->label('Data terhapus'),
             ])
             ->recordActions([
-                LeadActions::approve(),
-                LeadActions::reject(),
-                LeadActions::whatsapp(),
+                LeadActions::approve()->button()->size('sm'),
+                LeadActions::reject()->button()->outlined()->size('sm'),
+                LeadActions::whatsapp()->iconButton(),
                 ActionGroup::make([
                     ViewAction::make(),
                     EditAction::make(),

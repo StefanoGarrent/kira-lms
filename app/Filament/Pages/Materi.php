@@ -22,6 +22,6 @@ class Materi extends ComingSoonPage
 
     public function description(): string
     {
-        return 'Materi per pertemuan yang ringan dibuka dari HP. Rencana: Sprint 7.';
+        return 'Materi per pertemuan yang ringan dibuka dari HP. Rencana: Sprint 5.';
     }
 }

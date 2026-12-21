@@ -22,6 +22,6 @@ class PenilaianRapor extends ComingSoonPage
 
     public function description(): string
     {
-        return 'Penilaian lima aspek, persetujuan, dan rapor PDF ber-QR. Rencana: Sprint 9 dan 10.';
+        return 'Penilaian lima aspek, persetujuan, dan rapor PDF ber-QR. Rencana: Sprint 5 dan 6.';
     }
 }

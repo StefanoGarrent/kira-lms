@@ -22,6 +22,6 @@ class Presensi extends ComingSoonPage
 
     public function description(): string
     {
-        return 'Presensi Hadir/Izin/Sakit/Alpa dan penanda siswa berisiko tertinggal. Rencana: Sprint 6.';
+        return 'Presensi Hadir/Izin/Sakit/Alpa dan penanda siswa berisiko tertinggal. Rencana: Sprint 5.';
     }
 }
