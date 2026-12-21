@@ -13,8 +13,8 @@
 @endphp
 
 @section('content')
-    {{-- overflow-x-clip: cahaya latar tidak boleh membuat halaman bisa digeser ke samping. --}}
-    <div class="relative overflow-x-clip py-2">
+    {{-- Cahaya latar boleh melewati tepi konten; pembungkus halaman di layout yang memotongnya di tepi layar (overflow-x-clip). --}}
+    <div class="relative py-2">
         {{-- Aksen latar di belakang kartu. --}}
         <div aria-hidden="true" class="pointer-events-none absolute -top-10 -left-16 h-56 w-56 rounded-full bg-turquoise/25 blur-3xl"></div>
         <div aria-hidden="true" class="pointer-events-none absolute -right-10 -bottom-12 h-64 w-64 rounded-full bg-orange/20 blur-3xl"></div>

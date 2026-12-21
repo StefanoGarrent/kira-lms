@@ -31,7 +31,7 @@
 @endphp
 <body class="min-h-screen bg-aqua font-body text-ink antialiased">
 @if ($nav)
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen overflow-x-clip">
         <aside data-portal-sidebar class="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-teal/10 bg-white p-3 transition-[width] md:flex md:w-20 lg:w-64 lg:p-4 rail:w-20 rail:p-3">
             <a href="{{ $home }}" class="mb-6 flex h-12 items-center justify-center lg:justify-start lg:px-2 rail:justify-center rail:px-0">
                 <img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="hidden h-9 w-auto lg:block rail:hidden">
@@ -95,9 +95,11 @@
         });
     </script>
 @else
-    <div class="flex min-h-screen flex-col">
+    {{-- overflow-x-clip: hiasan latar tidak boleh membuat halaman bisa digeser ke samping. --}}
+    <div class="flex min-h-screen flex-col overflow-x-clip">
         <header class="sticky top-0 z-20 border-b border-teal/10 bg-white/95 backdrop-blur">
-            <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+            {{-- Selebar layar: logo di pojok kiri, menu di pojok kanan. --}}
+            <div class="flex items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
                 <a href="{{ $home }}" class="inline-flex shrink-0">
                     <img src="{{ asset('images/kira-logo.png') }}" alt="KIRA Academy" class="h-9 w-auto">
                 </a>
