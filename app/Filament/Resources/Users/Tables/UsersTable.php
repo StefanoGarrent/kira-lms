@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -22,6 +23,9 @@ class UsersTable
                     ->badge()
                     ->formatStateUsing(fn (UserRole $state) => $state->label()),
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
+            ])
+            ->filters([
+                SelectFilter::make('role')->label('Peran')->options(UserRole::options()),
             ])
             ->recordActions([
                 EditAction::make(),

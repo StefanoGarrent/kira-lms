@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\UserRole;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -17,9 +18,13 @@ class UserForm
             ->components([
                 TextInput::make('name')->label('Nama')->required()->maxLength(100),
                 TextInput::make('email')->label('Email')->email()->required()->unique(ignoreRecord: true),
+                // Peran akun siswa & orang tua tidak bisa diubah (tersambung ke data pendaftaran).
                 Select::make('role')
                     ->label('Peran')
-                    ->options(UserRole::staffOptions())
+                    ->options(fn (?User $record) => $record && ! $record->role?->isStaff()
+                        ? UserRole::options()
+                        : UserRole::staffOptions())
+                    ->disabled(fn (?User $record) => $record && ! $record->role?->isStaff())
                     ->required(),
                 Toggle::make('is_active')
                     ->label('Akun aktif')

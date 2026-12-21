@@ -5,12 +5,12 @@ namespace App\Policies;
 use App\Enums\UserRole;
 use App\Models\User;
 
-/** Akun staf hanya dikelola Admin dan Direktur. Akun tidak dihapus, cukup dinonaktifkan. */
+/** Kelola User hanya untuk Super Admin dan Manajer Akademik & Operasional (Sprint Review 2). Akun tidak dihapus, cukup dinonaktifkan. */
 class UserPolicy
 {
     private function manages(User $user): bool
     {
-        return $user->is_active && $user->hasRole(UserRole::Admin, UserRole::Director);
+        return $user->is_active && $user->hasRole(UserRole::Admin, UserRole::OperationsManager);
     }
 
     public function viewAny(User $user): bool
