@@ -1,4 +1,4 @@
-{{-- Profil di pojok kanan atas: avatar dan nama; ditekan untuk melihat peran dan tombol Keluar. --}}
+{{-- Profil di pojok kanan atas: avatar dan nama; ditekan untuk melihat peran, Ganti kata sandi, dan Keluar. --}}
 <details data-profile-menu class="relative">
     <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-aqua [&::-webkit-details-marker]:hidden">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal font-heading text-sm font-bold text-white" aria-hidden="true">
@@ -13,6 +13,10 @@
             <p class="truncate text-sm font-semibold">{{ $user->name }}</p>
             <p class="truncate text-xs text-ink/60">{{ $user->role->label() }} &middot; {{ $user->email }}</p>
         </div>
+        <a href="{{ route('password.edit') }}" class="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink/80 hover:bg-aqua hover:text-ink">
+            <x-heroicon-o-key class="h-5 w-5" aria-hidden="true" />
+            Ganti kata sandi
+        </a>
         <form method="POST" action="{{ route('logout') }}" class="pt-1">
             @csrf
             <button type="submit" class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink/80 hover:bg-aqua hover:text-ink">

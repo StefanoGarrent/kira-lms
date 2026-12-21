@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StatusController;
@@ -31,4 +32,8 @@ Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware('auth')->group(function () {
     Route::get('/siswa', [DashboardController::class, 'student'])->middleware('role:siswa')->name('student.dashboard');
     Route::get('/orang-tua', [DashboardController::class, 'parent'])->middleware('role:orang_tua')->name('parent.dashboard');
+
+    // Ganti kata sandi sendiri (22 Des 2026).
+    Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
 });

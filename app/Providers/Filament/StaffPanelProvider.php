@@ -2,6 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\GantiKataSandi;
+use Filament\Actions\Action;
+use Filament\Support\Icons\Heroicon;
+
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -41,6 +45,11 @@ class StaffPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
+            // Menu avatar: Ganti kata sandi (22 Des 2026).
+            ->profile(GantiKataSandi::class, isSimple: false)
+            ->userMenuItems([
+                'profile' => fn (Action $action) => $action->label('Ganti kata sandi')->icon(Heroicon::OutlinedKey),
+            ])
             // Urutan grup menu: yang paling sering dipakai Admin di atas.
             ->navigationGroups(['Pendaftaran', 'Akademik', 'Laporan', 'Pengaturan'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
