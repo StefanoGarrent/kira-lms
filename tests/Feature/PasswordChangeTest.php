@@ -3,11 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
-use App\Filament\Pages\Auth\GantiKataSandi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Livewire\Livewire;
+use App\Http\Controllers\LoginController;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Ganti kata sandi sendiri untuk semua pengguna (permintaan Stefano, 22 Des 2026). */
@@ -37,8 +37,33 @@ class PasswordChangeTest extends TestCase
             ->assertSee('Kata sandi sekarang')
             ->assertSee('Kata sandi baru')
             ->assertSee('Ulangi kata sandi baru')
-            ->assertSee('data-password-art', false)
-            ->assertSee('Keamanan akun');
+            ->assertSee('data-settings-banner', false)
+            ->assertSee('Pengaturan akun');
+    }
+
+    public static function everyone(): array
+    {
+        return [
+            'siswa' => [UserRole::Student],
+            'orang tua' => [UserRole::Parent],
+            'kepala cabang' => [UserRole::BranchHead],
+            'super admin' => [UserRole::Admin],
+        ];
+    }
+
+    /** Halaman pengaturan berdiri sendiri (Stefano, 22 Des 2026): tanpa sidebar, ada tombol Kembali. */
+    #[DataProvider('everyone')]
+    public function test_settings_page_has_no_sidebar_and_a_back_button(UserRole $role): void
+    {
+        $user = $this->user($role);
+
+        $this->actingAs($user)
+            ->get(route('password.edit'))
+            ->assertOk()
+            ->assertDontSee('data-portal-sidebar', false)
+            ->assertDontSee('data-portal-drawer', false)
+            ->assertSee('data-settings-back', false)
+            ->assertSee('href="'.LoginController::homeFor($user).'"', false);
     }
 
     public function test_guest_is_sent_to_login(): void
@@ -97,52 +122,28 @@ class PasswordChangeTest extends TestCase
         $this->assertTrue(Hash::check('sandi-lama-123', $user->fresh()->password));
     }
 
-    public function test_staff_user_menu_offers_change_password(): void
+    public function test_staff_user_menu_links_to_the_same_page(): void
     {
         $this->actingAs($this->user(UserRole::BranchHead))
             ->get('/panel')
             ->assertOk()
-            ->assertSee('Ganti kata sandi');
-
-        $this->get(GantiKataSandi::getUrl())
-            ->assertOk()
-            ->assertSee('data-password-art', false)
-            ->assertSee('Keamanan akun');
+            ->assertSee('Ganti kata sandi')
+            ->assertSee(route('password.edit'), false);
     }
 
-    public function test_staff_changes_password_in_panel(): void
+    public function test_staff_changes_password_on_the_same_page(): void
     {
         $user = $this->user(UserRole::Instructor);
-        $this->actingAs($user);
 
-        Livewire::test(GantiKataSandi::class)
-            ->assertFormFieldDoesNotExist('email')
-            ->assertFormFieldDoesNotExist('name')
-            ->fillForm([
-                'currentPassword' => 'sandi-lama-123',
+        $this->actingAs($user)
+            ->from(route('password.edit'))
+            ->put(route('password.update'), [
+                'current_password' => 'sandi-lama-123',
                 'password' => 'sandi-baru-456',
-                'passwordConfirmation' => 'sandi-baru-456',
+                'password_confirmation' => 'sandi-baru-456',
             ])
-            ->call('save')
-            ->assertHasNoFormErrors();
+            ->assertRedirect(route('password.edit'));
 
         $this->assertTrue(Hash::check('sandi-baru-456', $user->fresh()->password));
-    }
-
-    public function test_staff_wrong_current_password_is_rejected_in_panel(): void
-    {
-        $user = $this->user(UserRole::Admin);
-        $this->actingAs($user);
-
-        Livewire::test(GantiKataSandi::class)
-            ->fillForm([
-                'currentPassword' => 'salah-sekali-1',
-                'password' => 'sandi-baru-456',
-                'passwordConfirmation' => 'sandi-baru-456',
-            ])
-            ->call('save')
-            ->assertHasFormErrors(['currentPassword']);
-
-        $this->assertTrue(Hash::check('sandi-lama-123', $user->fresh()->password));
     }
 }

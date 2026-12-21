@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
-/** Ganti kata sandi sendiri (siswa dan orang tua; staf memakai halaman yang sama di panel). */
+/** Ganti kata sandi sendiri: satu halaman pengaturan untuk siswa, orang tua, dan staf. */
 class PasswordController extends Controller
 {
     public function edit(): View

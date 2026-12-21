@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Pages\Auth\GantiKataSandi;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 
@@ -45,10 +44,12 @@ class StaffPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
-            // Menu avatar: Ganti kata sandi (22 Des 2026).
-            ->profile(GantiKataSandi::class, isSimple: false)
+            // Menu avatar: Ganti kata sandi di halaman pengaturan yang sama untuk semua pengguna (22 Des 2026).
             ->userMenuItems([
-                'profile' => fn (Action $action) => $action->label('Ganti kata sandi')->icon(Heroicon::OutlinedKey),
+                Action::make('ganti-kata-sandi')
+                    ->label('Ganti kata sandi')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->url(fn (): string => route('password.edit')),
             ])
             // Urutan grup menu: yang paling sering dipakai Admin di atas.
             ->navigationGroups(['Pendaftaran', 'Akademik', 'Laporan', 'Pengaturan'])
