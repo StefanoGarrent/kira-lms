@@ -23,6 +23,9 @@ abstract class ComingSoonPage extends Page
         return parent::canAccess();
     }
 
-    /** Keterangan singkat fitur dan rencana sprintnya. */
-    abstract public function description(): string;
+    /** @return list<string> Fitur yang akan tersedia. */
+    abstract public function features(): array;
+
+    /** Rencana sprint pengerjaan, misalnya "Sprint 3". */
+    abstract public function sprint(): string;
 }

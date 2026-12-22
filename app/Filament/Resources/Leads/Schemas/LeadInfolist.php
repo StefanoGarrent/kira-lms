@@ -62,6 +62,7 @@ class LeadInfolist
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()
+                            ->color(fn (LeadStatus $state) => $state->color())
                             ->formatStateUsing(fn (LeadStatus $state) => $state->label()),
                         TextEntry::make('rejection_reason')
                             ->label('Alasan penolakan')

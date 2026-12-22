@@ -71,7 +71,7 @@
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
             <div class="absolute top-32 -left-16 h-52 w-52 rounded-full bg-turquoise/25 blur-2xl"></div>
             <div class="absolute top-16 -right-20 h-56 w-56 rounded-full border-[24px] border-orange/30"></div>
-            <div class="absolute -right-10 -bottom-20 h-36 w-36 rounded-full bg-orange/85"></div>
+            <div class="absolute -right-10 bottom-0 h-20 w-20 rounded-full bg-orange/85 sm:-bottom-20 sm:h-36 sm:w-36"></div>
             <div class="absolute top-16 left-[12%] h-4 w-4 rounded-full bg-orange"></div>
             <div class="absolute top-10 right-[28%] hidden h-3.5 w-3.5 rotate-12 rounded bg-teal md:block"></div>
             <svg class="absolute bottom-10 left-8 hidden h-14 w-44 text-teal/35 md:block" viewBox="0 0 160 60" fill="none">

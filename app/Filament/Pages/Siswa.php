@@ -20,8 +20,17 @@ class Siswa extends ComingSoonPage
 
     protected static ?int $navigationSort = 2;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Data siswa resmi, nomor induk, dan pembagian kelas. Rencana: Sprint 4.';
+        return [
+            'Data siswa resmi',
+            'Nomor induk',
+            'Pembagian kelas',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 4';
     }
 }

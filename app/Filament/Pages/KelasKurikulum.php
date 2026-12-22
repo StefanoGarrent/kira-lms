@@ -20,8 +20,17 @@ class KelasKurikulum extends ComingSoonPage
 
     protected static ?int $navigationSort = 1;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Jenjang, 17 modul kurikulum, semester, 4 ruang kelas, dan kelas. Rencana: Sprint 3.';
+        return [
+            'Jenjang dan 17 modul kurikulum',
+            'Semester dan 4 ruang kelas',
+            'Daftar kelas',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 3';
     }
 }

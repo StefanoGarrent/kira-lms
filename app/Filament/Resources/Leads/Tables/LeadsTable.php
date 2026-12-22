@@ -34,13 +34,7 @@ class LeadsTable
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (LeadStatus $state) => $state->label())
-                    ->color(fn (LeadStatus $state) => match ($state) {
-                        LeadStatus::New => 'warning',
-                        LeadStatus::Approved, LeadStatus::Enrolled => 'primary',
-                        LeadStatus::Rejected => 'danger',
-                        LeadStatus::Dropped => 'gray',
-                        default => 'primary',
-                    }),
+                    ->color(fn (LeadStatus $state) => $state->color()),
                 TextColumn::make('child_name')
                     ->label('Nama anak')
                     ->description(fn (Lead $record) => $record->entry_class?->label())

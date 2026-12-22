@@ -20,8 +20,16 @@ class Materi extends ComingSoonPage
 
     protected static ?int $navigationSort = 4;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Materi per pertemuan yang ringan dibuka dari HP. Rencana: Sprint 5.';
+        return [
+            'Materi untuk tiap pertemuan',
+            'Ringan dibuka dari HP',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 5';
     }
 }
