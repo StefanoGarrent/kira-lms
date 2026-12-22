@@ -106,6 +106,22 @@ class DashboardTest extends TestCase
             ->assertSee('Kepala Cabang');
     }
 
+    /** Mockup Dasbor: avatar, nama, peran, dan panah dalam satu pil yang membuka menu profil. */
+    public function test_profile_pill_is_the_user_menu_trigger(): void
+    {
+        $html = $this->get('/panel')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/class="fi-user-menu-trigger[^"]*"[^>]*data-topbar-profile.*?Meytilien Cloudian.*?Kepala Cabang.*?<\/button>/s',
+            $html,
+        );
+    }
+
+    public function test_search_field_says_cari_calon_siswa(): void
+    {
+        $this->get('/panel')->assertOk()->assertSee('placeholder="Cari calon siswa"', false);
+    }
+
     public function test_avatar_is_drawn_locally(): void
     {
         $url = Filament::getUserAvatarUrl($this->head);

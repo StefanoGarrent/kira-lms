@@ -1,11 +1,10 @@
-{{-- Bilah atas panel (mockup Dasbor, 22 Des 2026): lonceng calon siswa menunggu persetujuan, nama dan peran. --}}
+{{-- Bilah atas panel (mockup Dasbor, 22 Des 2026): lonceng calon siswa menunggu persetujuan. Pil profil ada di vendor/filament-panels/components/user-menu. --}}
 @php
     use App\Enums\LeadStatus;
     use App\Filament\Resources\Leads\LeadResource;
     use App\Models\Lead;
     use Filament\Support\Icons\Heroicon;
 
-    $user = filament()->auth()->user();
     $waitingCount = Lead::query()->where('status', LeadStatus::New)->count();
     $waiting = Lead::query()->where('status', LeadStatus::New)->latest()->limit(6)->get();
 @endphp
@@ -13,7 +12,7 @@
     <x-filament::dropdown placement="bottom-end" width="xs">
         <x-slot name="trigger">
             <button type="button" data-waiting-bell aria-label="Calon siswa menunggu persetujuan: {{ $waitingCount }}"
-                    class="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#cfe4e1] bg-white text-[#24524e] transition hover:bg-[#eaf8f5]">
+                    class="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#cfe4e1] bg-white text-[#24524e] transition hover:bg-[#eaf8f5]">
                 <x-filament::icon :icon="Heroicon::OutlinedBell" class="h-5 w-5" />
                 @if ($waitingCount > 0)
                     <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff8a00] px-1 text-[11px] font-semibold text-white ring-2 ring-white">{{ $waitingCount }}</span>
@@ -41,9 +40,4 @@
             </a>
         @endif
     </x-filament::dropdown>
-
-    <div data-topbar-profile class="hidden text-right leading-tight sm:block">
-        <p class="max-w-40 truncate text-sm font-semibold text-[#0b3b38]">{{ $user->name }}</p>
-        <p class="text-xs text-[#0b3b38]/60">{{ $user->role->label() }}</p>
-    </div>
 </div>

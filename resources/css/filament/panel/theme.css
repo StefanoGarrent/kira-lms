@@ -131,10 +131,76 @@
     border-radius: 9999px;
 }
 
-/* Avatar di bilah atas sedikit lebih besar */
-.fi-topbar .fi-user-avatar {
-    width: 2.5rem;
-    height: 2.5rem;
+/* Bilah atas mengikuti mockup Dasbor (22 Des 2026):
+   kolom cari berbentuk pil di kiri, lonceng dan pil profil di kanan. */
+.fi-topbar .fi-topbar-end {
+    flex: 1;
+    gap: 0.75rem;
+}
+
+.fi-topbar .fi-global-search-ctn {
+    margin-inline-end: auto;
+    width: 100%;
+    max-width: 22rem;
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    border-radius: 9999px;
+    --tw-ring-color: #cfe4e1;
+    background-color: #fff;
+}
+
+/* Pil profil: avatar, nama, peran, panah */
+.fi-topbar .kira-profile-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+    border: 1px solid #cfe4e1;
+    border-radius: 9999px;
+    background-color: #fff;
+    transition: background-color 150ms;
+
+    &:hover {
+        background-color: #eaf8f5;
+    }
+
+    & .fi-user-avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+}
+
+.kira-profile-pill-text {
+    display: none;
+    flex-direction: column;
+    text-align: start;
+    line-height: 1.2;
+
+    @media (min-width: 640px) {
+        display: flex;
+    }
+}
+
+.kira-profile-pill-name {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0b3b38;
+}
+
+.kira-profile-pill-role {
+    font-size: 0.75rem;
+    color: #7a9996;
+}
+
+.kira-profile-pill-chevron {
+    width: 1rem;
+    height: 1rem;
+    color: #5b8a86;
 }
 
 /* Tab filter status berbentuk pil */
