@@ -50,6 +50,9 @@ class StaffPanelProvider extends PanelProvider
             // Bilah atas (mockup Dasbor, 22 Des 2026): lonceng calon siswa menunggu, nama + peran, avatar oranye lokal.
             ->defaultAvatarProvider(KiraAvatarProvider::class)
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.topbar.bell-and-profile'))
+            // Sidebar HP dan tablet (22 Des 2026): panah tutup di pojok kiri atas, deret ikon saat tertutup di tablet.
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_BEFORE, fn (): View => view('filament.sidebar.close-button'))
+            ->renderHook(PanelsRenderHook::LAYOUT_START, fn (): View => view('filament.sidebar.tablet-rail'))
             // Menu avatar: Ganti kata sandi di halaman pengaturan yang sama untuk semua pengguna (22 Des 2026).
             ->userMenuItems([
                 Action::make('ganti-kata-sandi')
