@@ -27,6 +27,17 @@ enum LeadStatus: string
         };
     }
 
+    /** Warna label status di panel dan portal. */
+    public function color(): string
+    {
+        return match ($this) {
+            self::New => 'warning',
+            self::Rejected => 'danger',
+            self::Dropped => 'gray',
+            default => 'primary',
+        };
+    }
+
     public function isActive(): bool
     {
         return ! in_array($this, [self::Enrolled, self::Dropped], true);

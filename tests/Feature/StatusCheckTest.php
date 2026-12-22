@@ -146,6 +146,7 @@ class StatusCheckTest extends TestCase
         $this->post('/daftar/formulir', [
             'child_name' => 'Rafi Pratama',
             'child_birth_date' => now()->subYears(9)->toDateString(),
+            'child_school' => 'SDN 05 Kalideres', 'parent_domicile' => 'Kalideres, Jakarta Barat',
             'child_grade' => 'SD kelas 3',
             'child_email' => 'rafi@example.com',
             'entry_class' => 'ai_fantasy_zoo',

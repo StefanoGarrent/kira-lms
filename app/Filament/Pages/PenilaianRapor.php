@@ -20,8 +20,17 @@ class PenilaianRapor extends ComingSoonPage
 
     protected static ?int $navigationSort = 5;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Penilaian lima aspek, persetujuan, dan rapor PDF ber-QR. Rencana: Sprint 5 dan 6.';
+        return [
+            'Penilaian lima aspek',
+            'Persetujuan nilai',
+            'Rapor PDF dengan kode QR',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 5 dan 6';
     }
 }

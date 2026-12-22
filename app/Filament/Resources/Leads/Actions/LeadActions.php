@@ -16,7 +16,7 @@ class LeadActions
         return Action::make('approve')
             ->label('Setujui')
             ->icon(Heroicon::OutlinedCheckCircle)
-            ->color('success')
+            ->color('primary')
             ->visible(fn (Lead $record) => $record->status?->canBeApproved() ?? false)
             ->requiresConfirmation()
             ->modalHeading('Setujui pendaftaran?')
@@ -56,7 +56,7 @@ class LeadActions
         return Action::make('whatsapp')
             ->label('Chat WA')
             ->icon(Heroicon::OutlinedChatBubbleLeftRight)
-            ->color('success')
+            ->color('gray')
             ->url(fn (Lead $record) => $record->whatsappUrl(), shouldOpenInNewTab: true);
     }
 }

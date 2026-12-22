@@ -30,6 +30,7 @@ class RegistrationTest extends TestCase
             'child_grade' => 'SD kelas 3',
             'entry_class' => 'ai_fantasy_zoo',
             'parent_name' => 'Sri Wahyuni',
+            'parent_domicile' => 'Kalideres, Jakarta Barat',
             'parent_whatsapp' => '0812-9503-1000',
             'child_email' => 'budi@example.com',
             'parent_email' => 'sri@example.com',
@@ -214,5 +215,41 @@ class RegistrationTest extends TestCase
     public function test_form_shows_child_email_field(): void
     {
         $this->get('/daftar/formulir')->assertSee('name="child_email"', false)->assertSee('name="parent_email"', false);
+    }
+
+    /** Permintaan Stefano, 22 Des 2026: nama sekolah dan domisili wajib diisi. */
+    public function test_school_and_domicile_are_required(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['child_school' => ' ', 'parent_domicile' => '']))
+            ->assertSessionHasErrors([
+                'child_school' => 'Nama sekolah wajib diisi.',
+                'parent_domicile' => 'Domisili wajib diisi.',
+            ]);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_domicile_is_stored_tidily(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['parent_domicile' => '  Menteng,   Jakarta Pusat ']));
+
+        $this->assertSame('Menteng, Jakarta Pusat', Lead::first()->parent_domicile);
+    }
+
+    public function test_form_shows_steps_and_new_fields(): void
+    {
+        $this->get('/daftar/formulir')
+            ->assertSee('data-form-steps', false)
+            ->assertSeeInOrder(['id="data-anak"', 'name="child_school"', 'id="data-orang-tua"', 'name="parent_domicile"', 'id="persetujuan"'], false)
+            ->assertDontSee('(opsional)');
+    }
+
+    public function test_old_choices_and_errors_are_kept_after_failed_submission(): void
+    {
+        $this->from('/daftar/formulir')->followingRedirects()
+            ->post('/daftar/formulir', $this->validData(['parent_domicile' => '', 'source' => 'lainnya', 'source_note' => 'Teman']))
+            ->assertSee('Domisili wajib diisi.')
+            ->assertSee('value="Budi Santoso"', false)
+            ->assertSeeInOrder(['value="ai_fantasy_zoo"', 'checked', 'value="ai_smart_life"'], false)
+            ->assertSee('value="Teman"', false);
     }
 }

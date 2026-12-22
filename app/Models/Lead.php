@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /** Calon siswa (CRM). */
@@ -27,6 +28,7 @@ class Lead extends Model
         'child_email',
         'entry_class',
         'parent_name',
+        'parent_domicile',
         'parent_whatsapp',
         'parent_email',
         'source',
@@ -121,6 +123,37 @@ class Lead extends Model
             'decided_at' => now(),
             'decided_by' => $by->id,
         ])->save();
+    }
+
+    public static function firstClassDate(): Carbon
+    {
+        return Carbon::parse(config('kira.first_class_date'))->locale('id');
+    }
+
+    /**
+     * Tahap dari pendaftaran sampai kelas pertama untuk Beranda siswa dan orang tua.
+     * "Pembagian kelas" tetap menunggu sampai fitur kelas dibuat (Sprint 3 dan 4).
+     *
+     * @return list<array{label: string, done: bool, note: string}>
+     */
+    public function journey(): array
+    {
+        if (! $this->status->allowsAccount()) {
+            return [['label' => 'Pendaftaran disetujui', 'done' => false, 'note' => match ($this->status) {
+                LeadStatus::Rejected => 'Ditolak',
+                LeadStatus::Dropped => 'Tidak dilanjutkan',
+                default => 'Sedang diperiksa admin',
+            }]];
+        }
+
+        $hasAccount = $this->student_user_id !== null;
+
+        return [
+            ['label' => 'Pendaftaran disetujui', 'done' => true, 'note' => 'Sudah selesai'],
+            ['label' => 'Akun LMS dibuat', 'done' => $hasAccount, 'note' => $hasAccount ? 'Sudah selesai' : 'Akun siswa belum dibuat'],
+            ['label' => 'Pembagian kelas', 'done' => false, 'note' => 'Menunggu admin'],
+            ['label' => 'Kelas pertama', 'done' => false, 'note' => self::firstClassDate()->translatedFormat('j F Y')],
+        ];
     }
 
     /** Nama depan anak, satu-satunya data pribadi yang tampil di halaman Cek Status. */

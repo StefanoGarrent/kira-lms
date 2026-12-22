@@ -212,4 +212,31 @@ class LeadResourceTest extends TestCase
             ->assertOk()
             ->assertSee('https://wa.me/6281295031000');
     }
+
+    public function test_view_page_shows_domicile(): void
+    {
+        $lead = Lead::factory()->create(['parent_domicile' => 'Menteng, Jakarta Pusat']);
+
+        Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])
+            ->assertSee('Domisili')
+            ->assertSee('Menteng, Jakarta Pusat');
+    }
+
+    /** Pendaftar dari formulir lama belum punya domisili; staf tetap bisa melengkapi data lain. */
+    public function test_old_lead_without_domicile_can_be_edited(): void
+    {
+        $lead = Lead::factory()->create(['parent_domicile' => null, 'child_school' => null, 'child_email' => null]);
+
+        Livewire::test(EditLead::class, ['record' => $lead->getRouteKey()])
+            ->fillForm(['child_email' => 'anak@example.com'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('anak@example.com', $lead->fresh()->child_email);
+
+        Livewire::test(EditLead::class, ['record' => $lead->getRouteKey()])
+            ->fillForm(['parent_domicile' => 'Kalideres, Jakarta Barat'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('Kalideres, Jakarta Barat', $lead->fresh()->parent_domicile);
+    }
 }

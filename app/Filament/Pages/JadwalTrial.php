@@ -20,8 +20,17 @@ class JadwalTrial extends ComingSoonPage
 
     protected static ?int $navigationSort = 2;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Pengajuan trial dari akun orang tua, persetujuan Admin, dan slot jadwal trial. Rencana: Sprint 3.';
+        return [
+            'Pengajuan trial dari akun orang tua',
+            'Persetujuan admin',
+            'Slot jadwal trial',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 3';
     }
 }

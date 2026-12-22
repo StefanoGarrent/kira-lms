@@ -8,6 +8,7 @@ use App\Enums\LeadStatus;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class LeadInfolist
 {
@@ -16,6 +17,9 @@ class LeadInfolist
         return $schema
             ->components([
                 Section::make('Data anak')
+                    ->icon(Heroicon::OutlinedAcademicCap)
+                    ->description('Profil anak yang didaftarkan')
+                    ->extraAttributes(['class' => 'kira-section'])
                     ->columns(2)
                     ->schema([
                         TextEntry::make('child_name')->label('Nama anak'),
@@ -31,9 +35,13 @@ class LeadInfolist
                             ->formatStateUsing(fn (EntryClass $state) => $state->label()),
                     ]),
                 Section::make('Orang tua / wali')
+                    ->icon(Heroicon::OutlinedUsers)
+                    ->description('Dihubungi lewat WhatsApp')
+                    ->extraAttributes(['class' => 'kira-section kira-section-orange'])
                     ->columns(2)
                     ->schema([
                         TextEntry::make('parent_name')->label('Nama'),
+                        TextEntry::make('parent_domicile')->label('Domisili')->placeholder('-'),
                         TextEntry::make('parent_whatsapp')
                             ->label('WhatsApp')
                             ->url(fn ($state) => 'https://wa.me/'.$state, shouldOpenInNewTab: true)
@@ -45,11 +53,16 @@ class LeadInfolist
                         TextEntry::make('source_note')->label('Keterangan kanal')->placeholder('-'),
                     ]),
                 Section::make('Status')
-                    ->columns(3)
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->description('Keputusan pendaftaran dan akun')
+                    ->extraAttributes(['class' => 'kira-section'])
+                    ->columnSpanFull()
+                    ->columns(4)
                     ->schema([
                         TextEntry::make('status')
                             ->label('Status')
                             ->badge()
+                            ->color(fn (LeadStatus $state) => $state->color())
                             ->formatStateUsing(fn (LeadStatus $state) => $state->label()),
                         TextEntry::make('rejection_reason')
                             ->label('Alasan penolakan')

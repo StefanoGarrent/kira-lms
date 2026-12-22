@@ -98,17 +98,18 @@
     @if ($hasProfileHeader)
         @php
             $item = $itemsBeforeThemeSwitcher['profile'];
-            $itemColor = $item->getColor();
-            $itemIcon = $item->getIcon();
 
             unset($itemsBeforeThemeSwitcher['profile']);
         @endphp
 
         {{ FilamentView::renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE) }}
 
-        <x-filament::dropdown.header :color="$itemColor" :icon="$itemIcon">
-            {{ $item->getLabel() }}
-        </x-filament::dropdown.header>
+        {{-- KIRA: nama, peran, dan email, sama dengan menu profil siswa dan orang tua. --}}
+        <div class="kira-profile-header">
+            <p class="kira-profile-header-name">{{ $userName }}</p>
+            <p class="kira-profile-header-detail">{{ $user->role?->label() }}</p>
+            <p class="kira-profile-header-detail">{{ $user->email }}</p>
+        </div>
 
         {{ FilamentView::renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER) }}
     @endif

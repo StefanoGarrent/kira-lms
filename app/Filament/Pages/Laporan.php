@@ -20,8 +20,16 @@ class Laporan extends ComingSoonPage
 
     protected static ?int $navigationSort = 1;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Jumlah calon siswa per kanal dan ringkasan lain untuk manajemen. Rencana: Sprint 3.';
+        return [
+            'Jumlah calon siswa per kanal',
+            'Ringkasan untuk manajemen',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 3';
     }
 }

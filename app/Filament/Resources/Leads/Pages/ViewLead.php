@@ -17,10 +17,10 @@ class ViewLead extends ViewRecord
     {
         return [
             LeadActions::approve(),
-            LeadActions::reject(),
-            LeadActions::whatsapp(),
-            EditAction::make(),
-            DeleteAction::make()->modalDescription('Data bisa dipulihkan lewat filter "Data terhapus".'),
+            LeadActions::reject()->outlined(),
+            LeadActions::whatsapp()->outlined(),
+            EditAction::make()->color('gray')->outlined(),
+            DeleteAction::make()->outlined()->modalDescription('Data bisa dipulihkan lewat filter "Data terhapus".'),
             RestoreAction::make(),
         ];
     }

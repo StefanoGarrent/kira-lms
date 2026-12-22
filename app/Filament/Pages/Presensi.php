@@ -20,8 +20,16 @@ class Presensi extends ComingSoonPage
 
     protected static ?int $navigationSort = 3;
 
-    public function description(): string
+    public function features(): array
     {
-        return 'Presensi Hadir/Izin/Sakit/Alpa dan penanda siswa berisiko tertinggal. Rencana: Sprint 5.';
+        return [
+            'Catatan Hadir, Izin, Sakit, dan Alpa',
+            'Penanda siswa yang berisiko tertinggal',
+        ];
+    }
+
+    public function sprint(): string
+    {
+        return 'Sprint 5';
     }
 }

@@ -1,32 +1,41 @@
-@extends('layouts.public', ['title' => 'Dashboard Orang Tua', 'width' => 'max-w-6xl'])
+@extends('layouts.public', ['title' => 'Dashboard Orang Tua', 'width' => 'max-w-6xl', 'ground' => true])
 
 @section('content')
-    <div class="grid gap-6 lg:grid-cols-5">
-        <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8 lg:col-span-3">
-            <p class="text-sm font-semibold uppercase tracking-wide text-orange">Dashboard Orang Tua</p>
-            <h1 class="mt-1 text-2xl font-bold text-teal-dark sm:text-3xl">Halo, {{ $user->name }}</h1>
+    <x-portal-banner :title="'Halo, ' . $user->name" text="Pantau perkembangan belajar anak Anda di sini." />
 
-            <h2 class="mt-6 font-semibold text-teal-dark">Anak Anda</h2>
-            <ul class="mt-3 divide-y divide-ink/10 rounded-2xl border border-ink/10">
-                @forelse ($children as $child)
-                    <li class="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
-                        <span class="font-medium">{{ $child->child_name }}</span>
-                        <span class="text-sm text-ink/70">{{ $child->entry_class->label() }} · {{ $child->status->label() }}</span>
-                    </li>
-                @empty
-                    <li class="p-4 text-sm text-ink/70">Belum ada data anak yang terhubung. Silakan hubungi admin.</li>
-                @endforelse
-            </ul>
+    <div class="mt-6 grid gap-6 lg:grid-cols-5">
+        <div class="space-y-4 lg:col-span-3">
+            <h2 class="text-lg font-bold">Anak Anda</h2>
+            @forelse ($children as $child)
+                <article data-child-card class="rounded-3xl border border-teal/10 bg-white p-6 shadow-lg shadow-teal/10">
+                    <div class="mb-5 flex items-center gap-3 border-b border-teal/10 pb-5">
+                        <span aria-hidden="true" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal font-heading font-bold text-white">{{ mb_strtoupper(mb_substr($child->child_name, 0, 1)) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-bold">{{ $child->child_name }}</h3>
+                            <p class="text-sm text-ink/60">{{ $child->entry_class->label() }}</p>
+                        </div>
+                        <span class="shrink-0 rounded-full px-3 py-1 text-sm font-medium {{ match ($child->status->color()) {
+                            'warning' => 'bg-[#fff1e0] text-[#a85a00]',
+                            'danger' => 'bg-[#fde8e8] text-[#9b1c1c]',
+                            'gray' => 'bg-ink/5 text-ink/70',
+                            default => 'bg-[#dff4f1] text-teal-dark',
+                        } }}">{{ $child->status->label() }}</span>
+                    </div>
+                    @include('portal._journey', ['steps' => $child->journey()])
+                </article>
+            @empty
+                <p class="rounded-3xl border border-teal/10 bg-white p-6 text-ink/70 shadow-lg shadow-teal/10">Belum ada data anak yang terhubung. Silakan hubungi admin.</p>
+            @endforelse
         </div>
 
-        <div class="lg:col-span-2">
+        <div class="lg:col-span-2 lg:mt-11">
             @include('portal._next-step', ['message' => 'Jadwal kelas anak akan muncul di sini setelah dibagi admin. Pengajuan kelas trial juga segera tersedia.'])
         </div>
     </div>
 
     @include('portal._summary', ['items' => [
-        'Pertemuan berikutnya' => 'Belum dijadwalkan',
-        'Kehadiran anak' => '–',
-        'Rapor' => 'Akhir semester',
+        ['Pertemuan berikutnya', 'Belum dijadwalkan', 'calendar', 'bg-[#dff4f1] text-teal-dark'],
+        ['Kehadiran anak', 'Belum ada', 'clipboard-document-check', 'bg-[#e6f0ff] text-[#1f5fbf]'],
+        ['Rapor', 'Akhir semester', 'document-text', 'bg-[#fff1e0] text-[#a85a00]'],
     ]])
 @endsection

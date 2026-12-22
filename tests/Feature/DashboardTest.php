@@ -131,11 +131,11 @@ class DashboardTest extends TestCase
     }
 
     /** Kartu ringkasan: 1 kolom di HP, 2 di tablet, 4 di laptop (cek 22 Des 2026). */
-    public function test_stat_cards_use_two_columns_on_tablet(): void
+    public function test_stat_cards_use_two_columns_on_phone_and_tablet(): void
     {
         $columns = (fn () => $this->getColumns())->call(new LeadStatsOverview);
 
-        $this->assertSame(['default' => 1, '@md' => 2, '@3xl' => 4, '!@md' => 2, '!@lg' => 4], $columns);
+        $this->assertSame(['default' => 2, '@3xl' => 4, '!@lg' => 4], $columns);
     }
 
     public function test_search_field_says_cari_calon_siswa(): void

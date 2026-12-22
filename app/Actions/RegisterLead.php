@@ -56,10 +56,11 @@ class RegisterLead
         $attributes = [
             'child_name' => $childName,
             'child_birth_date' => $validated['child_birth_date'],
-            'child_school' => $validated['child_school'] ?? null,
+            'child_school' => Str::squish($validated['child_school']),
             'child_grade' => $validated['child_grade'],
             'entry_class' => $validated['entry_class'],
             'parent_name' => Str::squish($validated['parent_name']),
+            'parent_domicile' => Str::squish($validated['parent_domicile']),
             'parent_whatsapp' => $whatsapp,
             'child_email' => $validated['child_email'] ?? null,
             'parent_email' => $validated['parent_email'] ?? null,

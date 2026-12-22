@@ -1,10 +1,5 @@
 @extends('layouts.public', ['title' => 'Buat Akun'])
 
-@php
-    $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
-    $label = 'block text-sm font-medium text-ink';
-@endphp
-
 @section('hero')
     <x-page-hero :back="route('status.show')" back-label="Kembali ke Cek Status" eyebrow="Akun LMS KIRA Academy" title="Buat Akun">
         Buat kata sandi untuk masuk ke LMS dengan email di bawah ini.
@@ -27,18 +22,12 @@
         <form method="POST" action="{{ route('account.store') }}" class="mt-6 space-y-5">
             @csrf
             <div class="grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label for="password" class="{{ $label }}">Kata sandi <span class="text-ink/50">(minimal 8 karakter)</span></label>
-                    <input id="password" name="password" type="password" class="{{ $input }}" autocomplete="new-password" required>
-                    @error('password') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="password_confirmation" class="{{ $label }}">Ulangi kata sandi</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" class="{{ $input }}" autocomplete="new-password" required>
-                </div>
+                <x-field name="password" label="Kata sandi" icon="lock-closed" type="password" autocomplete="new-password" hint="Minimal 8 karakter." />
+                <x-field name="password_confirmation" label="Ulangi kata sandi" icon="shield-check" type="password" autocomplete="new-password" />
             </div>
-            <button type="submit" class="w-full rounded-full bg-gradient-to-br from-orange-soft to-orange px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-orange/30 hover:brightness-105">
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark focus:outline-none focus:ring-4 focus:ring-teal/40">
                 Buat Akun
+                <x-heroicon-o-arrow-right class="h-5 w-5" aria-hidden="true" />
             </button>
         </form>
     </div>

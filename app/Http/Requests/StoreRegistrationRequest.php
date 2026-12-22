@@ -36,10 +36,11 @@ class StoreRegistrationRequest extends FormRequest
                 'before_or_equal:'.now()->subYears(self::MIN_AGE)->toDateString(),
                 'after:'.now()->subYears(self::MAX_AGE + 1)->toDateString(),
             ],
-            'child_school' => ['nullable', 'string', 'max:150'],
+            'child_school' => ['required', 'string', 'max:150'],
             'child_grade' => ['required', Rule::in(self::GRADES)],
             'entry_class' => ['required', Rule::enum(EntryClass::class)],
             'parent_name' => ['required', 'string', 'max:100'],
+            'parent_domicile' => ['required', 'string', 'max:150'],
             'parent_whatsapp' => ['required', 'string', 'max:25'],
             'child_email' => ['required', 'email', 'max:150', 'different:parent_email'],
             'parent_email' => ['required', 'email', 'max:150'],
@@ -83,6 +84,8 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             'required' => 'Bagian ini wajib diisi.',
+            'child_school.required' => 'Nama sekolah wajib diisi.',
+            'parent_domicile.required' => 'Domisili wajib diisi.',
             'child_birth_date.before_or_equal' => 'Usia anak minimal '.self::MIN_AGE.' tahun.',
             'child_birth_date.after' => 'Usia anak maksimal '.self::MAX_AGE.' tahun.',
             'child_birth_date.date' => 'Tanggal lahir tidak valid.',
