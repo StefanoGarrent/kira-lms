@@ -15,7 +15,7 @@ class RegistrationController extends Controller
     {
         return view('registration.create', [
             'grades' => StoreRegistrationRequest::GRADES,
-            'entryClasses' => EntryClass::options(),
+            'entryClasses' => EntryClass::cases(),
             'sources' => LeadSource::options(),
         ]);
     }

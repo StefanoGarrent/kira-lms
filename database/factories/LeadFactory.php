@@ -21,6 +21,7 @@ class LeadFactory extends Factory
             'child_grade' => 'SD kelas '.fake()->numberBetween(1, 6),
             'entry_class' => fake()->randomElement(EntryClass::cases()),
             'parent_name' => fake('id_ID')->name(),
+            'parent_domicile' => 'Kalideres, Jakarta Barat',
             'parent_whatsapp' => '62812'.fake()->numerify('########'),
             'child_email' => fake()->unique()->safeEmail(),
             'parent_email' => fake()->unique()->safeEmail(),

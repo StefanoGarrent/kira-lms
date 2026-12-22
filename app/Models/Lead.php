@@ -27,6 +27,7 @@ class Lead extends Model
         'child_email',
         'entry_class',
         'parent_name',
+        'parent_domicile',
         'parent_whatsapp',
         'parent_email',
         'source',

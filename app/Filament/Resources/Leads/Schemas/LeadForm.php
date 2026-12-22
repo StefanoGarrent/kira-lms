@@ -31,7 +31,7 @@ class LeadForm
                             ->required()
                             ->maxDate(now()->subYears(StoreRegistrationRequest::MIN_AGE))
                             ->minDate(now()->subYears(StoreRegistrationRequest::MAX_AGE + 1)->addDay()),
-                        TextInput::make('child_school')->label('Sekolah')->maxLength(150),
+                        TextInput::make('child_school')->label('Nama sekolah')->maxLength(150),
                         Select::make('child_grade')
                             ->label('Kelas di sekolah')
                             ->options(array_combine(StoreRegistrationRequest::GRADES, StoreRegistrationRequest::GRADES))
@@ -51,6 +51,12 @@ class LeadForm
                     ->columns(2)
                     ->schema([
                         TextInput::make('parent_name')->label('Nama orang tua / wali')->required()->maxLength(100),
+                        // Tidak wajib di panel: pendaftar dari formulir lama belum punya domisili.
+                        TextInput::make('parent_domicile')
+                            ->label('Domisili')
+                            ->placeholder('Contoh: Menteng, Jakarta Pusat')
+                            ->helperText('Kecamatan dan kota.')
+                            ->maxLength(150),
                         TextInput::make('parent_whatsapp')
                             ->label('Nomor WhatsApp')
                             ->tel()

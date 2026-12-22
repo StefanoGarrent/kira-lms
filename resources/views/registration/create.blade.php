@@ -1,176 +1,170 @@
 @extends('layouts.public', ['title' => 'Formulir Pendaftaran', 'width' => 'max-w-4xl'])
 
+{{-- Tampilan sesuai mockup yang disetujui Stefano, 22 Des 2026 (Panduan Gaya Tampilan LMS KIRA). --}}
 @php
-    $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
-    $label = 'block text-sm font-medium text-ink';
-    $error = 'mt-1 text-sm text-red-600';
+    $steps = [['data-anak', 'Data anak'], ['data-orang-tua', 'Orang tua'], ['persetujuan', 'Persetujuan']];
 @endphp
 
 @section('hero')
     <x-page-hero :back="route('registration.start')" eyebrow="Pendaftaran calon siswa" title="Daftarkan anak di KIRA Academy">
-        Isi data di bawah ini. Admin KIRA Academy akan memeriksa pendaftaran Anda. Hasilnya bisa dilihat di
-        halaman <a href="{{ route('status.show') }}" class="font-semibold text-white underline">Cek Status</a>
+        Admin KIRA Academy akan memeriksa pendaftaran Anda. Hasilnya bisa dilihat di halaman
+        <a href="{{ route('status.show') }}" class="font-semibold text-white underline">Cek Status</a>
         dengan email yang Anda isi.
     </x-page-hero>
-    <ol class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/90">
-        <li>① Data anak</li>
-        <li>② Data orang tua</li>
-        <li>③ Persetujuan &amp; kirim</li>
-    </ol>
 @endsection
 
 @section('content')
-    <div class="rounded-3xl bg-white p-6 shadow-lg shadow-teal/10 sm:p-8 lg:p-10">
-        @if ($errors->any())
-            <div class="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
-                Ada isian yang perlu diperbaiki. Silakan cek bagian yang ditandai merah.
+    <nav data-form-steps aria-label="Bagian formulir" class="sticky top-[4.5rem] z-10 -mt-15 mb-6 rounded-full border border-teal/10 bg-white px-3 py-2.5 shadow-lg shadow-teal/10 sm:px-6">
+        <ol class="flex items-center gap-2 text-sm sm:gap-3">
+            @foreach ($steps as $i => [$id, $text])
+                @if ($i > 0)
+                    <li aria-hidden="true" class="h-0.5 min-w-3 flex-1 rounded-full bg-teal/15"></li>
+                @endif
+                <li>
+                    <a href="#{{ $id }}" @if ($i === 0) aria-current="step" @endif aria-label="{{ $i + 1 }}. {{ $text }}"
+                       class="group flex items-center gap-2 rounded-full text-ink/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 aria-[current=step]:font-semibold aria-[current=step]:text-ink">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#dff4f1] text-sm font-semibold text-teal-dark transition group-aria-[current=step]:bg-teal group-aria-[current=step]:text-white">{{ $i + 1 }}</span>
+                        <span class="hidden whitespace-nowrap group-aria-[current=step]:inline sm:inline">{{ $text }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ol>
+    </nav>
+
+    @if ($errors->any())
+        <div class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-[#fde8e8] p-4 text-sm text-[#9b1c1c]" role="alert">
+            <x-heroicon-o-exclamation-triangle class="h-5 w-5 shrink-0" aria-hidden="true" />
+            Ada isian yang perlu diperbaiki. Silakan cek bagian yang ditandai merah.
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('registration.store') }}" class="space-y-6" novalidate>
+        @csrf
+
+        {{-- Kolom jebakan bot: tidak terlihat oleh manusia --}}
+        <div class="hidden" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <x-form-card id="data-anak" title="Data anak" icon="academic-cap" subtitle="Isi sesuai data anak yang akan belajar">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-field name="child_name" label="Nama lengkap anak" icon="user" placeholder="Nama lengkap" autocomplete="off" />
+                <x-field name="child_birth_date" label="Tanggal lahir anak" icon="calendar" type="date" />
+                <x-field name="child_school" label="Nama sekolah" icon="building-library" placeholder="SD Negeri 01 Menteng" autocomplete="off"
+                         hint='Tulis "Homeschooling" bila tidak bersekolah formal.' />
+                <x-field name="child_grade" label="Kelas di sekolah" icon="book-open" :options="$grades" placeholder="Pilih kelas" />
             </div>
-        @endif
+            <x-field name="child_email" label="Email anak" icon="envelope" type="email" placeholder="nama.anak@email.com" autocomplete="off"
+                     hint="Dipakai anak untuk masuk ke LMS. Harus berbeda dari email orang tua." />
 
-        <form method="POST" action="{{ route('registration.store') }}" class="space-y-10" novalidate>
-            @csrf
+            <fieldset @error('entry_class') aria-describedby="entry_class-error" @enderror>
+                <legend class="text-sm font-medium text-ink">Kelas yang diminati</legend>
+                <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($entryClasses as $class)
+                        @php [$name, $level] = $class->cardText(); @endphp
+                        <label class="relative flex cursor-pointer flex-col items-center rounded-2xl border border-teal/25 bg-white px-2 py-4 text-center transition hover:bg-aqua/40 has-[:checked]:border-teal has-[:checked]:bg-aqua/60 has-[:checked]:ring-1 has-[:checked]:ring-teal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal/50 max-sm:last:col-span-2">
+                            <input type="radio" name="entry_class" value="{{ $class->value }}" class="sr-only" @checked(old('entry_class') === $class->value)>
+                            <x-dynamic-component :component="$class->icon()" class="h-7 w-7 text-teal" aria-hidden="true" />
+                            <span class="mt-2 text-sm font-medium">{{ $name }}</span>
+                            <span class="text-xs text-ink/60">{{ $level }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('entry_class') <p id="entry_class-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+            </fieldset>
+        </x-form-card>
 
-            {{-- Kolom jebakan bot: tidak terlihat oleh manusia --}}
-            <div class="hidden" aria-hidden="true">
-                <label for="website">Website</label>
-                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        <x-form-card id="data-orang-tua" title="Data orang tua / wali" icon="users" tone="orange" subtitle="Admin menghubungi Anda lewat WhatsApp">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-field name="parent_name" label="Nama orang tua / wali" icon="user" placeholder="Nama lengkap" autocomplete="name" />
+                <x-field name="parent_domicile" label="Domisili" icon="map-pin" placeholder="Menteng, Jakarta Pusat" autocomplete="off"
+                         hint="Kecamatan dan kota tempat tinggal saat ini." />
+                <x-field name="parent_whatsapp" label="Nomor WhatsApp" icon="phone" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" autocomplete="tel" />
+                <x-field name="parent_email" label="Email orang tua" icon="envelope" type="email" placeholder="nama@email.com" autocomplete="email" />
             </div>
 
-            <fieldset class="space-y-5">
-                <legend class="text-lg font-semibold text-teal-dark">① Data anak</legend>
-
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="child_name" class="{{ $label }}">Nama lengkap anak</label>
-                        <input id="child_name" name="child_name" type="text" value="{{ old('child_name') }}" class="{{ $input }}" autocomplete="off" required>
-                        @error('child_name') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="child_birth_date" class="{{ $label }}">Tanggal lahir anak</label>
-                        <input id="child_birth_date" name="child_birth_date" type="date" value="{{ old('child_birth_date') }}" class="{{ $input }}" required>
-                        @error('child_birth_date') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
+            <fieldset @error('source') aria-describedby="source-error" @enderror>
+                <legend class="text-sm font-medium text-ink">Dari mana Anda mengetahui KIRA?</legend>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    @foreach ($sources as $value => $text)
+                        <label class="relative cursor-pointer rounded-full border border-teal/25 bg-white px-4 py-2.5 text-sm transition hover:bg-aqua/40 has-[:checked]:border-teal has-[:checked]:bg-teal has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal/50 has-[:focus-visible]:ring-offset-2">
+                            <input type="radio" name="source" value="{{ $value }}" class="sr-only" @checked(old('source') === $value)>
+                            {{ $text }}
+                        </label>
+                    @endforeach
                 </div>
-
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="child_school" class="{{ $label }}">Sekolah <span class="text-ink/50">(opsional)</span></label>
-                        <input id="child_school" name="child_school" type="text" value="{{ old('child_school') }}" class="{{ $input }}">
-                        @error('child_school') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="child_grade" class="{{ $label }}">Kelas di sekolah</label>
-                        <select id="child_grade" name="child_grade" class="{{ $input }}" required>
-                            <option value="">Pilih kelas</option>
-                            @foreach ($grades as $grade)
-                                <option value="{{ $grade }}" @selected(old('child_grade') === $grade)>{{ $grade }}</option>
-                            @endforeach
-                        </select>
-                        @error('child_grade') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
-                </div>
-
-                <div>
-                    <label for="child_email" class="{{ $label }}">Email anak</label>
-                    <input id="child_email" name="child_email" type="email" value="{{ old('child_email') }}" class="{{ $input }}" autocomplete="off" required>
-                    <p class="mt-1 text-sm text-ink/60">Wajib diisi, dipakai anak untuk masuk ke LMS. Harus berbeda dari email orang tua.</p>
-                    @error('child_email') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <span class="{{ $label }}">Kelas yang diminati</span>
-                    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        @foreach ($entryClasses as $value => $text)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink/15 bg-white px-4 py-3 has-[:checked]:border-teal has-[:checked]:bg-aqua">
-                                <input type="radio" name="entry_class" value="{{ $value }}" class="accent-teal" @checked(old('entry_class') === $value)>
-                                <span>{{ $text }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    @error('entry_class') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                @error('source') <p id="source-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+                <div id="source-note-wrap" class="mt-5">
+                    <x-field name="source_note" label="Keterangan" icon="pencil-square" placeholder="Nama sekolah atau sumber lain" autocomplete="off" />
                 </div>
             </fieldset>
+        </x-form-card>
 
-            <fieldset class="space-y-5">
-                <legend class="text-lg font-semibold text-teal-dark">② Data orang tua / wali</legend>
-
-                <div>
-                    <label for="parent_name" class="{{ $label }}">Nama orang tua / wali</label>
-                    <input id="parent_name" name="parent_name" type="text" value="{{ old('parent_name') }}" class="{{ $input }}" autocomplete="name" required>
-                    @error('parent_name') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                </div>
-
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="parent_whatsapp" class="{{ $label }}">Nomor WhatsApp</label>
-                        <input id="parent_whatsapp" name="parent_whatsapp" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="{{ old('parent_whatsapp') }}" class="{{ $input }}" autocomplete="tel" required>
-                        @error('parent_whatsapp') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="parent_email" class="{{ $label }}">Email orang tua</label>
-                        <input id="parent_email" name="parent_email" type="email" value="{{ old('parent_email') }}" class="{{ $input }}" autocomplete="email" required>
-                        @error('parent_email') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                    </div>
-                </div>
-
-                <div>
-                    <label for="source" class="{{ $label }}">Dari mana Anda mengetahui KIRA?</label>
-                    <select id="source" name="source" class="{{ $input }}" required>
-                        <option value="">Pilih salah satu</option>
-                        @foreach ($sources as $value => $text)
-                            <option value="{{ $value }}" @selected(old('source') === $value)>{{ $text }}</option>
-                        @endforeach
-                    </select>
-                    @error('source') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                </div>
-
-                <div id="source-note-wrap">
-                    <label for="source_note" class="{{ $label }}">Keterangan <span class="text-ink/50">(nama sekolah atau sumber lain)</span></label>
-                    <input id="source_note" name="source_note" type="text" value="{{ old('source_note') }}" class="{{ $input }}">
-                    @error('source_note') <p class="{{ $error }}">{{ $message }}</p> @enderror
-                </div>
-            </fieldset>
-
+        <x-form-card id="persetujuan" title="Persetujuan" icon="shield-check">
             <div>
-                <p class="mb-3 text-lg font-semibold text-teal-dark">③ Persetujuan</p>
-                <label class="flex items-start gap-3 rounded-xl bg-aqua p-4">
-                    <input type="checkbox" name="consent" value="1" class="mt-1 size-5 accent-teal" @checked(old('consent'))>
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl bg-aqua/60 p-4">
+                    <input type="checkbox" name="consent" value="1" class="mt-0.5 size-5 shrink-0 accent-teal" @checked(old('consent'))
+                           @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror>
                     <span class="text-sm">
                         Saya setuju KIRA Academy menyimpan dan mengolah data di atas untuk keperluan pendaftaran dan
                         komunikasi kelas.
                     </span>
                 </label>
-                @error('consent') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                @error('consent') <p id="consent-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" data-disable-on-submit class="w-full rounded-full bg-gradient-to-br from-orange-soft to-orange px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-orange/40">
-                Kirim Pendaftaran
+            <button type="submit" data-disable-on-submit class="flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark focus:outline-none focus:ring-4 focus:ring-teal/40 disabled:opacity-70">
+                <span>Kirim Pendaftaran</span>
+                <x-heroicon-o-arrow-right class="h-5 w-5" aria-hidden="true" />
             </button>
-        </form>
-    </div>
+        </x-form-card>
+    </form>
 
     <script>
-        // Tampilkan kolom keterangan hanya untuk "Kerja sama sekolah" dan "Lainnya".
         (function () {
-            const source = document.getElementById('source');
+            const form = document.querySelector('form[action="{{ route('registration.store') }}"]');
+
+            // Tampilkan kolom keterangan hanya untuk "Kerja sama sekolah" dan "Lainnya".
             const wrap = document.getElementById('source-note-wrap');
             const needsNote = ['kerja_sama_sekolah', 'lainnya'];
-            const sync = () => { wrap.hidden = !needsNote.includes(source.value); };
-            source.addEventListener('change', sync);
-            sync();
+            const syncNote = () => {
+                wrap.hidden = !needsNote.includes(form.querySelector('[name="source"]:checked')?.value);
+            };
+            form.addEventListener('change', syncNote);
+            syncNote();
+
+            // Penunjuk langkah mengikuti bagian yang sedang dibuka atau diisi.
+            const sections = [...document.querySelectorAll('[data-form-section]')];
+            const links = [...document.querySelectorAll('[data-form-steps] a')];
+            const setStep = (id) => links.forEach((a) => {
+                a.hash === '#' + id ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current');
+            });
+            const syncStep = () => {
+                const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+                const passed = sections.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
+                setStep((atEnd ? sections.at(-1) : passed.at(-1) ?? sections[0]).id);
+            };
+            addEventListener('scroll', syncStep, { passive: true });
+            form.addEventListener('focusin', (e) => {
+                const section = e.target.closest('[data-form-section]');
+                if (section) setStep(section.id);
+            });
+            syncStep();
 
             // Cegah kirim ganda: tombol dimatikan setelah formulir dikirim.
-            const form = source.form;
             const button = form.querySelector('[data-disable-on-submit]');
-            const label = button.textContent;
+            const text = button.querySelector('span');
+            const label = text.textContent;
             form.addEventListener('submit', () => {
                 button.disabled = true;
-                button.textContent = 'Mengirim...';
+                text.textContent = 'Mengirim...';
             });
             // Halaman dibuka lagi lewat tombol Back: aktifkan kembali tombol kirim.
             window.addEventListener('pageshow', () => {
                 button.disabled = false;
-                button.textContent = label;
+                text.textContent = label;
+                syncNote();
             });
         })();
     </script>

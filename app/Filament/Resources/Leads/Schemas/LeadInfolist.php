@@ -34,6 +34,7 @@ class LeadInfolist
                     ->columns(2)
                     ->schema([
                         TextEntry::make('parent_name')->label('Nama'),
+                        TextEntry::make('parent_domicile')->label('Domisili')->placeholder('-'),
                         TextEntry::make('parent_whatsapp')
                             ->label('WhatsApp')
                             ->url(fn ($state) => 'https://wa.me/'.$state, shouldOpenInNewTab: true)
