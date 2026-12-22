@@ -25,6 +25,7 @@ class LeadInfolist
                             ->helperText(fn ($record) => 'Usia '.$record->child_birth_date->age.' tahun'),
                         TextEntry::make('child_school')->label('Sekolah')->placeholder('-'),
                         TextEntry::make('child_grade')->label('Kelas di sekolah'),
+                        TextEntry::make('child_email')->label('Email anak')->placeholder('-'),
                         TextEntry::make('entry_class')
                             ->label('Kelas yang diminati')
                             ->formatStateUsing(fn (EntryClass $state) => $state->label()),
@@ -50,6 +51,16 @@ class LeadInfolist
                             ->label('Status')
                             ->badge()
                             ->formatStateUsing(fn (LeadStatus $state) => $state->label()),
+                        TextEntry::make('rejection_reason')
+                            ->label('Alasan penolakan')
+                            ->visible(fn ($record) => filled($record->rejection_reason))
+                            ->columnSpan(2),
+                        TextEntry::make('decidedBy.name')
+                            ->label('Diputuskan oleh')
+                            ->placeholder('-')
+                            ->helperText(fn ($record) => $record->decided_at?->format('d M Y H:i')),
+                        TextEntry::make('studentUser.email')->label('Akun siswa')->placeholder('Belum dibuat'),
+                        TextEntry::make('parentUser.email')->label('Akun orang tua')->placeholder('Belum dibuat'),
                         TextEntry::make('created_at')->label('Tgl daftar')->dateTime('d M Y H:i'),
                         TextEntry::make('consent_at')->label('Persetujuan data')->dateTime('d M Y H:i'),
                     ]),

@@ -28,5 +28,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('wa:'.$request->ip().'|'.preg_replace('/\D+/', '', is_string($wa = $request->input('parent_whatsapp')) ? $wa : '')),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
+
+        // Cek status dan buat akun: 10 per menit per IP, supaya email tidak bisa ditebak beramai-ramai.
+        RateLimiter::for('status-check', fn (Request $request) => Limit::perMinute(10)->by('status:'.$request->ip()));
+
+        // Masuk: 5 percobaan per menit untuk email yang sama dari IP yang sama.
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by(
+            'login:'.$request->ip().'|'.mb_strtolower(is_string($e = $request->input('email')) ? trim($e) : '')
+        ));
     }
 }

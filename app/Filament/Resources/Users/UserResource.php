@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Users;
 
-use App\Enums\UserRole;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -14,28 +13,27 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
-/** Akun staf (4 peran internal). Akun siswa & orang tua dikelola di Rilis 1b. */
+/**
+ * Kelola User: semua akun (staf, instruktur, siswa, orang tua). Sprint Review 2 (21 Des 2026).
+ * Akun baru di sini hanya untuk peran staf; akun siswa & orang tua dibuat lewat alur pendaftaran.
+ */
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $modelLabel = 'akun staf';
+    protected static ?string $modelLabel = 'akun';
 
-    protected static ?string $pluralModelLabel = 'Akun Staf';
+    protected static ?string $pluralModelLabel = 'Kelola User';
 
-    protected static ?string $navigationLabel = 'Akun Staf';
+    protected static ?string $navigationLabel = 'Kelola User';
 
     protected static ?int $navigationSort = 90;
 
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->whereIn('role', array_map(fn (UserRole $r) => $r->value, UserRole::staff()));
-    }
+    protected static string|UnitEnum|null $navigationGroup = 'Pengaturan';
 
     public static function form(Schema $schema): Schema
     {

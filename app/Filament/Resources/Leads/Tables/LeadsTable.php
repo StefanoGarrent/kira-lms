@@ -7,14 +7,17 @@ use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Models\Lead;
 use App\Support\PhoneNumber;
-use Filament\Actions\Action;
+use App\Filament\Resources\Leads\Actions\LeadActions;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,17 +28,24 @@ class LeadsTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('created_at')
-                    ->label('Tgl daftar')
-                    ->dateTime('d M Y H:i')
-                    ->sortable(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (LeadStatus $state) => $state->label())
+                    ->color(fn (LeadStatus $state) => match ($state) {
+                        LeadStatus::New => 'warning',
+                        LeadStatus::Approved, LeadStatus::Enrolled => 'primary',
+                        LeadStatus::Rejected => 'danger',
+                        LeadStatus::Dropped => 'gray',
+                        default => 'primary',
+                    }),
                 TextColumn::make('child_name')
                     ->label('Nama anak')
                     ->searchable()
                     ->weight('medium'),
                 TextColumn::make('child_grade')
                     ->label('Kelas di sekolah')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('entry_class')
                     ->label('Minat kelas')
                     ->formatStateUsing(fn (EntryClass $state) => $state->label())
@@ -45,7 +55,7 @@ class LeadsTable
                     ->searchable(),
                 TextColumn::make('parent_whatsapp')
                     ->label('WhatsApp')
-                    ->url(fn (Lead $record) => 'https://wa.me/'.$record->parent_whatsapp, shouldOpenInNewTab: true)
+                    ->url(fn (Lead $record) => $record->whatsappUrl(), shouldOpenInNewTab: true)
                     ->color('primary')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         $fragment = PhoneNumber::searchFragment($search);
@@ -55,17 +65,11 @@ class LeadsTable
                 TextColumn::make('source')
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())
-                    ->toggleable(),
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (LeadStatus $state) => $state->label())
-                    ->color(fn (LeadStatus $state) => match ($state) {
-                        LeadStatus::New => 'warning',
-                        LeadStatus::Enrolled => 'success',
-                        LeadStatus::Dropped => 'gray',
-                        default => 'primary',
-                    }),
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->label('Tgl daftar')
+                    ->dateTime('d M Y H:i')
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -83,15 +87,18 @@ class LeadsTable
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '>=', $date))
                         ->when($data['until'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '<=', $date))),
+                TrashedFilter::make()->label('Data terhapus'),
             ])
             ->recordActions([
-                Action::make('whatsapp')
-                    ->label('Chat WA')
-                    ->icon(Heroicon::OutlinedChatBubbleLeftRight)
-                    ->color('success')
-                    ->url(fn (Lead $record) => 'https://wa.me/'.$record->parent_whatsapp, shouldOpenInNewTab: true),
-                ViewAction::make(),
-                EditAction::make(),
+                LeadActions::approve()->button()->size('sm'),
+                LeadActions::reject()->button()->outlined()->size('sm'),
+                LeadActions::whatsapp()->iconButton(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make()->modalDescription('Data bisa dipulihkan lewat filter "Data terhapus".'),
+                    RestoreAction::make(),
+                ]),
             ]);
     }
 }

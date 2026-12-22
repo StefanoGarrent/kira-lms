@@ -17,6 +17,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class LeadResource extends Resource
 {
@@ -33,6 +36,8 @@ class LeadResource extends Resource
     protected static ?string $recordTitleAttribute = 'child_name';
 
     protected static ?int $navigationSort = 1;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Pendaftaran';
 
     public static function form(Schema $schema): Schema
     {
@@ -56,6 +61,12 @@ class LeadResource extends Resource
         ];
     }
 
+    /** Halaman lihat/ubah tetap bisa membuka data terhapus (untuk dipulihkan). */
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
     /** Jumlah pendaftar baru yang belum ditindaklanjuti. */
     public static function getNavigationBadge(): ?string
     {
@@ -71,7 +82,7 @@ class LeadResource extends Resource
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Pendaftar baru';
+        return 'Pendaftar baru, menunggu persetujuan';
     }
 
     public static function getPages(): array

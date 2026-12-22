@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\Leads\Pages;
 
 use App\Filament\Resources\Leads\LeadResource;
+use App\Filament\Resources\Leads\Actions\LeadActions;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewLead extends ViewRecord
@@ -13,7 +16,12 @@ class ViewLead extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            LeadActions::approve(),
+            LeadActions::reject(),
+            LeadActions::whatsapp(),
             EditAction::make(),
+            DeleteAction::make()->modalDescription('Data bisa dipulihkan lewat filter "Data terhapus".'),
+            RestoreAction::make(),
         ];
     }
 }

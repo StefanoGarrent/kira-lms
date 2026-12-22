@@ -14,7 +14,9 @@ class PanelAccessTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->get('/panel')->assertRedirect('/panel/login');
+        // Satu halaman Masuk untuk semua pengguna (17/21 Des 2026): panel tidak punya login sendiri.
+        $this->get('/panel')->assertRedirect(route('login'));
+        $this->get('/panel/login')->assertNotFound();
     }
 
     public static function staffRoles(): array
@@ -23,6 +25,7 @@ class PanelAccessTest extends TestCase
             'direktur' => [UserRole::Director],
             'manajer operasional' => [UserRole::OperationsManager],
             'admin' => [UserRole::Admin],
+            'kepala cabang' => [UserRole::BranchHead],
             'instruktur' => [UserRole::Instructor],
         ];
     }
@@ -71,7 +74,14 @@ class PanelAccessTest extends TestCase
 
     public function test_role_labels_are_indonesian(): void
     {
-        $this->assertSame('Manajer Operasional', UserRole::OperationsManager->label());
+        // Sprint Review 2 (21 Des 2026): nama peran baru, kode database tetap.
+        $this->assertSame('Super Admin', UserRole::Admin->label());
+        $this->assertSame('admin', UserRole::Admin->value);
+        $this->assertSame('Manajer Akademik & Operasional', UserRole::OperationsManager->label());
+        $this->assertSame('manajer_operasional', UserRole::OperationsManager->value);
+        $this->assertSame('kepala_cabang', UserRole::BranchHead->value);
+        $this->assertSame('Kepala Cabang', UserRole::BranchHead->label());
+        $this->assertTrue(UserRole::BranchHead->isStaff());
         $this->assertTrue(UserRole::Instructor->isStaff());
         $this->assertFalse(UserRole::Parent->isStaff());
     }

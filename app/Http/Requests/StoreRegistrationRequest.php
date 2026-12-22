@@ -41,12 +41,23 @@ class StoreRegistrationRequest extends FormRequest
             'entry_class' => ['required', Rule::enum(EntryClass::class)],
             'parent_name' => ['required', 'string', 'max:100'],
             'parent_whatsapp' => ['required', 'string', 'max:25'],
-            'parent_email' => ['nullable', 'email', 'max:150'],
+            'child_email' => ['required', 'email', 'max:150', 'different:parent_email'],
+            'parent_email' => ['required', 'email', 'max:150'],
             'source' => ['required', Rule::enum(LeadSource::class)],
             'source_note' => ['nullable', 'string', 'max:150'],
             'consent' => ['accepted'],
             'website' => ['nullable'],
         ];
+    }
+
+    /** Email dirapikan (tanpa spasi, huruf kecil) supaya cek status dan buat akun cocok. */
+    protected function prepareForValidation(): void
+    {
+        foreach (['child_email', 'parent_email'] as $field) {
+            if (is_string($value = $this->input($field))) {
+                $this->merge([$field => mb_strtolower(trim($value))]);
+            }
+        }
     }
 
     public function after(): array
@@ -75,7 +86,8 @@ class StoreRegistrationRequest extends FormRequest
             'child_birth_date.before_or_equal' => 'Usia anak minimal '.self::MIN_AGE.' tahun.',
             'child_birth_date.after' => 'Usia anak maksimal '.self::MAX_AGE.' tahun.',
             'child_birth_date.date' => 'Tanggal lahir tidak valid.',
-            'parent_email.email' => 'Alamat email tidak valid.',
+            'email' => 'Alamat email tidak valid.',
+            'child_email.different' => 'Email anak harus berbeda dari email orang tua.',
             'consent.accepted' => 'Persetujuan penggunaan data wajib dicentang.',
             'in' => 'Pilihan tidak valid.',
             'enum' => 'Pilihan tidak valid.',

@@ -1,13 +1,39 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/daftar');
 
-Route::get('/daftar', [RegistrationController::class, 'create'])->name('registration.create');
-Route::post('/daftar', [RegistrationController::class, 'store'])
+// Pendaftaran: halaman pilihan → formulir / cek status.
+Route::view('/daftar', 'registration.start')->name('registration.start');
+Route::get('/daftar/formulir', [RegistrationController::class, 'create'])->name('registration.create');
+Route::post('/daftar/formulir', [RegistrationController::class, 'store'])
     ->middleware('throttle:registration')
     ->name('registration.store');
 Route::get('/daftar/terima-kasih', [RegistrationController::class, 'thanks'])->name('registration.thanks');
 
+Route::get('/status', [StatusController::class, 'show'])->name('status.show');
+Route::post('/status', [StatusController::class, 'check'])->middleware('throttle:status-check')->name('status.check');
+
+Route::get('/akun/buat', [AccountController::class, 'create'])->name('account.create');
+Route::post('/akun/buat', [AccountController::class, 'store'])->middleware('throttle:status-check')->name('account.store');
+
+// Masuk / keluar (siswa, orang tua, staf).
+Route::get('/masuk', [LoginController::class, 'show'])->middleware('guest')->name('login');
+Route::post('/masuk', [LoginController::class, 'store'])->middleware(['guest', 'throttle:login'])->name('login.store');
+Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/siswa', [DashboardController::class, 'student'])->middleware('role:siswa')->name('student.dashboard');
+    Route::get('/orang-tua', [DashboardController::class, 'parent'])->middleware('role:orang_tua')->name('parent.dashboard');
+
+    // Ganti kata sandi sendiri (22 Des 2026).
+    Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
+});

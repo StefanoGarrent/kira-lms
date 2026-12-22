@@ -91,15 +91,109 @@ class LeadResourceTest extends TestCase
         $this->assertNull($lead->fresh()->source_note);
     }
 
-    public function test_leads_cannot_be_deleted(): void
+    public function test_staff_can_delete_lead_and_it_is_recorded(): void
     {
         $lead = Lead::factory()->create();
 
-        $this->assertFalse(LeadResource::canDelete($lead));
         Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])
-            ->assertActionDoesNotExist(DeleteAction::class);
-        Livewire::test(EditLead::class, ['record' => $lead->getRouteKey()])
-            ->assertActionDoesNotExist(DeleteAction::class);
+            ->callAction(DeleteAction::class);
+
+        $this->assertSoftDeleted($lead);
+        $this->assertSame($this->staff->id, Lead::withTrashed()->find($lead->id)->deleted_by);
+    }
+
+    public function test_deleted_lead_can_be_restored(): void
+    {
+        $lead = Lead::factory()->create();
+        $lead->delete();
+
+        Livewire::test(ListLeads::class)
+            ->filterTable('trashed', true)
+            ->callAction(TestAction::make('restore')->table($lead));
+
+        $this->assertNotSoftDeleted($lead);
+        $this->assertNull($lead->fresh()->deleted_by);
+    }
+
+    public function test_deleted_lead_is_hidden_from_default_list(): void
+    {
+        $kept = Lead::factory()->create();
+        $deleted = Lead::factory()->create();
+        $deleted->delete();
+
+        Livewire::test(ListLeads::class)
+            ->assertCanSeeTableRecords([$kept])
+            ->assertCanNotSeeTableRecords([$deleted]);
+    }
+
+    public function test_leads_cannot_be_force_deleted(): void
+    {
+        $this->assertFalse(LeadResource::canForceDelete(Lead::factory()->create()));
+    }
+
+    public function test_staff_can_approve_new_lead(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::New]);
+
+        Livewire::test(ListLeads::class)
+            ->callAction(TestAction::make('approve')->table($lead))
+            ->assertHasNoActionErrors();
+
+        $lead->refresh();
+        $this->assertSame(LeadStatus::Approved, $lead->status);
+        $this->assertSame($this->staff->id, $lead->decided_by);
+        $this->assertNotNull($lead->decided_at);
+    }
+
+    public function test_reject_requires_reason(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::New]);
+
+        Livewire::test(ListLeads::class)
+            ->callAction(TestAction::make('reject')->table($lead), ['rejection_reason' => ''])
+            ->assertHasActionErrors(['rejection_reason' => 'required']);
+
+        $this->assertSame(LeadStatus::New, $lead->fresh()->status);
+    }
+
+    public function test_staff_can_reject_with_reason(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::New]);
+
+        Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])
+            ->callAction('reject', ['rejection_reason' => 'Usia anak belum sesuai kelas yang dipilih.'])
+            ->assertHasNoActionErrors();
+
+        $lead->refresh();
+        $this->assertSame(LeadStatus::Rejected, $lead->status);
+        $this->assertSame('Usia anak belum sesuai kelas yang dipilih.', $lead->rejection_reason);
+    }
+
+    public function test_approving_clears_previous_rejection_reason(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::Rejected, 'rejection_reason' => 'Data kurang']);
+
+        Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])->callAction('approve');
+
+        $this->assertNull($lead->fresh()->rejection_reason);
+    }
+
+    public function test_approve_action_hidden_for_enrolled_lead(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::Enrolled]);
+
+        Livewire::test(ListLeads::class)
+            ->assertActionHidden(TestAction::make('approve')->table($lead));
+    }
+
+    public function test_whatsapp_link_for_approved_lead_contains_status_page_message(): void
+    {
+        $lead = Lead::factory()->create(['status' => LeadStatus::Approved, 'parent_whatsapp' => '6281295031000']);
+
+        $this->get(LeadResource::getUrl('view', ['record' => $lead]))
+            ->assertOk()
+            ->assertSee('https://wa.me/6281295031000?text=', false)
+            ->assertSee(urlencode(route('status.show')), false);
     }
 
     public function test_navigation_badge_counts_new_leads(): void

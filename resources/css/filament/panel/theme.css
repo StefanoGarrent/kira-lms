@@ -1,0 +1,345 @@
+/*
+ * Tema panel staf bergaya KIRA (disetujui Stefano, 21 Des 2026).
+ * Senada dengan dashboard siswa dan halaman Masuk: latar aqua, sidebar putih,
+ * menu aktif teal, kartu dan tombol membulat, judul Montserrat.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+:root {
+    --kira-aqua: #eaf8f5;
+    --kira-ink: #0b3b38;
+    --kira-orange: #ff8a00;
+}
+
+/* Latar dan huruf judul */
+.fi-body {
+    background-color: var(--kira-aqua);
+    color: var(--kira-ink);
+}
+
+.fi-header-heading,
+.fi-modal-heading,
+.fi-section-header-heading {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Sidebar putih, label grup kecil kapital, menu aktif teal penuh */
+.fi-sidebar {
+    background-color: #fff;
+    border-inline-end: 1px solid rgb(0 155 145 / 0.1);
+}
+
+.fi-sidebar-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(11 59 56 / 0.45);
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 0.75rem;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--primary-600);
+    box-shadow: 0 6px 14px -6px rgb(0 155 145 / 0.6);
+
+    & > .fi-icon,
+    & > .fi-sidebar-item-label {
+        color: #fff;
+    }
+
+    & .fi-badge {
+        background-color: #fff;
+        color: var(--primary-700);
+    }
+}
+
+/* Bar atas putih tipis; profil di pojok kanan bawaan Filament */
+.fi-topbar {
+    background-color: rgb(255 255 255 / 0.95);
+    box-shadow: none;
+    border-bottom: 1px solid rgb(0 155 145 / 0.1);
+    backdrop-filter: blur(8px);
+}
+
+/* Kartu, tabel, dan bagian formulir: membulat, tanpa garis tepi keras.
+   Section "not-contained" hanya pembungkus tak terlihat (mis. baris kartu ringkasan di Dasbor);
+   tanpa pengecualian ini bayangannya muncul sebagai pita panjang di bawah kartu (22 Des 2026). */
+.fi-ta-ctn,
+.fi-section:not(.fi-section-not-contained),
+.fi-wi-stats-overview-stat,
+.fi-in-section {
+    border-radius: 1.25rem;
+    --tw-ring-color: rgb(0 155 145 / 0.08);
+    box-shadow: 0 8px 24px -16px rgb(11 59 56 / 0.25);
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.8125rem;
+    color: rgb(11 59 56 / 0.6);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+}
+
+.kira-stat-warning .fi-wi-stats-overview-stat-value { color: var(--kira-orange); }
+.kira-stat-primary .fi-wi-stats-overview-stat-value { color: var(--primary-600); }
+.kira-stat-danger .fi-wi-stats-overview-stat-value { color: var(--danger-600); }
+
+/* Ikon kartu ringkasan dalam kotak berwarna (mockup Dasbor, 22 Des 2026) */
+.kira-stat .fi-wi-stats-overview-stat-label-ctn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+}
+
+.kira-stat .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    box-sizing: content-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    color: #1f5fbf;
+    background-color: #e6f0ff;
+}
+
+.kira-stat-warning .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: #e07800; background-color: #fff1e0; }
+.kira-stat-primary .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: var(--primary-600); background-color: #dff4f1; }
+.kira-stat-danger .fi-wi-stats-overview-stat-label-ctn .fi-icon { color: var(--danger-600); background-color: #fde8e8; }
+
+/* Kartu widget Dasbor buatan sendiri: bayangan sama dengan kartu lain */
+.kira-card {
+    box-shadow: 0 8px 24px -16px rgb(11 59 56 / 0.25), 0 0 0 1px rgb(0 155 145 / 0.08);
+}
+
+/* Angka di menu sidebar: pil oranye penuh */
+.fi-sidebar-item .fi-badge {
+    background-color: var(--kira-orange);
+    color: #fff;
+    --tw-ring-color: transparent;
+    border-radius: 9999px;
+}
+
+/* Bilah atas mengikuti mockup Dasbor (22 Des 2026):
+   kolom cari berbentuk pil di kiri, lonceng dan pil profil di kanan. */
+.fi-topbar .fi-topbar-end {
+    flex: 1;
+    gap: 0.75rem;
+}
+
+.fi-topbar .fi-global-search-ctn {
+    margin-inline-end: auto;
+    width: 100%;
+    max-width: 22rem;
+}
+
+/* Saat sidebar terbuka di layar lebar, kolom cari dimulai tepat di tepi kiri konten,
+   sejajar dengan judul halaman di sebelah garis sidebar. */
+@media (min-width: 64rem) {
+    body:has(.fi-main-ctn-sidebar-open) .fi-topbar .fi-topbar-start {
+        width: calc(var(--sidebar-width) - 1rem);
+        margin-inline-end: 0;
+    }
+
+    body:has(.fi-main-ctn-sidebar-open) .fi-topbar .fi-topbar-end {
+        padding-inline-start: 2rem;
+    }
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    border-radius: 9999px;
+    --tw-ring-color: #cfe4e1;
+    background-color: #fff;
+}
+
+/* Pil profil: avatar, nama, peran, panah */
+.fi-topbar .kira-profile-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+    border: 1px solid #cfe4e1;
+    border-radius: 9999px;
+    background-color: #fff;
+    transition: background-color 150ms;
+
+    &:hover {
+        background-color: #eaf8f5;
+    }
+
+    & .fi-user-avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+}
+
+.kira-profile-pill-text {
+    display: none;
+    flex-direction: column;
+    text-align: start;
+    line-height: 1.2;
+
+    @media (min-width: 640px) {
+        display: flex;
+    }
+}
+
+.kira-profile-pill-name {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0b3b38;
+}
+
+.kira-profile-pill-role {
+    font-size: 0.75rem;
+    color: #7a9996;
+}
+
+.kira-profile-pill-chevron {
+    width: 1rem;
+    height: 1rem;
+    color: #5b8a86;
+}
+
+/* Tab filter status berbentuk pil */
+.fi-tabs {
+    background-color: transparent;
+    box-shadow: none;
+    --tw-ring-color: transparent;
+    gap: 0.5rem;
+    padding: 0;
+}
+
+.fi-tabs-item {
+    border-radius: 9999px;
+    background-color: #fff;
+    padding-inline: 1rem;
+    box-shadow: 0 1px 2px rgb(11 59 56 / 0.06);
+
+    &.fi-active {
+        background-color: var(--primary-600);
+
+        & .fi-tabs-item-label,
+        & .fi-icon {
+            color: #fff;
+        }
+    }
+}
+
+/* Tombol dan label status membulat penuh */
+.fi-btn,
+.fi-badge {
+    border-radius: 9999px;
+}
+
+/* Kolom tabel: kepala tabel lembut */
+.fi-ta-header-cell {
+    background-color: rgb(234 248 245 / 0.6);
+}
+
+/* HP (di bawah 640 px): pil profil cukup avatar saja agar kolom cari tidak terpotong (cek 22 Des 2026). */
+@media (max-width: 39.99rem) {
+    .fi-topbar .kira-profile-pill {
+        padding: 0.125rem;
+    }
+
+    .fi-topbar .kira-profile-pill-chevron {
+        display: none;
+    }
+
+    .fi-topbar .fi-topbar-end {
+        gap: 0.5rem;
+    }
+}
+
+/* Deret ikon menu di tablet saat sidebar ditutup (22 Des 2026).
+   Tidak tampil di HP; di laptop Filament sendiri mengecilkan sidebar menjadi ikon. */
+.kira-tablet-rail {
+    display: none;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+    .kira-tablet-rail {
+        position: fixed;
+        inset-block: var(--topbar-height, 4rem) 0;
+        inset-inline-start: 0;
+        z-index: 20;
+        width: 4.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding-block: 1.5rem;
+        overflow-y: auto;
+        scrollbar-width: none;
+        background-color: #fff;
+        border-inline-end: 1px solid rgb(0 155 145 / 0.1);
+    }
+
+    .fi-main-ctn {
+        padding-inline-start: 4.5rem;
+    }
+}
+
+.kira-tablet-rail-divider {
+    width: 1.5rem;
+    margin-block: 0.25rem;
+    border-top: 1px solid #e6f1ef;
+}
+
+.kira-tablet-rail-item {
+    position: relative;
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.875rem;
+    color: #5b8a86;
+    transition: background-color 150ms, color 150ms;
+
+    &:hover {
+        background-color: #eaf8f5;
+        color: #009b91;
+    }
+}
+
+.kira-tablet-rail-item-active,
+.kira-tablet-rail-item-active:hover {
+    background-color: #009b91;
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgb(0 155 145 / 0.6);
+}
+
+.kira-tablet-rail-badge {
+    position: absolute;
+    top: -0.25rem;
+    inset-inline-end: -0.25rem;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding-inline: 0.25rem;
+    border-radius: 9999px;
+    background-color: #ff8a00;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.125rem;
+    text-align: center;
+    box-shadow: 0 0 0 2px #fff;
+}

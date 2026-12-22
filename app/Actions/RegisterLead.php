@@ -61,6 +61,7 @@ class RegisterLead
             'entry_class' => $validated['entry_class'],
             'parent_name' => Str::squish($validated['parent_name']),
             'parent_whatsapp' => $whatsapp,
+            'child_email' => $validated['child_email'] ?? null,
             'parent_email' => $validated['parent_email'] ?? null,
             'source' => $validated['source'],
             'source_note' => $validated['source_note'] ?? null,
@@ -73,6 +74,10 @@ class RegisterLead
             ->first();
 
         if ($existing) {
+            // Daftar ulang setelah ditolak: diperiksa lagi dari awal.
+            if ($existing->status === LeadStatus::Rejected) {
+                $attributes += ['status' => LeadStatus::New, 'rejection_reason' => null];
+            }
             $existing->update($attributes);
 
             return $existing;

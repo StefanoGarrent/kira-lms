@@ -2,15 +2,20 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\KiraAvatarProvider;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
+use App\Filament\Pages\Dasbor;
+use Filament\Actions\Action;
+use Filament\Support\Icons\Heroicon;
+
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,7 +32,7 @@ class StaffPanelProvider extends PanelProvider
             ->default()
             ->id('panel')
             ->path('panel')
-            ->login()
+            // Tanpa ->login(): staf masuk lewat halaman Masuk yang sama dengan siswa dan orang tua (/masuk).
             ->brandName('KIRA Academy')
             ->brandLogo(asset('images/kira-logo.png'))
             ->brandLogoHeight('2.25rem')
@@ -38,15 +43,32 @@ class StaffPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->font('Poppins')
+            // Tampilan bergaya KIRA (disetujui Stefano, 21 Des 2026): tema sendiri, sidebar bisa dikecilkan.
+            ->viteTheme('resources/css/filament/panel/theme.css')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            // Bilah atas (mockup Dasbor, 22 Des 2026): lonceng calon siswa menunggu, nama + peran, avatar oranye lokal.
+            ->defaultAvatarProvider(KiraAvatarProvider::class)
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.topbar.bell-and-profile'))
+            // Sidebar HP dan tablet (22 Des 2026): panah tutup di pojok kiri atas, deret ikon saat tertutup di tablet.
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_BEFORE, fn (): View => view('filament.sidebar.close-button'))
+            ->renderHook(PanelsRenderHook::LAYOUT_START, fn (): View => view('filament.sidebar.tablet-rail'))
+            // Menu avatar: Ganti kata sandi di halaman pengaturan yang sama untuk semua pengguna (22 Des 2026).
+            ->userMenuItems([
+                Action::make('ganti-kata-sandi')
+                    ->label('Ganti kata sandi')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->url(fn (): string => route('password.edit')),
+            ])
+            // Urutan grup menu: yang paling sering dipakai Admin di atas.
+            ->navigationGroups(['Pendaftaran', 'Akademik', 'Laporan', 'Pengaturan'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
-                Dashboard::class,
+                Dasbor::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
