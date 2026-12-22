@@ -14,7 +14,7 @@ class GreetingBanner extends Widget
 
     protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full'];
 
     protected string $view = 'filament.widgets.greeting-banner';
 

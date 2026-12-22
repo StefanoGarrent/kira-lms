@@ -251,3 +251,18 @@
 .fi-ta-header-cell {
     background-color: rgb(234 248 245 / 0.6);
 }
+
+/* HP (di bawah 640 px): pil profil cukup avatar saja agar kolom cari tidak terpotong (cek 22 Des 2026). */
+@media (max-width: 39.99rem) {
+    .fi-topbar .kira-profile-pill {
+        padding: 0.125rem;
+    }
+
+    .fi-topbar .kira-profile-pill-chevron {
+        display: none;
+    }
+
+    .fi-topbar .fi-topbar-end {
+        gap: 0.5rem;
+    }
+}

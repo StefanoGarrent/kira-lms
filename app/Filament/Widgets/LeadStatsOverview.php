@@ -15,11 +15,12 @@ class LeadStatsOverview extends StatsOverviewWidget
 
     protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full'];
 
-    protected function getColumns(): int
+    /** 1 kolom di HP, 2 di tablet, 4 di laptop (lebar wadah, cek 22 Des 2026). */
+    protected function getColumns(): int|array
     {
-        return 4;
+        return ['default' => 1, '@md' => 2, '@3xl' => 4, '!@md' => 2, '!@lg' => 4];
     }
 
     protected function getStats(): array

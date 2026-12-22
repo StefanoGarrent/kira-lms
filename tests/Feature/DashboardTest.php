@@ -6,8 +6,10 @@ use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\Leads\LeadResource;
+use App\Filament\Widgets\GreetingBanner;
 use App\Filament\Widgets\LatestLeads;
 use App\Filament\Widgets\LeadSources;
+use App\Filament\Widgets\LeadStatsOverview;
 use App\Models\Lead;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -115,6 +117,25 @@ class DashboardTest extends TestCase
             '/class="fi-user-menu-trigger[^"]*"[^>]*data-topbar-profile.*?Meytilien Cloudian.*?Kepala Cabang.*?<\/button>/s',
             $html,
         );
+    }
+
+    /** Di tablet (md) banner dan kartu ringkasan tetap selebar halaman (cek 22 Des 2026). */
+    public function test_banner_and_stats_span_full_width_from_tablet(): void
+    {
+        foreach ([GreetingBanner::class, LeadStatsOverview::class] as $widget) {
+            $span = (new $widget)->getColumnSpan();
+
+            $this->assertSame('full', $span['md'] ?? null, $widget);
+            $this->assertSame('full', $span['default'] ?? null, $widget);
+        }
+    }
+
+    /** Kartu ringkasan: 1 kolom di HP, 2 di tablet, 4 di laptop (cek 22 Des 2026). */
+    public function test_stat_cards_use_two_columns_on_tablet(): void
+    {
+        $columns = (fn () => $this->getColumns())->call(new LeadStatsOverview);
+
+        $this->assertSame(['default' => 1, '@md' => 2, '@3xl' => 4, '!@md' => 2, '!@lg' => 4], $columns);
     }
 
     public function test_search_field_says_cari_calon_siswa(): void
