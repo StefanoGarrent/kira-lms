@@ -15,6 +15,7 @@ class UsersTable
     {
         return $table
             ->defaultSort('name')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable()->sortable(),
                 TextColumn::make('email')->label('Email')->searchable(),

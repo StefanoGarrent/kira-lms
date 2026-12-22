@@ -247,6 +247,19 @@
     border-radius: 9999px;
 }
 
+/* Tombol utama teal dengan tulisan putih, sama dengan halaman publik (tinjauan tampilan, 22 Des 2026).
+   Bawaan Filament memilih tosca terang dengan tulisan gelap. */
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    --bg: #009b91;
+    --hover-bg: #007a72;
+    --text: #fff;
+    --hover-text: #fff;
+}
+
+.fi-btn.fi-outlined {
+    background-color: #fff;
+}
+
 /* Kolom tabel: kepala tabel lembut */
 .fi-ta-header-cell {
     background-color: rgb(234 248 245 / 0.6);

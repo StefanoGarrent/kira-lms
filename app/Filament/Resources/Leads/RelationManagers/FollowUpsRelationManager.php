@@ -45,6 +45,7 @@ class FollowUpsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('note')
             ->defaultSort('contacted_at', 'desc')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('contacted_at')->label('Waktu kontak')->dateTime('d M Y H:i'),
                 TextColumn::make('note')->label('Catatan')->wrap(),

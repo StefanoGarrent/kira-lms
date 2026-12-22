@@ -27,6 +27,8 @@ class LeadsTable
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            // HP: tiap calon siswa tampil sebagai kartu, tidak perlu digeser ke samping (22 Des 2026).
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('status')
                     ->label('Status')
@@ -41,34 +43,30 @@ class LeadsTable
                     }),
                 TextColumn::make('child_name')
                     ->label('Nama anak')
+                    ->description(fn (Lead $record) => $record->entry_class?->label())
                     ->searchable()
                     ->weight('medium'),
                 TextColumn::make('child_grade')
                     ->label('Kelas di sekolah')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('entry_class')
-                    ->label('Minat kelas')
-                    ->formatStateUsing(fn (EntryClass $state) => $state->label())
-                    ->toggleable(),
+                // Nomor WhatsApp jadi baris kedua (chat lewat ikon di kanan); kolom cari tetap menerima nomor 08...
                 TextColumn::make('parent_name')
                     ->label('Orang tua')
-                    ->searchable(),
-                TextColumn::make('parent_whatsapp')
-                    ->label('WhatsApp')
-                    ->url(fn (Lead $record) => $record->whatsappUrl(), shouldOpenInNewTab: true)
-                    ->color('primary')
-                    ->searchable(query: function (Builder $query, string $search): Builder {
-                        $fragment = PhoneNumber::searchFragment($search);
-
-                        return $fragment ? $query->orWhere('parent_whatsapp', 'like', "%{$fragment}%") : $query;
-                    }),
+                    ->description(fn (Lead $record) => $record->parent_whatsapp)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query
+                        ->orWhere('parent_name', 'like', "%{$search}%")
+                        ->when(
+                            PhoneNumber::searchFragment($search),
+                            fn (Builder $q, string $fragment) => $q->orWhere('parent_whatsapp', 'like', "%{$fragment}%"),
+                        )),
                 TextColumn::make('source')
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Tgl daftar')
-                    ->dateTime('d M Y H:i')
+                    ->date('d M Y')
+                    ->tooltip(fn (Lead $record) => $record->created_at->format('d M Y H:i'))
                     ->sortable(),
             ])
             ->filters([

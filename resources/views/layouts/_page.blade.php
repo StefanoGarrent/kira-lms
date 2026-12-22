@@ -23,7 +23,8 @@
     </section>
 @endif
 
-<div class="relative isolate flex flex-1 flex-col">
+{{-- overflow-x-clip: hiasan latar tidak menimpa sidebar siswa dan orang tua. --}}
+<div data-page-ground class="relative isolate flex flex-1 flex-col overflow-x-clip">
     @hasSection('hero')
         <svg aria-hidden="true" class="absolute inset-0 -z-10 h-full w-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
