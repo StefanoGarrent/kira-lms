@@ -144,6 +144,19 @@
     max-width: 22rem;
 }
 
+/* Saat sidebar terbuka di layar lebar, kolom cari dimulai tepat di tepi kiri konten,
+   sejajar dengan judul halaman di sebelah garis sidebar. */
+@media (min-width: 64rem) {
+    body:has(.fi-main-ctn-sidebar-open) .fi-topbar .fi-topbar-start {
+        width: calc(var(--sidebar-width) - 1rem);
+        margin-inline-end: 0;
+    }
+
+    body:has(.fi-main-ctn-sidebar-open) .fi-topbar .fi-topbar-end {
+        padding-inline-start: 2rem;
+    }
+}
+
 .fi-topbar .fi-global-search-field .fi-input-wrp {
     border-radius: 9999px;
     --tw-ring-color: #cfe4e1;
