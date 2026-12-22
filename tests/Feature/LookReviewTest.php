@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Filament\Resources\Leads\Pages\CreateLead;
 use App\Filament\Resources\Leads\Pages\ListLeads;
 use App\Filament\Resources\Leads\Pages\ViewLead;
+use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Models\Lead;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
@@ -103,5 +104,37 @@ class LookReviewTest extends TestCase
         $this->actingAsRole(UserRole::Student);
 
         $this->get('/panel')->assertForbidden()->assertSee('data-page-ground class="relative isolate flex flex-1 flex-col overflow-x-clip"', false);
+    }
+
+    public function test_panel_form_and_detail_sections_have_icons(): void
+    {
+        $this->actingAsRole(UserRole::Admin);
+        $lead = Lead::factory()->create();
+
+        Livewire::test(CreateLead::class)
+            ->assertSeeHtml('kira-section-orange')
+            ->assertSee('Isi sesuai data anak yang akan belajar');
+        Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])
+            ->assertSeeHtml('kira-section-orange')
+            ->assertSee('Profil anak yang didaftarkan');
+        Livewire::test(CreateUser::class)
+            ->assertSeeHtml('kira-section')
+            ->assertSee(['Data akun', 'Nama, email untuk masuk, dan peran']);
+    }
+
+    public function test_status_page_uses_the_icon_field_and_keeps_the_email(): void
+    {
+        Lead::factory()->create(['child_name' => 'Bima Nugroho', 'child_email' => 'bima@example.com', 'status' => LeadStatus::Approved]);
+
+        $this->get('/status')->assertSee('data-field="email"', false);
+        $this->followingRedirects()->post('/status', ['email' => 'bima@example.com'])
+            ->assertSee('value="bima@example.com"', false)
+            ->assertSee('data-status-icon', false)
+            ->assertSee('Pendaftaran Bima disetujui.');
+
+        $this->get('/akun/buat')
+            ->assertSee('data-field="password"', false)
+            ->assertSee('data-field="password_confirmation"', false)
+            ->assertDontSee('from-orange-soft');
     }
 }

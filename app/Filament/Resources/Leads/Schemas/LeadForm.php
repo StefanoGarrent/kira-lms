@@ -15,6 +15,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class LeadForm
 {
@@ -23,6 +24,9 @@ class LeadForm
         return $schema
             ->components([
                 Section::make('Data anak')
+                    ->icon(Heroicon::OutlinedAcademicCap)
+                    ->description('Isi sesuai data anak yang akan belajar')
+                    ->extraAttributes(['class' => 'kira-section'])
                     ->columns(2)
                     ->schema([
                         TextInput::make('child_name')->label('Nama lengkap anak')->required()->maxLength(100),
@@ -48,6 +52,9 @@ class LeadForm
                             ->required(),
                     ]),
                 Section::make('Data orang tua / wali')
+                    ->icon(Heroicon::OutlinedUsers)
+                    ->description('Dihubungi lewat WhatsApp')
+                    ->extraAttributes(['class' => 'kira-section kira-section-orange'])
                     ->columns(2)
                     ->schema([
                         TextInput::make('parent_name')->label('Nama orang tua / wali')->required()->maxLength(100),
@@ -79,6 +86,10 @@ class LeadForm
                             ->required(fn (Get $get) => LeadSource::tryFrom((string) $get('source'))?->needsNote() ?? false),
                     ]),
                 Section::make('Status')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->description('Keputusan pendaftaran dan akun')
+                    ->extraAttributes(['class' => 'kira-section'])
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('status')
                             ->label('Status')

@@ -1,7 +1,6 @@
 @extends('layouts.public', ['title' => 'Cek Status Pendaftaran'])
 
 @php
-    $input = 'mt-1 block w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30';
     $primary = 'rounded-full bg-teal px-6 py-3 text-center font-semibold text-white shadow-lg shadow-teal/30 hover:brightness-105';
     $secondary = 'rounded-full border-2 border-teal px-6 py-3 text-center font-semibold text-teal hover:bg-aqua';
 @endphp
@@ -18,14 +17,12 @@
             <div class="mb-6 rounded-xl border border-orange/30 bg-orange/5 p-4 text-sm" role="status">{{ session('notice') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('status.check') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form method="POST" action="{{ route('status.check') }}" class="flex flex-col gap-3 sm:flex-row sm:items-start">
             @csrf
             <div class="flex-1">
-                <label for="email" class="block text-sm font-medium text-ink">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email', $lookup?->email) }}" class="{{ $input }}" autocomplete="email" required>
-                @error('email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                <x-field name="email" label="Email" icon="envelope" type="email" placeholder="nama@email.com" autocomplete="email" :value="$lookup?->email" />
             </div>
-            <button type="submit" class="{{ $primary }}">Cek</button>
+            <button type="submit" class="{{ $primary }} sm:mt-[1.6875rem]">Cek</button>
         </form>
 
         @if ($lookup)
@@ -41,11 +38,23 @@
                     </div>
                 @else
                     @foreach ($lookup->leads as $lead)
-                        @php $status = $lead->status; @endphp
-                        <div class="rounded-2xl border border-ink/10 p-5">
+                        @php
+                            $status = $lead->status;
+                            [$icon, $tone] = match ($status) {
+                                \App\Enums\LeadStatus::New => ['clock', 'bg-[#fff1e0] text-[#a85a00]'],
+                                \App\Enums\LeadStatus::Rejected => ['x-circle', 'bg-[#fde8e8] text-[#9b1c1c]'],
+                                \App\Enums\LeadStatus::Dropped => ['minus-circle', 'bg-ink/5 text-ink/70'],
+                                default => ['check-circle', 'bg-[#dff4f1] text-teal-dark'],
+                            };
+                        @endphp
+                        <div class="flex items-start gap-4 rounded-2xl border border-teal/15 p-5">
+                            <span data-status-icon aria-hidden="true" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl {{ $tone }}">
+                                <x-dynamic-component :component="'heroicon-o-' . $icon" class="h-6 w-6" />
+                            </span>
+                            <div class="min-w-0 flex-1">
                             <p class="text-sm text-ink/60">Pendaftaran {{ $lead->childFirstName() }}</p>
                             @if ($status === \App\Enums\LeadStatus::New)
-                                <p class="mt-1 text-lg font-semibold text-orange">Pendaftaran {{ $lead->childFirstName() }} sedang diperiksa admin.</p>
+                                <p class="mt-1 text-lg font-semibold text-[#a85a00]">Pendaftaran {{ $lead->childFirstName() }} sedang diperiksa admin.</p>
                                 <p class="mt-1 text-sm text-ink/70">Silakan cek lagi nanti. Admin juga akan menghubungi lewat WhatsApp.</p>
                             @elseif ($status === \App\Enums\LeadStatus::Rejected)
                                 <p class="mt-1 text-lg font-semibold text-red-700">Pendaftaran {{ $lead->childFirstName() }} ditolak.</p>
@@ -61,6 +70,7 @@
                             @else
                                 <p class="mt-1 text-lg font-semibold text-teal-dark">Pendaftaran {{ $lead->childFirstName() }} disetujui.</p>
                             @endif
+                            </div>
                         </div>
                     @endforeach
 
