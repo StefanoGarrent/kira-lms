@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 /** Semester berjalan: tanggal mulai (Senin), jumlah pertemuan, dan minggu libur. */
 class Semester extends Model
 {
+    use LogsActivity;
+
     protected $fillable = ['name', 'starts_on', 'meetings', 'is_active'];
 
     protected function casts(): array
@@ -100,7 +103,8 @@ class Semester extends Model
 
     public function removeHoliday(CarbonInterface $week): void
     {
-        $this->holidays()->whereDate('week_start', $this->upcomingMonday($week))->delete();
+        // Lewat model, supaya pembatalan libur ikut tercatat di log.
+        $this->holidays()->whereDate('week_start', $this->upcomingMonday($week))->get()->each->delete();
         $this->unsetRelation('holidays');
     }
 
@@ -113,5 +117,20 @@ class Semester extends Model
         }
 
         return $monday;
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'name' => 'Nama',
+            'starts_on' => 'Tanggal mulai',
+            'meetings' => 'Jumlah pertemuan',
+            'is_active' => 'Aktif',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return $this->name;
     }
 }

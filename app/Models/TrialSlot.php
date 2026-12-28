@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Enums\LeadStatus;
 use App\Enums\TrialStatus;
 use Carbon\CarbonImmutable;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class TrialSlot extends Model
 {
     /** @use HasFactory<\Database\Factories\TrialSlotFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected $fillable = ['date', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open'];
 
@@ -76,5 +77,22 @@ class TrialSlot extends Model
     public function scheduleLabel(): string
     {
         return $this->dateLabel().', '.$this->timeSlot->label();
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'date' => 'Tanggal',
+            'time_slot_id' => 'Sesi',
+            'room_id' => 'Ruang',
+            'instructor_id' => 'Instruktur',
+            'capacity' => 'Kapasitas',
+            'is_open' => 'Dibuka untuk dipilih',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return 'jadwal trial '.$this->dateLabel().' sesi '.TimeSlot::find($this->time_slot_id)?->number;
     }
 }

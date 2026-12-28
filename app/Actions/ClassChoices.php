@@ -205,6 +205,8 @@ class ClassChoices
             'decided_by' => $by->id, 'decided_at' => now(),
         ]);
         $lead->update(['status' => LeadStatus::Enrolled, 'placement_class' => $choice->module->code]);
+        // Konfirmasi jadwal sekaligus menjadikan anak siswa resmi (Stefano, 28 Des 2026).
+        app(Students::class)->enrol($choice);
     }
 
     private function authorize(User $user): void

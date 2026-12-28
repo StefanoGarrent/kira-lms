@@ -593,3 +593,77 @@
         grid-column: auto;
     }
 }
+
+/* Tabel laporan: kolom angka di laptop, kartu per kanal di HP (28 Des 2026). */
+.kira-report {
+    width: 100%;
+    font-size: 0.875rem;
+
+    & th,
+    & td {
+        padding: 0.75rem 0.5rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    & th:first-child {
+        text-align: start;
+        font-weight: inherit;
+    }
+
+    & thead th {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: rgb(11 59 56 / 0.65);
+    }
+
+    & tbody tr {
+        border-top: 1px solid #e6f1ef;
+    }
+}
+
+@media (max-width: 39.99rem) {
+    .kira-report thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .kira-report,
+    .kira-report tbody,
+    .kira-report tr,
+    .kira-report th,
+    .kira-report td {
+        display: block;
+    }
+
+    .kira-report tbody tr {
+        padding-block: 0.625rem;
+    }
+
+    .kira-report tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .kira-report tbody th,
+    .kira-report tbody td {
+        padding: 0.1875rem 0;
+    }
+
+    .kira-report tbody th:first-child {
+        font-weight: 600;
+    }
+
+    .kira-report tbody td {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .kira-report tbody td::before {
+        content: attr(data-label);
+        font-weight: 400;
+        color: rgb(11 59 56 / 0.65);
+    }
+}

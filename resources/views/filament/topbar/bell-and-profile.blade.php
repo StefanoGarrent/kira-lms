@@ -8,6 +8,7 @@
     $waitingCount = Lead::query()->where('status', LeadStatus::New)->count();
     $waiting = Lead::query()->where('status', LeadStatus::New)->latest()->limit(6)->get();
 @endphp
+@can('viewAny', \App\Models\Lead::class)
 <div class="flex items-center gap-3">
     <x-filament::dropdown placement="bottom-end" width="xs">
         <x-slot name="trigger">
@@ -41,3 +42,4 @@
         @endif
     </x-filament::dropdown>
 </div>
+@endcan

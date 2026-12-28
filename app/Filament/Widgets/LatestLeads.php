@@ -17,6 +17,12 @@ class LatestLeads extends Widget
 
     protected string $view = 'filament.widgets.latest-leads';
 
+    /** Hanya untuk yang memegang data calon siswa (Instruktur tidak). */
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('viewAny', Lead::class) ?? false;
+    }
+
     protected function getViewData(): array
     {
         return [

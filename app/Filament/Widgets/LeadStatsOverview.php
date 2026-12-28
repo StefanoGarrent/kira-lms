@@ -17,6 +17,12 @@ class LeadStatsOverview extends StatsOverviewWidget
 
     protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full'];
 
+    /** Hanya untuk yang memegang data calon siswa (Instruktur tidak). */
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('viewAny', Lead::class) ?? false;
+    }
+
     /** 2 kolom di HP dan tablet, 4 di laptop (lebar wadah, tinjauan tampilan 22 Des 2026). */
     protected function getColumns(): int|array
     {

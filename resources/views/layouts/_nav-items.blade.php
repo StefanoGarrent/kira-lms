@@ -11,7 +11,7 @@
 @endphp
 @foreach ($nav as [$label, $route, $icon])
     @if ($route)
-        @php $active = request()->routeIs($route); @endphp
+        @php $active = request()->routeIs($route) || ($route === 'schedule' && request()->routeIs('child.show')); @endphp
         <a href="{{ route($route) }}" title="{{ $label }}" @if ($active) aria-current="page" @endif
            class="{{ $item }} {{ $active ? 'bg-teal text-white shadow-sm' : 'text-ink hover:bg-aqua' }}">
             <x-dynamic-component :component="'heroicon-o-' . $icon" class="h-5 w-5 shrink-0" aria-hidden="true" />

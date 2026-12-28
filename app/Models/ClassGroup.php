@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Enums\ChoiceStatus;
 use App\Enums\LeadStatus;
 use Carbon\CarbonImmutable;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ClassGroup extends Model
 {
     /** @use HasFactory<\Database\Factories\ClassGroupFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     public const DAYS = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'];
 
@@ -111,5 +112,24 @@ class ClassGroup extends Model
         }
 
         return null;
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'module_id' => 'Modul',
+            'weekday' => 'Hari',
+            'time_slot_id' => 'Sesi',
+            'room_id' => 'Ruang',
+            'instructor_id' => 'Instruktur',
+            'capacity' => 'Kapasitas',
+            'is_open' => 'Dibuka untuk dipilih',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        // Dibaca ulang: relasi yang sudah dimuat bisa masih berisi data sebelum diubah.
+        return 'kelas '.Module::find($this->module_id)?->name.', '.self::DAYS[$this->weekday].' sesi '.TimeSlot::find($this->time_slot_id)?->number;
     }
 }

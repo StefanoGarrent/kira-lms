@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
+use App\Actions\Students;
 use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
@@ -23,7 +25,7 @@ use Illuminate\Support\Str;
 class Lead extends Model
 {
     /** @use HasFactory<\Database\Factories\LeadFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, LogsActivity;
 
     protected $fillable = [
         'child_name',
@@ -87,6 +89,7 @@ class Lead extends Model
             $lead->forceFill(['deleted_by' => null])->saveQuietly();
             $lead->giveUpSeatIfClassIsFull();
             $lead->giveUpTrialIfSlotIsFull();
+            $lead->numberIfConfirmed();
         });
 
         // Pendaftaran ditolak atau berhenti: pilihan jadwal dan trial yang belum berjalan dilepas.
@@ -131,6 +134,11 @@ class Lead extends Model
             ->whereIn('semester_id', Semester::where('is_active', true)->select('id'));
     }
 
+    public function student(): HasOne
+    {
+        return $this->hasOne(Student::class);
+    }
+
     public function trial(): HasOne
     {
         return $this->hasOne(Trial::class);
@@ -173,6 +181,16 @@ class Lead extends Model
                 }
             }
         });
+    }
+
+    /** Data lama yang dihapus sebelum nomor induk ada, lalu dipulihkan. */
+    private function numberIfConfirmed(): void
+    {
+        $choice = $this->classChoice()->where('status', ChoiceStatus::Confirmed)->first();
+
+        if ($choice && $this->status === LeadStatus::Enrolled && $this->student()->doesntExist()) {
+            app(Students::class)->enrol($choice);
+        }
     }
 
     private function giveUpTrialIfSlotIsFull(): void
@@ -283,6 +301,7 @@ class Lead extends Model
     {
         return match (true) {
             $this->activeTrial() !== null => ['label' => 'Lihat trial', 'url' => route('trial.show', $this)],
+            $this->confirmedClass() !== null => ['label' => 'Lihat jadwal kelas', 'url' => route('child.show', $this)],
             $this->hasClassStep() => ['label' => $this->classStepLabel(), 'url' => route('class-choice.show', $this)],
             default => null,
         };
@@ -346,7 +365,6 @@ class Lead extends Model
     public function classStepLabel(): string
     {
         return match ($this->classChoice?->status) {
-            ChoiceStatus::Confirmed => 'Lihat jadwal kelas',
             ChoiceStatus::Pending, ChoiceStatus::Waitlisted => 'Lihat pilihan jadwal',
             default => 'Pilih jadwal kelas',
         };
@@ -372,5 +390,42 @@ class Lead extends Model
             .' dengan email yang diisi di formulir pendaftaran. Terima kasih.';
 
         return $url.'?text='.urlencode($message);
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'child_name' => 'Nama anak',
+            'child_birth_date' => 'Tanggal lahir',
+            'child_school' => 'Sekolah',
+            'child_grade' => 'Kelas di sekolah',
+            'child_email' => 'Email anak',
+            'entry_class' => 'Kelas yang diminati',
+            'placement_class' => 'Modul yang ditetapkan',
+            'parent_name' => 'Nama orang tua',
+            'parent_domicile' => 'Domisili',
+            'parent_whatsapp' => 'WhatsApp',
+            'parent_email' => 'Email orang tua',
+            'source' => 'Kanal',
+            'source_note' => 'Keterangan kanal',
+            'status' => 'Status',
+            'rejection_reason' => 'Alasan penolakan',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return 'calon siswa '.$this->child_name;
+    }
+
+    public function activitySentence(string $event): ?string
+    {
+        return match (true) {
+            $event === 'created' && ! auth()->check() => 'Pendaftaran baru: '.$this->child_name,
+            $event !== 'updated' || ! $this->wasChanged('status') => null,
+            $this->status === LeadStatus::Approved && $this->wasChanged('decided_at') => 'Menyetujui pendaftaran '.$this->child_name,
+            $this->status === LeadStatus::Rejected => 'Menolak pendaftaran '.$this->child_name,
+            default => null,
+        };
     }
 }

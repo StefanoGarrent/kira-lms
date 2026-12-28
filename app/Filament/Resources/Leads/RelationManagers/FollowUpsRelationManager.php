@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Leads\RelationManagers;
 
+use App\Models\Lead;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
@@ -54,6 +55,7 @@ class FollowUpsRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()
                     ->label('Tambah catatan')
+                    ->visible(fn () => auth()->user()->can('decide', Lead::class))
                     ->mutateDataUsing(fn (array $data): array => $data + ['user_id' => auth()->id()]),
             ]);
     }
