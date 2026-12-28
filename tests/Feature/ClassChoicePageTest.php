@@ -47,7 +47,7 @@ class ClassChoicePageTest extends TestCase
         $this->assertNull(PilihanJadwal::getNavigationBadge());
         $this->choice(ClassGroup::factory()->create());
 
-        $this->page()->assertOk()->assertSeeInOrder(['Menunggu', 'Rani Contoh', 'AI Fantasy Zoo', 'Senin, 13.30–15.00', 'Sisa 9 kursi', 'Konfirmasi', 'Pindahkan', 'Tolak']);
+        $this->page()->assertOk()->assertSeeInOrder(['Menunggu', 'Rani Contoh', 'AI Fantasy Zoo', 'Senin, 15.30–17.00', 'Sisa 9 kursi', 'Konfirmasi', 'Pindahkan', 'Tolak']);
         $this->assertSame('1', PilihanJadwal::getNavigationBadge());
     }
 

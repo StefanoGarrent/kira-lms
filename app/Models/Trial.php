@@ -54,7 +54,7 @@ class Trial extends Model
     /** Hari yang bisa, misalnya "Senin dan Kamis". */
     public function preferredDaysLabel(): string
     {
-        return collect($this->preferred_days)->map(fn ($day) => ClassGroup::DAYS[$day] ?? null)->filter()->join(', ', ' dan ');
+        return collect($this->preferred_days)->map(fn ($day) => TrialSlot::DAYS[$day] ?? null)->filter()->join(', ', ' dan ');
     }
 
     /** @return list<array{label: string, score: ?int, grade: ?string}> */

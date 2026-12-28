@@ -55,7 +55,7 @@ class StudentResource extends Resource
 
         return parent::getEloquentQuery()
             ->when($user?->hasRole(UserRole::Instructor), fn (Builder $query) => $query->taughtBy($user))
-            ->with(['lead.classChoice.classGroup' => ['module', 'timeSlot', 'room', 'instructor', 'semester.holidays']]);
+            ->with(['lead.classChoice.classGroup' => ['module', 'timeSlot', 'room', 'instructor', 'semester']]);
     }
 
     public static function getGloballySearchableAttributes(): array

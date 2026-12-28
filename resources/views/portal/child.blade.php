@@ -34,7 +34,7 @@
             <h2 class="text-lg font-bold">Kelas</h2>
             @if ($class)
                 <dl class="mt-4 space-y-2.5">
-                    @foreach (['Modul' => $module, 'Jadwal' => $class->scheduleLabel(), 'Ruang' => $class->room->name, 'Instruktur' => $class->instructor->name] as $label => $value)
+                    @foreach (['Kelas' => $class->name(), 'Modul' => $module, 'Jadwal' => $class->scheduleLabel(), 'Instruktur' => $class->instructor->name] as $label => $value)
                         <div class="flex justify-between gap-4"><dt class="text-ink/65">{{ $label }}</dt><dd class="min-w-0 text-right font-medium break-words">{{ $value }}</dd></div>
                     @endforeach
                 </dl>
@@ -67,14 +67,14 @@
         <section class="{{ $card }} mt-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-lg font-bold">Jadwal semester</h2>
-                <span class="text-sm text-ink/65">{{ $class->semester->meetings }} pertemuan</span>
+                <span class="text-sm text-ink/65">{{ $class->semester->meetings }} pertemuan, {{ $class->periodLabel() }}</span>
             </div>
             <ol class="mt-3 divide-y divide-teal/10">
                 @foreach ($rows as $row)
                     @if (isset($row['holiday']))
                         <li class="-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 rounded-xl bg-[#fff8ef] px-3 py-3 sm:grid-cols-[2.5rem_11rem_minmax(0,1fr)_auto] sm:items-center">
                             <span></span>
-                            <p class="font-semibold">{{ $row['at']->translatedFormat($row['at']->month === $row['at']->addDays(5)->month ? 'j' : 'j M') }}–{{ $row['at']->addDays(5)->translatedFormat('j M') }}</p>
+                            <p class="font-semibold">{{ $row['at']->translatedFormat('l, j F') }}</p>
                             <p class="max-sm:col-start-2">{{ $row['holiday'] }}</p>
                             <span class="justify-self-start rounded-full bg-[#fff1e0] px-3 py-1 text-xs font-medium text-[#8f4c00] max-sm:col-start-2 max-sm:mt-1">Libur</span>
                         </li>

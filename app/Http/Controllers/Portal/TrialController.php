@@ -6,7 +6,6 @@ use App\Actions\Trials;
 use App\Enums\TrialStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\Concerns\ServesFamily;
-use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\TrialSlot;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +54,7 @@ class TrialController extends Controller
         $this->authorizeFamily($request->user(), $lead);
         $data = $request->validate([
             'preferred_days' => ['required', 'array'],
-            'preferred_days.*' => ['integer', 'in:'.implode(',', array_keys(ClassGroup::DAYS))],
+            'preferred_days.*' => ['integer', 'in:'.implode(',', array_keys(TrialSlot::DAYS))],
             'note' => ['nullable', 'string', 'max:300'],
         ], [
             'preferred_days.*' => 'Pilih paling sedikit satu hari.',

@@ -11,8 +11,8 @@
 @endphp
 
 @section('content')
-    <x-portal-banner :title="'Pilih jadwal kelas ' . $lead->childFirstName()"
-                     :text="$module ? $module->name . ' · ' . $module->level . ' · seminggu sekali' : 'Modul belum ditetapkan'" />
+    <x-portal-banner :title="($closed ? 'Kelas untuk ' : 'Pilih jadwal kelas ') . $lead->childFirstName()"
+                     :text="$module ? $module->name . ' · ' . $module->level . ($closed ? '' : ' · seminggu sekali') : 'Modul belum ditetapkan'" />
 
     <div class="mt-6 rounded-3xl border border-teal/10 bg-white p-5 shadow-lg shadow-teal/10 sm:p-6">
         @if (session('status'))
@@ -22,7 +22,23 @@
             <p role="alert" class="mb-5 rounded-2xl bg-[#fde8e8] px-4 py-3 text-sm text-[#9b1c1c]">{{ $message }}</p>
         @enderror
 
-        @if ($needsTrialDecision)
+        @if ($closed)
+            <h2 class="text-lg font-bold">Kelas {{ $closed->level }} belum dibuka</h2>
+            @if ($status === ChoiceStatus::Waitlisted)
+                <p class="mt-2 max-w-2xl text-ink/70">{{ $lead->childFirstName() }} sudah ada di daftar tunggu. Admin akan menghubungi Anda saat kelas {{ $closed->level }} dibuka.</p>
+            @else
+                <p class="mt-2 max-w-2xl text-ink/70">Masukkan {{ $lead->childFirstName() }} ke daftar tunggu, dan admin akan menghubungi Anda saat kelas {{ $closed->level }} dibuka.</p>
+            @endif
+            <div class="mt-5 flex flex-wrap gap-3">
+                @if ($status !== ChoiceStatus::Waitlisted)
+                    <form method="post" action="{{ route('class-choice.waitlist', $lead) }}" class="w-full sm:w-auto">
+                        @csrf
+                        <button class="{{ $primary }}">Masuk daftar tunggu</button>
+                    </form>
+                @endif
+                <a href="https://wa.me/{{ config('kira.whatsapp_admin') }}" target="_blank" rel="noopener" class="{{ $secondary }}">Tanya Admin</a>
+            </div>
+        @elseif ($needsTrialDecision)
             <h2 class="text-lg font-bold">Ikut kelas trial dulu?</h2>
             <p class="mt-2 text-ink/70">Trial tidak wajib. Anda bisa langsung memilih jadwal semester, atau mencoba satu kelas dulu.</p>
             <div class="mt-5 flex flex-wrap gap-3">
@@ -47,7 +63,7 @@
 
             @if ($status === ChoiceStatus::Pending)
                 <p class="mt-3 rounded-2xl bg-[#fff1e0] px-4 py-3 text-sm text-[#6d3b00]">
-                    Kursi <strong>{{ $choice->classGroup->scheduleLabel() }}</strong> sudah dipesan untuk {{ $lead->childFirstName() }}. Selama belum dikonfirmasi, pilihan masih bisa diganti.
+                    Kursi <strong>{{ $choice->classGroup->name() }}</strong> ({{ $choice->classGroup->scheduleLabel() }}) sudah dipesan untuk {{ $lead->childFirstName() }}. Selama belum dikonfirmasi, pilihan masih bisa diganti.
                 </p>
             @elseif ($status === ChoiceStatus::Rejected)
                 <p class="mt-3 rounded-2xl bg-[#fde8e8] px-4 py-3 text-sm text-[#9b1c1c]">Pilihan sebelumnya ditolak: {{ $choice->reason }}. Silakan pilih jadwal lain.</p>
@@ -56,7 +72,7 @@
             @if ($groups->isEmpty())
                 <p class="mt-2 text-ink/70">Belum ada jadwal {{ $module->name }} yang dibuka. Silakan cek lagi nanti atau tanya admin.</p>
             @else
-                <p class="mt-2 text-ink/70">Jadwal berlaku satu semester dan tidak bisa diganti setelah dikonfirmasi admin.</p>
+                <p class="mt-2 text-ink/70">Nama kelas adalah nama ruang dan nomor sesi. {{ $groups->first()->name() }} berarti ruang {{ $groups->first()->room->name }}, sesi {{ $groups->first()->timeSlot->number }}. Jadwal berlaku satu semester dan tidak bisa diganti setelah dikonfirmasi admin.</p>
                 <form method="post" action="{{ route('class-choice.store', $lead) }}" class="mt-5">
                     @csrf
                     <fieldset>
@@ -70,9 +86,9 @@
                                 <label class="relative block rounded-2xl border-2 p-4 transition has-checked:border-teal has-checked:bg-[#f0fbf9] has-focus-visible:ring-4 has-focus-visible:ring-teal/30 {{ $closed ? 'cursor-not-allowed border-teal/10 bg-ink/5 text-ink/60' : 'cursor-pointer border-teal/15 hover:border-teal/50' }}">
                                     <input type="radio" name="class_group_id" value="{{ $group->id }}" required @checked($mine) @disabled($closed)
                                            class="absolute top-4 right-4 h-5 w-5 accent-teal">
-                                    <span class="block pr-8 font-heading text-lg font-bold">{{ $group->dayName() }}</span>
-                                    <span class="block">{{ $group->timeSlot->label() }}</span>
-                                    <span class="block text-sm break-words">{{ $group->instructor->name }}</span>
+                                    <span class="block pr-8 font-heading text-lg font-bold">{{ $group->name() }}</span>
+                                    <span class="block">{{ $group->scheduleLabel() }}</span>
+                                    <span class="block text-sm break-words">{{ $group->instructor->name }} &middot; mulai {{ $group->meetingAt(1)->locale('id')->translatedFormat('j M') }}</span>
                                     <span class="mt-2 inline-block rounded-full px-3 py-0.5 text-sm font-medium {{ $closed ? 'bg-ink/10' : 'bg-[#dff4f1] text-[#00665f]' }}">{{ $mine ? 'Pilihan saat ini' : ($closed ? 'Penuh' : 'Sisa ' . $group->seatsLeft() . ' kursi') }}</span>
                                 </label>
                             @endforeach

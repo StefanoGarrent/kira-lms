@@ -9,6 +9,7 @@ use App\Enums\UserRole;
 use App\Filament\Pages\KelasKurikulum;
 use App\Models\ClassChoice;
 use App\Models\ClassGroup;
+use App\Models\Holiday;
 use App\Models\Lead;
 use App\Models\Module;
 use App\Models\Room;
@@ -60,8 +61,55 @@ class ClassSchedulePageTest extends TestCase
         ClassGroup::factory()->module(EntryClass::SmartLife)->at(3, 1)->create(['is_open' => false]);
 
         $this->page()->assertOk()
-            ->assertSee('Semester mulai 11 Januari 2027, 14 pertemuan')
-            ->assertSeeInOrder(['Senin', 'Sabtu', 'Sesi 1', '13.30–15.00', 'AI Fantasy Zoo', 'Ruang 1', $group->instructor->name, '1 dari 10 kursi', 'AI Smart Life', 'Ditutup']);
+            ->assertSee('Semester Genap 2027, 14 pertemuan per kelas')
+            ->assertSeeInOrder(['Aurora', 'Senin dan Rabu', 'Aurora 1', 'Senin, 15.30–17.00', 'AI Fantasy Zoo', $group->instructor->name, '1 dari 10 kursi', 'Rabu, 15.30–17.00', 'AI Smart Life', 'Ditutup', 'Sora', 'Belum ada kelas']);
+    }
+
+    public function test_room_used_on_one_day_shows_its_period(): void
+    {
+        ClassGroup::factory()->at(3, 1, 2)->create();
+        ClassGroup::factory()->module(EntryClass::SmartLife)->at(3, 2, 2)->create();
+
+        $this->page()->assertSeeInOrder(['Sora', 'Rabu', '20 Jan sampai 28 Apr', 'Sora 1', '15.30–17.00', 'Sora 2', '17.30–19.00']);
+    }
+
+    public function test_holiday_can_be_added_with_a_preview_and_cancelled(): void
+    {
+        ClassGroup::factory()->at(4, 1, 3)->create();
+        $page = $this->page(params: ['tab' => 'semester']);
+
+        $page->assertSeeInOrder(['Kamis, 11 Maret', 'Idul Fitri', 'Vortex 1 mundur', 'Libur di luar semester ini'])
+            ->mountAction('tambahLibur')->setActionData(['from' => '2027-04-08'])
+            ->assertMountedActionModalSee('Vortex 1: pertemuan terakhir pindah dari Kamis, 13 Mei ke Kamis, 27 Mei.')
+            ->setActionData(['from' => '2027-04-07', 'name' => 'Rapat'])->assertMountedActionModalSee('jadwal kelas tidak berubah')
+            ->setActionData(['from' => '2027-04-08'])->callMountedAction()->assertHasNoActionErrors()
+            ->assertSeeInOrder(['Kamis, 8 April', 'Rapat', 'Vortex 1 mundur']);
+
+        $page->mountAction('batalkanLibur', ['holiday' => Holiday::firstWhere('name', 'Rapat')->id])
+            ->assertMountedActionModalSee('pindah dari Kamis, 27 Mei ke Kamis, 13 Mei')->callMountedAction();
+        $this->assertSame(24, Holiday::count());
+
+        $page->callAction('tambahLibur', ['from' => '2027-01-04', 'name' => 'Hari ini'])->assertHasActionErrors(['from']);
+    }
+
+    public function test_only_open_levels_and_class_sessions_are_offered(): void
+    {
+        $this->page()->mountAction('tambahKelas')
+            ->assertMountedActionModalSee(['AI Fantasy Zoo (SD 1–3)', 'AI Smart Life (SD 4–6)', 'Sesi 2 · 17.30–19.00'])
+            ->assertMountedActionModalDontSee(['AI Magic World (SMP)', 'Sesi trial']);
+    }
+
+    public function test_level_is_opened_and_only_closed_without_classes(): void
+    {
+        [$smp, $sd] = [Module::forClass(EntryClass::MagicWorld), Module::forClass(EntryClass::FantasyZoo)];
+        ClassGroup::factory()->create();
+        $page = $this->page(params: ['tab' => 'modul'])->assertSee('Belum dibuka, pendaftar masuk daftar tunggu');
+
+        $page->callAction('ubahJenjang', arguments: ['module' => $smp->id]);
+        $page->callAction('ubahJenjang', arguments: ['module' => $sd->id])->assertNotified();
+        $this->assertSame([true, true], [$smp->refresh()->is_open, $sd->refresh()->is_open]);
+
+        $this->page(UserRole::Director, ['tab' => 'modul'])->assertActionHidden('ubahJenjang', arguments: ['module' => $smp->id]);
     }
 
     public function test_empty_schedule_explains_the_next_step(): void
@@ -73,7 +121,7 @@ class ClassSchedulePageTest extends TestCase
     {
         $this->page()->callAction('tambahKelas', $this->formData(['weekday' => 4]))->assertHasNoActionErrors();
 
-        $this->assertSame('Kamis, 13.30–15.00', ClassGroup::sole()->scheduleLabel());
+        $this->assertSame('Kamis, 15.30–17.00', ClassGroup::sole()->scheduleLabel());
     }
 
     public function test_clash_is_shown_on_the_field(): void
@@ -81,7 +129,7 @@ class ClassSchedulePageTest extends TestCase
         ClassGroup::factory()->create();
 
         $this->page()->callAction('tambahKelas', $this->formData())
-            ->assertHasActionErrors(['room_id' => 'Ruang 1 sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']);
+            ->assertHasActionErrors(['room_id' => 'Aurora sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']);
         $this->assertSame(1, ClassGroup::count());
     }
 
@@ -92,10 +140,10 @@ class ClassSchedulePageTest extends TestCase
 
         $this->page()->mountAction('ubahKelas', ['group' => $group->id])
             ->assertActionDataSet(['weekday' => 1, 'capacity' => 10])
-            ->setActionData(['room_id' => Room::firstWhere('name', 'Ruang 2')->id, 'is_open' => false])
+            ->setActionData(['room_id' => Room::firstWhere('name', 'Sora')->id, 'is_open' => false])
             ->callMountedAction()->assertHasNoActionErrors();
 
-        $this->assertSame(['Ruang 2', false, 1], [$group->refresh()->room->name, $group->is_open, $group->weekday]);
+        $this->assertSame(['Sora', false, 1], [$group->refresh()->room->name, $group->is_open, $group->weekday]);
     }
 
     public function test_only_an_empty_class_can_be_deleted(): void
@@ -125,11 +173,11 @@ class ClassSchedulePageTest extends TestCase
         $page = $this->page(params: ['tab' => 'semester']);
         $page->callAction('ubahSemester', ['name' => 'Semester Awal', 'starts_on' => '2027-01-12', 'meetings' => 13])
             ->assertHasActionErrors(['starts_on']);
-        $page->unmountAction()->callAction('ubahSemester', ['name' => 'Semester Awal', 'starts_on' => '2027-01-18', 'meetings' => 13])
+        $page->unmountAction()->callAction('ubahSemester', ['name' => 'Semester Awal', 'starts_on' => '2027-01-25', 'meetings' => 13])
             ->assertHasNoActionErrors();
 
         $semester = Semester::current();
-        $this->assertSame(['Semester Awal', '2027-01-18', 13], [$semester->name, $semester->starts_on->toDateString(), $semester->meetings]);
+        $this->assertSame(['Semester Awal', '2027-01-25', 13], [$semester->name, $semester->starts_on->toDateString(), $semester->meetings]);
     }
 
     public function test_start_date_is_fixed_after_the_semester_starts(): void
@@ -138,12 +186,12 @@ class ClassSchedulePageTest extends TestCase
         $this->page(params: ['tab' => 'semester'])
             ->callAction('ubahSemester', ['name' => 'Semester 1', 'starts_on' => '2027-02-15', 'meetings' => 13]);
 
-        $this->assertSame(['2027-01-11', 13], [Semester::current()->starts_on->toDateString(), Semester::current()->meetings]);
+        $this->assertSame(['2027-01-18', 13], [Semester::current()->starts_on->toDateString(), Semester::current()->meetings]);
     }
 
     public function test_session_times_must_not_overlap(): void
     {
-        $slot = TimeSlot::firstWhere('number', 3);
+        $slot = TimeSlot::firstWhere('number', 2);
         $page = $this->page(params: ['tab' => 'semester']);
 
         $page->callAction('ubahSesi', ['starts_at' => '16:30', 'ends_at' => '18:00'], ['slot' => $slot->id])->assertHasActionErrors(['starts_at']);
@@ -156,11 +204,11 @@ class ClassSchedulePageTest extends TestCase
     public function test_rooms_can_be_added_and_renamed(): void
     {
         $page = $this->page(params: ['tab' => 'semester']);
-        $page->callAction('ubahRuang', ['name' => 'Ruang 1'])->assertHasActionErrors(['name']);
-        $page->unmountAction()->callAction('ubahRuang', ['name' => 'Lab Robotik'], ['room' => Room::firstWhere('name', 'Ruang 4')->id])->assertHasNoActionErrors();
+        $page->callAction('ubahRuang', ['name' => 'Aurora'])->assertHasActionErrors(['name']);
+        $page->unmountAction()->callAction('ubahRuang', ['name' => 'Lab Robotik'], ['room' => Room::firstWhere('name', 'Nova')->id])->assertHasNoActionErrors();
         $page->callAction('ubahRuang', ['name' => 'Ruang 5'])->assertHasNoActionErrors();
 
-        $this->assertSame(['Ruang 1', 'Ruang 2', 'Ruang 3', 'Lab Robotik', 'Ruang 5'], Room::orderBy('id')->pluck('name')->all());
+        $this->assertSame(['Aurora', 'Sora', 'Vortex', 'Lab Robotik', 'Ruang 5'], Room::orderBy('id')->pluck('name')->all());
     }
 
     public function test_director_and_instructor_only_look(): void
@@ -170,7 +218,7 @@ class ClassSchedulePageTest extends TestCase
         foreach ([UserRole::Director, UserRole::Instructor] as $role) {
             $this->page($role, ['tab' => 'semester'])
                 ->assertSet('tab', 'jadwal')
-                ->assertSee('AI Fantasy Zoo')->assertDontSee('Semester, sesi &amp; ruang', false)
+                ->assertSee('AI Fantasy Zoo')->assertDontSee('Semester &amp; libur', false)
                 ->assertActionHidden('tambahKelas')
                 ->assertActionHidden('ubahSemester')
                 ->assertActionHidden('ubahSesi')

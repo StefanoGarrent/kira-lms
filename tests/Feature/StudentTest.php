@@ -113,7 +113,7 @@ class StudentTest extends TestCase
         app(Students::class)->leave($student, ' Pindah kota ', $this->staff);
 
         $student->refresh();
-        $this->assertSame([StudentStatus::Left, 'Pindah kota', 'KIRA-2027-0001', 'AI Fantasy Zoo, Senin sesi 1'],
+        $this->assertSame([StudentStatus::Left, 'Pindah kota', 'KIRA-2027-0001', 'AI Fantasy Zoo, Aurora 1 (Senin)'],
             [$student->status, $student->left_reason, $student->number, $student->last_class]);
         $this->assertNotNull($student->left_at);
         $this->assertSame([10, LeadStatus::Dropped], [$group->seatsLeft(), $student->lead->status]);

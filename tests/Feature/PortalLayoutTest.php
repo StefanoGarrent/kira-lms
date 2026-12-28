@@ -27,7 +27,7 @@ class PortalLayoutTest extends TestCase
             ->assertSee('data-sidebar-toggle', false)
             ->assertSeeInOrder(['Beranda', 'Jadwal', 'Materi', 'Presensi', 'Tugas &amp; Karya', 'Rapor'], false)
             ->assertSee('Langkah berikutnya')
-            ->assertSee('11 Januari 2027');
+            ->assertSee('19 Januari 2027');
     }
 
     public function test_parent_dashboard_has_sidebar_menu_and_next_step(): void

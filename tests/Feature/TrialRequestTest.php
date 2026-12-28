@@ -89,7 +89,7 @@ class TrialRequestTest extends TestCase
     {
         $this->errorsFrom(fn () => $this->request(TrialSlot::factory()->create(['is_open' => false])));
         $started = TrialSlot::factory()->on('2026-12-30', 1, 2)->create();
-        $this->travelTo('2026-12-30 13:30');
+        $this->travelTo('2026-12-30 15:30');
         $this->errorsFrom(fn () => $this->request($started));
     }
 
@@ -105,11 +105,11 @@ class TrialRequestTest extends TestCase
     public function test_other_days_can_be_requested(): void
     {
         $lead = $this->lead();
-        $trial = $this->trials->requestOtherDays($lead, [4, '1'], ' Setelah pukul 15.00 ', $this->family);
+        $trial = $this->trials->requestOtherDays($lead, [7, 4, '1'], ' Setelah pukul 15.00 ', $this->family);
 
-        $this->assertSame([TrialStatus::Requested, null, 'Senin dan Kamis', 'Setelah pukul 15.00'], [$trial->status, $trial->trial_slot_id, $trial->preferredDaysLabel(), $trial->note]);
+        $this->assertSame([TrialStatus::Requested, null, 'Senin, Kamis dan Minggu', 'Setelah pukul 15.00'], [$trial->status, $trial->trial_slot_id, $trial->preferredDaysLabel(), $trial->note]);
         $this->errorsFrom(fn () => $this->trials->requestOtherDays($lead, [], null, $this->family));
-        $this->errorsFrom(fn () => $this->trials->requestOtherDays($lead, [7], null, $this->family));
+        $this->errorsFrom(fn () => $this->trials->requestOtherDays($lead, [8], null, $this->family));
         $this->errorsFrom(fn () => $this->trials->approve($trial, $this->staff));
 
         $slot = TrialSlot::factory()->create(['is_open' => false]);

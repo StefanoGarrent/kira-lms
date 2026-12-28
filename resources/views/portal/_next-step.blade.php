@@ -2,6 +2,7 @@
 @php
     $class = $step?->confirmedClass();
     $trialSlot = $step?->activeTrial()?->status === \App\Enums\TrialStatus::Scheduled ? $step->trial->slot : null;
+    $closed = $step?->closedModule();
     $first = $step?->nextMeeting() ?? \App\Models\Lead::firstClassDate();
 @endphp
 <div class="flex h-full flex-col rounded-3xl border border-teal/10 bg-white p-6 shadow-lg shadow-teal/10">
@@ -11,15 +12,19 @@
         </span>
         <div>
             <p class="text-sm text-ink/60">Langkah berikutnya</p>
-            <h2 class="font-bold">{{ $class ? 'Datang ke kelas' : ($trialSlot ? 'Datang ke kelas trial' : ($step && ! $step->classChoice?->class_group_id ? 'Pilih jadwal kelas' : 'Kelas pertama dimulai')) }}</h2>
+            <h2 class="font-bold">{{ $closed && ! $trialSlot ? 'Kelas ' . $closed->level . ' belum dibuka' : ($class ? 'Datang ke kelas' : ($trialSlot ? 'Datang ke kelas trial' : ($step && ! $step->classChoice?->class_group_id ? 'Pilih jadwal kelas' : 'Kelas pertama dimulai'))) }}</h2>
         </div>
     </div>
-    <p class="mt-4 font-heading text-xl font-bold text-teal-dark">{{ $first->translatedFormat('l, j F Y') }}</p>
+    @unless ($closed && ! $trialSlot)
+        <p class="mt-4 font-heading text-xl font-bold text-teal-dark">{{ $first->translatedFormat('l, j F Y') }}</p>
+    @endunless
     <p class="mt-1 text-sm text-ink/70">
         @if ($class)
-            {{ $class->timeSlot->label() }} &middot; {{ $class->room->name }} &middot; {{ $class->instructor->name }}
+            {{ $class->name() }} &middot; {{ $class->timeSlot->label() }} &middot; {{ $class->instructor->name }}
         @elseif ($trialSlot)
             {{ $trialSlot->timeSlot->label() }} &middot; {{ $trialSlot->room->name }} &middot; {{ $trialSlot->instructor->name }}
+        @elseif ($closed)
+            {{ $step->classChoice?->status === \App\Enums\ChoiceStatus::Waitlisted ? 'Sudah di daftar tunggu. Admin akan menghubungi saat kelasnya dibuka.' : 'Masuk daftar tunggu supaya admin bisa menghubungi saat kelasnya dibuka.' }}
         @elseif ($step)
             Hari pertama semester. Tentukan jadwalmu sebelum tanggal ini.
         @else

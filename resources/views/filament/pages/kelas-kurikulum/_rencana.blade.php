@@ -1,6 +1,6 @@
 @php
     $module = $this->currentModule();
-    $classDays = $this->groups->where('module_id', $module->id)->sortBy('weekday')->map->dayName()->unique()->values();
+    $names = $this->planClasses()->map(fn ($group) => $this->classLabel($group));
     $rows = $this->planRows();
     $canEdit = $this->canEditPlan();
     $last = collect($rows)->pluck('week')->filter(fn ($w) => $w?->updated_by)->sortByDesc('updated_at')->first();
@@ -13,36 +13,25 @@
     </nav>
 
     <p class="rounded-2xl bg-[#fff1e0] px-4 py-3 text-sm text-[#6d3b00]">
-        <strong>Berlaku untuk semua kelas {{ $module->name }}.</strong>
-        @if ($classDays->isEmpty())
-            Belum ada kelas untuk modul ini.
+        @if ($names->isEmpty())
+            <strong>Belum ada kelas untuk modul ini.</strong> Tanggalnya muncul setelah kelas dibuat.
         @else
-            Topik di sini dipakai kelas hari {{ $classDays->join(', ', $classDays->count() > 2 ? ', dan ' : ' dan ') }} sekaligus.
+            <strong>Berlaku untuk {{ $names->join(', ', $names->count() > 2 ? ', dan ' : ' dan ') }}.</strong>
+            Urutan topiknya sama. Tanggalnya bisa berbeda karena hari liburnya berbeda.
         @endif
         @unless ($canEdit) Hanya pengajar modul ini, Super Admin, dan Manajer Akademik &amp; Operasional yang bisa mengubahnya. @endunless
     </p>
 
     <ol class="kira-card divide-y divide-[#e6f1ef] rounded-[1.25rem] bg-white px-4 sm:px-5">
         @foreach ($rows as $row)
-            @if (isset($row['holiday']))
-                <li wire:key="libur-{{ $row['holiday']->id }}" class="kira-week -mx-4 bg-[#fff8ef] px-4 sm:-mx-5 sm:px-5">
-                    <span aria-hidden="true" class="kira-week-number bg-[#fff1e0] text-[#8f4c00]">&ndash;</span>
-                    <span class="kira-week-date">{{ static::weekLabel($row['monday']) }}</span>
-                    <div class="kira-week-body">
-                        <p class="font-semibold">Minggu libur</p>
-                        <p class="text-sm text-[#0b3b38]/65">{{ $row['holiday']->note ?: 'Topik berikutnya bergeser satu minggu' }}</p>
-                    </div>
-                    <div class="kira-week-actions">
-                        @if ($manage && ! $row['locked'])
-                            <x-filament::button size="sm" outlined wire:click="mountAction('batalkanLibur', { week: '{{ $row['monday']->toDateString() }}' })">Batalkan libur</x-filament::button>
-                        @endif
-                    </div>
-                </li>
-            @else
-                @php $week = $row['week']; @endphp
+            @php $week = $row['week']; @endphp
                 <li wire:key="minggu-{{ $week->id }}" class="kira-week">
                     <span class="kira-week-number {{ $row['locked'] ? 'bg-[#edf2f1] text-[#48635f]' : 'bg-[#dff4f1] text-[#007a72]' }}"><span class="sr-only">Pertemuan </span>{{ $week->meeting }}</span>
-                    <span class="kira-week-date">{{ static::weekLabel($row['monday']) }}</span>
+                    <dl class="kira-week-date kira-week-dates">
+                        @foreach ($row['dates'] as $name => $at)
+                            <div class="flex gap-2"><dt class="min-w-16 font-semibold">{{ $name }}</dt><dd>{{ $at->translatedFormat('j M') }}</dd></div>
+                        @endforeach
+                    </dl>
                     <div class="kira-week-body">
                         <p class="font-semibold">{{ $week->heading() }}</p>
                         @if ($week->topics->isNotEmpty())
@@ -50,6 +39,9 @@
                         @endif
                     </div>
                     <div class="kira-week-actions">
+                        @if ($row['gap'] > 0)
+                            <span class="rounded-full bg-[#edf2f1] px-3 py-1 text-xs font-medium text-[#48635f]">selisih {{ $row['gap'] }} minggu</span>
+                        @endif
                         @if ($row['locked'])
                             <span class="rounded-full bg-[#edf2f1] px-3 py-1 text-xs font-medium text-[#48635f]">{{ $row['state'] }}, terkunci</span>
                         @elseif ($canEdit)
@@ -59,7 +51,6 @@
                         @endif
                     </div>
                 </li>
-            @endif
         @endforeach
     </ol>
 

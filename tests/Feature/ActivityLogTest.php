@@ -13,7 +13,7 @@ use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Models\ActivityLog;
 use App\Models\ClassGroup;
 use App\Models\Lead;
-use App\Models\Semester;
+use App\Models\Holiday;
 use App\Models\TrialSlot;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -102,10 +102,10 @@ class ActivityLogTest extends TestCase
         app(SaveClassGroup::class)->handle(['capacity' => 8], $group);
         $this->assertEquals([['label' => 'Kapasitas', 'from' => '10', 'to' => '8']], $this->last()->details);
         app(SaveClassGroup::class)->delete($group);
-        Semester::current()->addHoliday(CarbonImmutable::parse('2027-03-08'), 'Lebaran');
+        Holiday::add(CarbonImmutable::parse('2027-04-08'), null, 'Pelatihan');
 
         $all = $this->descriptions();
-        foreach (['Mengajukan trial untuk Rani Contoh', 'Menjadwalkan trial Rani Contoh', 'Menambah kelas AI Fantasy Zoo, Senin sesi 1', 'Mengubah kelas AI Fantasy Zoo, Senin sesi 1', 'Menghapus kelas AI Fantasy Zoo, Senin sesi 1', 'Menambah minggu libur 8 Maret 2027'] as $sentence) {
+        foreach (['Mengajukan trial untuk Rani Contoh', 'Menjadwalkan trial Rani Contoh', 'Menambah kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Mengubah kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Menghapus kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Menambah libur Pelatihan, Kamis, 8 April 2027'] as $sentence) {
             $this->assertContains($sentence, $all);
         }
     }

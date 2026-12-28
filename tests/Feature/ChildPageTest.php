@@ -9,6 +9,7 @@ use App\Enums\EntryClass;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Models\ClassGroup;
+use App\Models\Holiday;
 use App\Models\Lead;
 use App\Models\Semester;
 use App\Models\User;
@@ -62,8 +63,9 @@ class ChildPageTest extends TestCase
 
         foreach ([$this->parent, $this->student] as $user) {
             $html = $this->actingAs($user)->get($this->url())->assertOk()
-                ->assertSee(['Rani Contoh', 'KIRA-2027-0001', 'SD Contoh Satu', '4 Mei 2018', 'Senin, 13.30–15.00', 'Ruang 1', $group->instructor->name, '14 pertemuan'])
-                ->assertSeeInOrder(['Senin, 11 Januari', 'Fantasy Zoo', 'Berikutnya', 'Senin, 18 Januari', 'Cat Eyes', 'Senin, 12 April', 'Dinosaur'])
+                ->assertSee(['Rani Contoh', 'KIRA-2027-0001', 'SD Contoh Satu', '4 Mei 2018', 'Senin, 15.30–17.00', 'Aurora', $group->instructor->name, '14 pertemuan'])
+                ->assertSeeInOrder(['Senin, 18 Januari', 'Fantasy Zoo', 'Berikutnya', 'Senin, 25 Januari', 'Cat Eyes', 'Senin, 3 Mei', 'Dinosaur'])
+                ->assertSee('Aurora 1')
                 ->getContent();
             $this->assertSame(14, substr_count($html, 'data-meeting='));
             $this->assertSame(1, substr_count($html, 'Berikutnya'));
@@ -73,21 +75,22 @@ class ChildPageTest extends TestCase
     public function test_holidays_and_plan_changes_show_up(): void
     {
         $group = $this->enrol();
-        $semester = Semester::current();
-        $semester->addHoliday(CarbonImmutable::parse('2027-03-08'), 'Libur Lebaran');
-        $weeks = app(WeeklyPlan::class)->for($semester, $group->module);
+        Holiday::add(CarbonImmutable::parse('2027-02-01'), CarbonImmutable::parse('2027-02-02'), 'Kegiatan lembaga');
+        $weeks = app(WeeklyPlan::class)->for(Semester::current(), $group->module);
         app(WeeklyPlan::class)->swap($weeks[0], $weeks[1], $this->staff);
 
         $this->actingAs($this->parent)->get($this->url())
-            ->assertSeeInOrder(['Senin, 11 Januari', 'Cat Eyes', 'Senin, 18 Januari', 'Fantasy Zoo', 'Senin, 1 Maret', 'Libur Lebaran', 'Senin, 15 Maret', 'Senin, 19 April', 'Dinosaur']);
+            ->assertSeeInOrder(['14 pertemuan, 18 Jan sampai 10 Mei', 'Senin, 18 Januari', 'Cat Eyes', 'Senin, 25 Januari', 'Fantasy Zoo', 'Senin, 1 Februari', 'Kegiatan lembaga', 'Libur', 'Senin, 8 Februari',
+                'Senin, 8 Maret', 'Nyepi', 'Senin, 15 Maret', 'Cuti bersama Idul Fitri', 'Senin, 22 Maret', 'Senin, 10 Mei', 'Dinosaur'])
+            ->assertDontSee('Selasa, 2 Februari')->assertDontSee('Cuti bersama Imlek');
     }
 
     public function test_next_meeting_moves_forward(): void
     {
         $this->enrol();
-        $this->travelTo('2027-01-12 09:00');
+        $this->travelTo('2027-01-19 09:00');
 
-        $this->actingAs($this->parent)->get($this->url())->assertSeeInOrder(['Senin, 11 Januari', 'Selesai', 'Senin, 18 Januari', 'Berikutnya', 'Senin, 25 Januari']);
+        $this->actingAs($this->parent)->get($this->url())->assertSeeInOrder(['Senin, 18 Januari', 'Selesai', 'Senin, 25 Januari', 'Berikutnya', 'Senin, 1 Februari']);
     }
 
     public function test_other_people_cannot_open_it(): void

@@ -74,7 +74,7 @@ class PortalTrialTest extends TestCase
         $this->travelTo('2026-12-28 09:00');
 
         $this->actingAs($this->parent)->get($this->url())->assertOk()
-            ->assertSeeInOrder(['Kelas trial untuk Rani', 'Rabu, 30 Des', '15.30–17.00', 'Sisa 10 tempat', 'Tidak ada yang cocok', 'Lanjut tanpa trial'])
+            ->assertSeeInOrder(['Kelas trial untuk Rani', 'Rabu, 30 Des', '17.30–19.00', 'Sisa 10 tempat', 'Tidak ada yang cocok', 'Lanjut tanpa trial'])
             ->assertDontSee('Sabtu, 2 Jan');
         $this->post($this->url('store'), ['trial_slot_id' => $this->slot->id])->assertRedirect($this->url());
         $this->actingAs($this->student)->get($this->url())->assertSee('Menunggu persetujuan')->assertSee('Rabu, 30 Desember 2026');
@@ -123,9 +123,9 @@ class PortalTrialTest extends TestCase
         $trials = app(Trials::class);
         $trials->approve($trials->request($this->lead, $this->slot, $this->parent), $this->staff);
 
-        $this->actingAs($this->student)->get('/siswa')->assertSeeInOrder(['Trial dijadwalkan', 'Rabu, 30 Des, 15.30', 'Kelas trial', 'Rabu, 30 Desember 2026, 15.30–17.00', 'Datang ke kelas trial']);
+        $this->actingAs($this->student)->get('/siswa')->assertSeeInOrder(['Trial dijadwalkan', 'Rabu, 30 Des, 17.30', 'Kelas trial', 'Rabu, 30 Desember 2026, 17.30–19.00', 'Datang ke kelas trial']);
         $this->actingAs($this->parent)->get('/orang-tua')->assertSee('Lihat trial')->assertSee($this->url());
-        $this->get($this->url())->assertSee('Trial sudah dijadwalkan')->assertSee('Ruang 1')->assertDontSee('Batalkan pengajuan');
+        $this->get($this->url())->assertSee('Trial sudah dijadwalkan')->assertSee('Aurora')->assertDontSee('Batalkan pengajuan');
     }
 
     public function test_rejection_reason_leads_to_class_choice(): void

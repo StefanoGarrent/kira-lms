@@ -14,10 +14,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Rencana mingguan: satu per modul per semester, berlaku untuk semua kelas modul itu. */
+/** Rencana topik: satu per modul per semester. Topik mengikuti nomor pertemuan; tanggalnya milik tiap kelas. */
 class WeeklyPlan
 {
-    /** @return Collection<int, ModuleWeek> Minggu 1 sampai jumlah pertemuan; yang belum ada dibuat dengan topik ke-n. */
+    /** @return Collection<int, ModuleWeek> Pertemuan 1 sampai terakhir; yang belum ada dibuat dengan topik ke-n. */
     public function for(Semester $semester, Module $module): Collection
     {
         $query = ModuleWeek::where('semester_id', $semester->id)->where('module_id', $module->id)
@@ -32,6 +32,8 @@ class WeeklyPlan
                     $topic = $module->topics->firstWhere('position', $meeting);
                     if ($week->wasRecentlyCreated && $topic) {
                         $week->topics()->attach($topic->id, ['position' => 1]);
+                    } elseif ($week->wasRecentlyCreated && $meeting === $semester->meetings) {
+                        $week->update(['activity' => 'Showcase']);
                     }
                 }
             });
@@ -72,7 +74,7 @@ class WeeklyPlan
         });
     }
 
-    /** Terkunci sejak kelas paling awal modul itu dimulai pada minggu tersebut. */
+    /** Terkunci sejak kelas pertama modul itu menjalani pertemuan tersebut. */
     public function isLocked(ModuleWeek $week): bool
     {
         return now()->gte($this->startsAt($week));
@@ -80,13 +82,9 @@ class WeeklyPlan
 
     public function startsAt(ModuleWeek $week): CarbonImmutable
     {
-        $first = ClassGroup::with(['timeSlot', 'semester.holidays'])
-            ->where('semester_id', $week->semester_id)->where('module_id', $week->module_id)
-            ->get()
-            ->sortBy(fn (ClassGroup $group) => [$group->weekday, $group->timeSlot->starts_at])
-            ->first();
-
-        return $first?->meetingAt($week->meeting) ?? $week->semester->weekStart($week->meeting);
+        return ClassGroup::with('timeSlot')->where('semester_id', $week->semester_id)->where('module_id', $week->module_id)->get()
+            ->map(fn (ClassGroup $group) => $group->setRelation('semester', $week->semester)->meetingAt($week->meeting))
+            ->sort()->first() ?? $week->semester->weekStart($week->meeting);
     }
 
     public function canEdit(User $user, Module $module, Semester $semester): bool
@@ -110,7 +108,7 @@ class WeeklyPlan
     private function guardUnlocked(ModuleWeek $week): void
     {
         if ($this->isLocked($week)) {
-            throw ValidationException::withMessages(['week' => 'Minggu ini sudah dimulai, jadi tidak bisa diubah.']);
+            throw ValidationException::withMessages(['week' => 'Pertemuan ini sudah dimulai, jadi tidak bisa diubah.']);
         }
     }
 

@@ -26,8 +26,8 @@
                     @include('filament.pages.pilihan-jadwal._child', ['lead' => $choice->lead, 'detail' => $choice->module->name])
                     <div class="kira-choice-detail">
                         @if ($group)
-                            <p>{{ $group->scheduleLabel() }}</p>
-                            <p class="text-sm text-[#0b3b38]/65">{{ $group->room->name }} &middot; {{ $group->instructor->name }} &middot; Sisa {{ $group->seatsLeft() }} kursi</p>
+                            <p><strong>{{ $group->name() }}</strong>, {{ $group->scheduleLabel() }}</p>
+                            <p class="text-sm text-[#0b3b38]/65">{{ $group->instructor->name }} &middot; Sisa {{ $group->seatsLeft() }} kursi</p>
                         @else
                             <p>Menunggu kursi</p>
                             <p class="text-sm text-[#0b3b38]/65">Sejak {{ $choice->updated_at->locale('id')->translatedFormat('j F Y') }}</p>

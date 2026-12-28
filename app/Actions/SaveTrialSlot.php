@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\UserRole;
+use App\Models\Holiday;
 use App\Models\TrialSlot;
 use App\Models\User;
 use App\Support\ScheduleClash;
@@ -71,8 +72,8 @@ class SaveTrialSlot
         if (! $slot->isDirty(['date', 'time_slot_id'])) {
             return;
         }
-        if ($slot->date->isSunday()) {
-            throw ValidationException::withMessages(['date' => 'Trial diadakan Senin sampai Sabtu.']);
+        if ($holiday = Holiday::named()[$slot->date->toDateString()] ?? null) {
+            throw ValidationException::withMessages(['date' => "Tanggal ini libur ($holiday)."]);
         }
         if (now()->gte($slot->startsAt())) {
             throw ValidationException::withMessages(['date' => 'Tanggal dan jamnya sudah lewat.']);

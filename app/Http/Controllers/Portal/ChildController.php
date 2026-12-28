@@ -8,9 +8,10 @@ use App\Http\Controllers\Portal\Concerns\ServesFamily;
 use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\ModuleWeek;
-use App\Models\SemesterHoliday;
+use App\Models\Holiday;
 use App\Models\User;
 use App\Enums\UserRole;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,7 +36,7 @@ class ChildController extends Controller
     public function show(Request $request, Lead $lead): View
     {
         $this->authorizeFamily($request->user(), $lead);
-        $lead->load(['student', 'trial', 'classChoice.classGroup' => ['module.topics', 'timeSlot', 'room', 'instructor', 'semester.holidays']]);
+        $lead->load(['student', 'trial', 'classChoice.classGroup' => ['module.topics', 'timeSlot', 'room', 'instructor', 'semester']]);
         $class = $lead->confirmedClass();
 
         return view('portal.child', [
@@ -55,16 +56,17 @@ class ChildController extends Controller
             ->orderBy('child_name')->get();
     }
 
-    /** Pertemuan dan minggu libur menurut tanggal. @return list<array<string, mixed>> */
+    /** Pertemuan dan hari libur menurut tanggal. @return list<array<string, mixed>> */
     private function schedule(ClassGroup $class): array
     {
         $semester = $class->semester;
+        $dates = $class->meetingDates();
         $next = $class->meetingAfter(now());
 
         return $this->plan->for($semester, $class->module)
             ->map(fn (ModuleWeek $week) => [
                 'meeting' => $week->meeting,
-                'at' => $at = $class->meetingAt($week->meeting)->locale('id'),
+                'at' => $at = $dates[$week->meeting - 1]->locale('id'),
                 'title' => $week->heading(),
                 'detail' => $week->topics->pluck('summary')->filter()->join('. '),
                 'state' => match (true) {
@@ -74,9 +76,11 @@ class ChildController extends Controller
                     default => null,
                 },
             ])
-            ->concat($semester->holidays
-                ->filter(fn (SemesterHoliday $holiday) => $holiday->week_start->between($semester->starts_on, $semester->weekStart($semester->meetings)))
-                ->map(fn (SemesterHoliday $holiday) => ['holiday' => $holiday->note ?: 'Minggu libur', 'at' => $holiday->week_start->locale('id')]))
+            ->concat(collect(Holiday::named())
+                ->map(fn (string $name, string $date) => ['holiday' => $name, 'at' => CarbonImmutable::parse($date)->locale('id')])
+                // Hanya libur yang mengenai hari kelas anak ini.
+                ->filter(fn (array $row) => $row['at']->dayOfWeekIso === $class->weekday && $row['at']->between($dates->first()->startOfDay(), $dates->last()))
+                ->values())
             ->sortBy(fn (array $row) => $row['at']->getTimestamp())->values()->all();
     }
 }

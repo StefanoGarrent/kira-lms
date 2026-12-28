@@ -45,7 +45,7 @@ class TrialAssessmentTest extends TestCase
         $lead = Lead::factory()->create(['status' => LeadStatus::Approved, 'entry_class' => EntryClass::FantasyZoo]);
         $trial = $this->trials->request($lead, $slot, $this->staff);
         $this->trials->approve($trial, $this->staff);
-        $this->travelTo('2026-12-30 14:00');
+        $this->travelTo('2026-12-30 16:00');
 
         return $trial->refresh();
     }
@@ -102,7 +102,7 @@ class TrialAssessmentTest extends TestCase
     public function test_assessment_opens_when_the_trial_starts(): void
     {
         $trial = $this->trial();
-        $this->travelTo('2026-12-30 13:29');
+        $this->travelTo('2026-12-30 15:29');
         $this->errorsFrom(fn () => $this->trials->submit($trial, $this->scores(), $this->teacher));
         $this->errorsFrom(fn () => $this->trials->markAbsent($trial, $this->teacher));
     }

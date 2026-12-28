@@ -19,7 +19,7 @@ class LeadFactory extends Factory
             'child_birth_date' => now()->subYears(fake()->numberBetween(6, 16))->subDays(fake()->numberBetween(0, 300))->toDateString(),
             'child_school' => 'SD Negeri '.fake()->numberBetween(1, 20).' Kalideres',
             'child_grade' => 'SD kelas '.fake()->numberBetween(1, 6),
-            'entry_class' => fake()->randomElement(EntryClass::cases()),
+            'entry_class' => fake()->randomElement([EntryClass::FantasyZoo, EntryClass::SmartLife]), // jenjang yang dibuka
             'parent_name' => fake('id_ID')->name(),
             'parent_domicile' => 'Kalideres, Jakarta Barat',
             'parent_whatsapp' => '62812'.fake()->numerify('########'),

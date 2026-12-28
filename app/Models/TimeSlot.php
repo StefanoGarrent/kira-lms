@@ -5,10 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
-/** Sesi harian, misalnya Sesi 1 pukul 13.30–15.00. */
+/** Sesi harian, misalnya Sesi 1 pukul 15.30–17.00. Sesi `for_trial` hanya untuk jadwal trial. */
 class TimeSlot extends Model
 {
-    protected $fillable = ['number', 'starts_at', 'ends_at'];
+    protected $fillable = ['number', 'starts_at', 'ends_at', 'for_trial'];
+
+    protected function casts(): array
+    {
+        return ['for_trial' => 'boolean'];
+    }
+
+    public function name(): string
+    {
+        return $this->for_trial ? 'Sesi trial' : "Sesi {$this->number}";
+    }
 
     public function reschedule(string $startsAt, string $endsAt): void
     {
@@ -20,7 +30,7 @@ class TimeSlot extends Model
 
         $clash = self::whereKeyNot($this->id)->where('starts_at', '<', $end)->where('ends_at', '>', $start)->first();
         if ($clash) {
-            throw ValidationException::withMessages(['starts_at' => "Jam ini bertabrakan dengan sesi {$clash->number} ({$clash->label()})."]);
+            throw ValidationException::withMessages(['starts_at' => "Jam ini bertabrakan dengan ".lcfirst($clash->name())." ({$clash->label()})."]);
         }
 
         $this->update(['starts_at' => $start, 'ends_at' => $end]);
