@@ -30,5 +30,7 @@ trait AppliesRules
         }
 
         Notification::make()->title($success)->success()->send();
+        // Angka di menu ikut berubah tanpa memuat ulang halaman.
+        $this->dispatch('refresh-sidebar');
     }
 }

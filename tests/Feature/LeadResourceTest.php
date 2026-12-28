@@ -239,4 +239,16 @@ class LeadResourceTest extends TestCase
             ->assertHasNoFormErrors();
         $this->assertSame('Kalideres, Jakarta Barat', $lead->fresh()->parent_domicile);
     }
+
+    /** Angka di menu dan lonceng ikut berubah tanpa memuat ulang halaman (28 Des 2026). */
+    public function test_decisions_refresh_the_menu_and_bell_counts(): void
+    {
+        $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Enums\UserRole::Admin]));
+        $table = fn (string $action, array $data = []) => \Livewire\Livewire::test(\App\Filament\Resources\Leads\Pages\ListLeads::class)
+            ->callAction(\Filament\Actions\Testing\TestAction::make($action)->table(\App\Models\Lead::factory()->create()), $data)
+            ->assertDispatched('refresh-sidebar')->assertDispatched('refresh-topbar');
+
+        $table('approve');
+        $table('reject', ['rejection_reason' => 'Contoh']);
+    }
 }

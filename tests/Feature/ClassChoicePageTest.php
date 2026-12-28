@@ -54,7 +54,8 @@ class ClassChoicePageTest extends TestCase
     public function test_choice_can_be_confirmed(): void
     {
         $choice = $this->choice(ClassGroup::factory()->create());
-        $this->page()->callAction('konfirmasi', arguments: ['choice' => $choice->id])->assertNotified('Jadwal dikonfirmasi');
+        $this->page()->callAction('konfirmasi', arguments: ['choice' => $choice->id])->assertNotified('Jadwal dikonfirmasi')
+            ->assertDispatched('refresh-sidebar');
 
         $this->assertSame(ChoiceStatus::Confirmed, $choice->refresh()->status);
         $this->page('dikonfirmasi')->assertSee('Rani Contoh');

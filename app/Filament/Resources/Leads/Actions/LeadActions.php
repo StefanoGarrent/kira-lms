@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Component;
 
 /** Aksi keputusan pendaftaran (hasil Sprint Review 1): Setujui, Tolak + alasan, Chat WA. */
 class LeadActions
@@ -22,9 +23,10 @@ class LeadActions
             ->modalHeading('Setujui pendaftaran?')
             ->modalDescription('Siswa dan orang tua akan bisa membuat akun lewat halaman Cek Status.')
             ->modalSubmitActionLabel('Ya, setujui')
-            ->action(function (Lead $record) {
+            ->action(function (Lead $record, Component $livewire) {
                 $record->approve(auth()->user());
                 Notification::make()->title('Pendaftaran disetujui')->success()->send();
+                self::refreshCounts($livewire);
             });
     }
 
@@ -45,10 +47,18 @@ class LeadActions
                     ->rows(3),
             ])
             ->modalSubmitActionLabel('Tolak')
-            ->action(function (Lead $record, array $data) {
+            ->action(function (Lead $record, array $data, Component $livewire) {
                 $record->reject(auth()->user(), $data['rejection_reason']);
                 Notification::make()->title('Pendaftaran ditolak')->success()->send();
+                self::refreshCounts($livewire);
             });
+    }
+
+    /** Angka di menu dan lonceng ikut berubah tanpa memuat ulang halaman. */
+    private static function refreshCounts(Component $livewire): void
+    {
+        $livewire->dispatch('refresh-sidebar');
+        $livewire->dispatch('refresh-topbar');
     }
 
     public static function whatsapp(): Action

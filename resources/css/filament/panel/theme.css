@@ -581,7 +581,11 @@
 
 @media (min-width: 64rem) {
     .kira-choice {
-        grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.3fr) auto;
+        grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.3fr) minmax(9rem, auto);
+    }
+
+    .kira-choice-actions {
+        justify-content: flex-end;
     }
 
     .kira-choice-detail,
