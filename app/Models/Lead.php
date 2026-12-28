@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Students;
 use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
@@ -87,6 +88,7 @@ class Lead extends Model
             $lead->forceFill(['deleted_by' => null])->saveQuietly();
             $lead->giveUpSeatIfClassIsFull();
             $lead->giveUpTrialIfSlotIsFull();
+            $lead->numberIfConfirmed();
         });
 
         // Pendaftaran ditolak atau berhenti: pilihan jadwal dan trial yang belum berjalan dilepas.
@@ -131,6 +133,11 @@ class Lead extends Model
             ->whereIn('semester_id', Semester::where('is_active', true)->select('id'));
     }
 
+    public function student(): HasOne
+    {
+        return $this->hasOne(Student::class);
+    }
+
     public function trial(): HasOne
     {
         return $this->hasOne(Trial::class);
@@ -173,6 +180,16 @@ class Lead extends Model
                 }
             }
         });
+    }
+
+    /** Data lama yang dihapus sebelum nomor induk ada, lalu dipulihkan. */
+    private function numberIfConfirmed(): void
+    {
+        $choice = $this->classChoice()->where('status', ChoiceStatus::Confirmed)->first();
+
+        if ($choice && $this->status === LeadStatus::Enrolled && $this->student()->doesntExist()) {
+            app(Students::class)->enrol($choice);
+        }
     }
 
     private function giveUpTrialIfSlotIsFull(): void

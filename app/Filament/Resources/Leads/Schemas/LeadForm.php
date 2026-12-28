@@ -94,10 +94,11 @@ class LeadForm
                     ->schema([
                         Select::make('status')
                             ->label('Status')
-                            ->options(LeadStatus::options())
+                            ->options(fn (?Lead $record) => self::statusOptions($record))
                             ->default(LeadStatus::New->value)
                             // Direktur mengoreksi isi data, bukan keputusan pendaftarannya.
-                            ->disabled(fn () => ! auth()->user()->can('decide', Lead::class))
+                            ->disabled(fn (?Lead $record) => ! auth()->user()->can('decide', Lead::class) || self::isManagedAsStudent($record))
+                            ->helperText(fn (?Lead $record) => self::isManagedAsStudent($record) ? "Siswa resmi {$record->student->number}. Statusnya diatur dari menu Siswa." : null)
                             ->required(),
                         Checkbox::make('consent_confirmed')
                             ->label('Orang tua sudah menyetujui data anak disimpan dan diolah KIRA Academy')
@@ -106,5 +107,18 @@ class LeadForm
                             ->visibleOn('create'),
                     ]),
             ]);
+    }
+
+    private static function isManagedAsStudent(?Lead $record): bool
+    {
+        return $record?->student !== null && in_array($record->status, [LeadStatus::Enrolled, LeadStatus::Dropped], true);
+    }
+
+    /** Terdaftar hanya didapat lewat konfirmasi jadwal kelas. @return array<string, string> */
+    private static function statusOptions(?Lead $record): array
+    {
+        return collect(LeadStatus::options())
+            ->when($record?->status !== LeadStatus::Enrolled, fn ($options) => $options->except(LeadStatus::Enrolled->value))
+            ->all();
     }
 }

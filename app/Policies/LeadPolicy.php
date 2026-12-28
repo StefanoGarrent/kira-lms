@@ -39,9 +39,10 @@ class LeadPolicy
         return ClassChoices::canDecide($user);
     }
 
+    /** Siswa resmi tidak dihapus, hanya ditandai berhenti dari menu Siswa. */
     public function delete(User $user, Lead $lead): bool
     {
-        return $this->decide($user);
+        return $this->decide($user) && $lead->student === null;
     }
 
     public function deleteAny(User $user): bool
