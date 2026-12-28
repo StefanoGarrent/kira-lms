@@ -74,7 +74,7 @@ class SaveTrialSlot
         if ($slot->date->isSunday()) {
             throw ValidationException::withMessages(['date' => 'Trial diadakan Senin sampai Sabtu.']);
         }
-        if ($slot->startsAt()->isPast()) {
+        if (now()->gte($slot->startsAt())) {
             throw ValidationException::withMessages(['date' => 'Tanggal dan jamnya sudah lewat.']);
         }
     }

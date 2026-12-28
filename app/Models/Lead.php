@@ -6,6 +6,7 @@ use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
+use App\Enums\TrialStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -85,12 +86,15 @@ class Lead extends Model
         static::restored(function (Lead $lead) {
             $lead->forceFill(['deleted_by' => null])->saveQuietly();
             $lead->giveUpSeatIfClassIsFull();
+            $lead->giveUpTrialIfSlotIsFull();
         });
 
-        // Pendaftaran ditolak atau berhenti: pilihan jadwalnya dilepas.
+        // Pendaftaran ditolak atau berhenti: pilihan jadwal dan trial yang belum berjalan dilepas.
         static::updated(function (Lead $lead) {
             if ($lead->wasChanged('status') && in_array($lead->status, [LeadStatus::Rejected, LeadStatus::Dropped], true)) {
                 $lead->classChoices()->delete();
+                // Hasil trial yang sudah dinilai tetap tersimpan sebagai riwayat.
+                $lead->trial()->whereIn('status', [TrialStatus::Requested, TrialStatus::Scheduled])->delete();
             }
         });
     }
@@ -127,6 +131,11 @@ class Lead extends Model
             ->whereIn('semester_id', Semester::where('is_active', true)->select('id'));
     }
 
+    public function trial(): HasOne
+    {
+        return $this->hasOne(Trial::class);
+    }
+
     /** Modul anak: ketetapan staf atau hasil trial, lalu minat di formulir; null bila "Belum tahu". */
     public function placement(): ?EntryClass
     {
@@ -161,6 +170,21 @@ class Lead extends Model
                 $choice->delete();
                 if ($this->status === LeadStatus::Enrolled) {
                     $this->update(['status' => LeadStatus::WaitingClass]);
+                }
+            }
+        });
+    }
+
+    private function giveUpTrialIfSlotIsFull(): void
+    {
+        DB::transaction(function () {
+            $trial = $this->trial()->whereIn('status', [TrialStatus::Requested, TrialStatus::Scheduled])->first();
+            $slot = $trial?->trial_slot_id ? TrialSlot::whereKey($trial->trial_slot_id)->lockForUpdate()->first() : null;
+
+            if ($slot && $slot->seatedTrials()->sharedLock()->count() > $slot->capacity) {
+                $trial->delete();
+                if ($this->status === LeadStatus::TrialScheduled) {
+                    $this->update(['status' => LeadStatus::Approved]);
                 }
             }
         });
