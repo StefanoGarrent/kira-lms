@@ -2,7 +2,7 @@
 
 @section('content')
     <x-portal-banner :title="'Halo, ' . \Illuminate\Support\Str::before($user->name . ' ', ' ') . '!'"
-                     :text="$lead ? 'Kelas yang kamu minati: ' . $lead->entry_class->label() : 'Selamat datang di LMS KIRA Academy.'">
+                     :text="$lead ? ($lead->placement_class ? 'Kelasmu: ' . $lead->placement_class->label() : 'Kelas yang kamu minati: ' . $lead->entry_class->label()) : 'Selamat datang di LMS KIRA Academy.'">
         @if ($lead)
             <span class="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-teal-dark">
                 <x-heroicon-o-identification class="h-4 w-4" aria-hidden="true" />

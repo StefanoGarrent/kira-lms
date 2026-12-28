@@ -12,7 +12,7 @@
                         <span aria-hidden="true" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal font-heading font-bold text-white">{{ mb_strtoupper(mb_substr($child->child_name, 0, 1)) }}</span>
                         <div class="min-w-0 flex-1">
                             <h3 class="font-bold">{{ $child->child_name }}</h3>
-                            <p class="text-sm text-ink/60">{{ $child->entry_class->label() }}</p>
+                            <p class="text-sm text-ink/60">{{ ($child->placement_class ?? $child->entry_class)->label() }}</p>
                         </div>
                         <span class="shrink-0 rounded-full px-3 py-1 text-sm font-medium {{ match ($child->status->color()) {
                             'warning' => 'bg-[#fff1e0] text-[#a85a00]',
