@@ -71,7 +71,7 @@ class LeadInfolist
                         TextEntry::make('decidedBy.name')
                             ->label('Diputuskan oleh')
                             ->placeholder('-')
-                            ->helperText(fn ($record) => $record->decided_at?->format('d M Y H:i')),
+                            ->helperText(fn ($record) => $record->decided_at?->locale('id')->translatedFormat('d M Y H:i')),
                         TextEntry::make('studentUser.email')->label('Akun siswa')->placeholder('Belum dibuat'),
                         TextEntry::make('parentUser.email')->label('Akun orang tua')->placeholder('Belum dibuat'),
                         TextEntry::make('created_at')->label('Tgl daftar')->dateTime('d M Y H:i'),

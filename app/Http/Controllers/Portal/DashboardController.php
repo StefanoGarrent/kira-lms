@@ -14,7 +14,8 @@ class DashboardController extends Controller
     {
         return view('portal.student', [
             'user' => $request->user(),
-            'lead' => Lead::where('student_user_id', $request->user()->id)->latest()->first(),
+            'lead' => Lead::with(['classChoice.classGroup' => ['timeSlot', 'room', 'instructor', 'semester.holidays']])
+                ->where('student_user_id', $request->user()->id)->latest()->first(),
         ]);
     }
 
@@ -22,7 +23,8 @@ class DashboardController extends Controller
     {
         return view('portal.parent', [
             'user' => $request->user(),
-            'children' => Lead::where('parent_user_id', $request->user()->id)->orderBy('child_name')->get(),
+            'children' => Lead::with(['classChoice.classGroup' => ['timeSlot', 'room', 'instructor', 'semester.holidays']])
+                ->where('parent_user_id', $request->user()->id)->orderBy('child_name')->get(),
         ]);
     }
 }

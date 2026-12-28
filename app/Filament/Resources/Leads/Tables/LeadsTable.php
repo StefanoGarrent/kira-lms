@@ -60,7 +60,7 @@ class LeadsTable
                 TextColumn::make('created_at')
                     ->label('Tgl daftar')
                     ->date('d M Y')
-                    ->tooltip(fn (Lead $record) => $record->created_at->format('d M Y H:i'))
+                    ->tooltip(fn (Lead $record) => $record->created_at->locale('id')->translatedFormat('d M Y H:i'))
                     ->sortable(),
             ])
             ->filters([

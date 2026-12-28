@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\Portal\ClassChoiceController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StatusController;
@@ -32,6 +33,14 @@ Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware('auth')->group(function () {
     Route::get('/siswa', [DashboardController::class, 'student'])->middleware('role:siswa')->name('student.dashboard');
     Route::get('/orang-tua', [DashboardController::class, 'parent'])->middleware('role:orang_tua')->name('parent.dashboard');
+
+    // Pilih jadwal kelas untuk satu anak (orang tua atau siswa itu sendiri; Sprint 3).
+    Route::controller(ClassChoiceController::class)->prefix('/jadwal-kelas/{lead}')->name('class-choice.')->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'store')->name('store');
+        Route::post('/tunggu', 'waitlist')->name('waitlist');
+        Route::post('/tanpa-trial', 'skipTrial')->name('skip-trial');
+    });
 
     // Ganti kata sandi sendiri (22 Des 2026).
     Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');

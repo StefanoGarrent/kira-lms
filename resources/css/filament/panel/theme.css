@@ -406,3 +406,190 @@
     text-align: center;
     box-shadow: 0 0 0 2px #fff;
 }
+
+/* Tab berbentuk pil untuk halaman buatan sendiri (Kelas & Kurikulum, Pilihan Jadwal; 28 Des 2026). */
+.kira-pills {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    scrollbar-width: none;
+}
+
+.kira-pill {
+    flex-shrink: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    background-color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #0b3b38;
+    box-shadow: 0 1px 2px rgb(11 59 56 / 0.06);
+
+    &:hover {
+        background-color: #f4fbfa;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--kira-orange);
+        outline-offset: 2px;
+    }
+
+    &[aria-current] {
+        background-color: #007a72;
+        color: #fff;
+    }
+}
+
+/* Peta jadwal: kisi hari x sesi di laptop, daftar per hari di HP dan tablet. */
+.kira-schedule-head,
+.kira-schedule-time,
+.kira-schedule-cell-empty {
+    display: none;
+}
+
+.kira-schedule-cell {
+    margin-bottom: 0.75rem;
+}
+
+.kira-schedule-cell > * + * {
+    margin-top: 0.375rem;
+}
+
+.kira-schedule-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+@media (min-width: 64rem) {
+    .kira-schedule {
+        display: grid;
+        grid-template-columns: 5.5rem repeat(6, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .kira-schedule-head {
+        display: block;
+        text-align: center;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .kira-schedule-time {
+        display: block;
+        padding-top: 0.5rem;
+    }
+
+    .kira-schedule-cell,
+    .kira-schedule-cell-empty {
+        display: block;
+        min-height: 6.5rem;
+        margin: 0;
+        padding: 0.3125rem;
+        border-radius: 0.875rem;
+        background-color: #f4fbfa;
+    }
+
+    .kira-schedule-label {
+        display: none;
+    }
+
+    .kira-schedule-label + * {
+        margin-top: 0;
+    }
+}
+
+/* Baris rencana mingguan */
+.kira-week {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    row-gap: 0.25rem;
+    padding-block: 0.875rem;
+    color: #0b3b38;
+}
+
+.kira-week-number {
+    display: flex;
+    grid-row: 1 / 4;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    font-weight: 700;
+}
+
+.kira-week-date {
+    font-size: 0.8125rem;
+    color: rgb(11 59 56 / 0.65);
+}
+
+.kira-week-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.kira-week-body,
+.kira-week-actions {
+    grid-column: 2;
+}
+
+@media (min-width: 64rem) {
+    .kira-week {
+        grid-template-columns: 2.5rem 8.5rem minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .kira-week-number {
+        grid-row: 1;
+    }
+
+    .kira-week-body {
+        grid-column: 3;
+    }
+
+    .kira-week-actions {
+        grid-column: 4;
+        justify-content: flex-end;
+    }
+}
+
+/* Baris Pilihan Jadwal */
+.kira-choice {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.875rem;
+    row-gap: 0.625rem;
+    padding-block: 0.875rem;
+}
+
+.kira-choice-detail,
+.kira-choice-actions {
+    grid-column: 2;
+}
+
+.kira-choice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (min-width: 64rem) {
+    .kira-choice {
+        grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.3fr) minmax(9rem, auto);
+    }
+
+    .kira-choice-actions {
+        justify-content: flex-end;
+    }
+
+    .kira-choice-detail,
+    .kira-choice-actions {
+        grid-column: auto;
+    }
+}

@@ -137,4 +137,16 @@ class LookReviewTest extends TestCase
             ->assertSee('data-field="password_confirmation"', false)
             ->assertDontSee('from-orange-soft');
     }
+
+    /** Nama bulan berbahasa Indonesia di tabel dan detail calon siswa (28 Des 2026). */
+    public function test_lead_dates_use_indonesian_months(): void
+    {
+        $this->travelTo('2026-12-22 14:05');
+        $this->actingAsRole(UserRole::Admin);
+        $lead = Lead::factory()->create();
+        $lead->approve(auth()->user());
+
+        Livewire::test(ListLeads::class)->assertSee('22 Des 2026')->assertDontSee('22 Dec 2026');
+        Livewire::test(ViewLead::class, ['record' => $lead->getRouteKey()])->assertSee('22 Des 2026 14:05')->assertDontSee('22 Dec 2026');
+    }
 }
