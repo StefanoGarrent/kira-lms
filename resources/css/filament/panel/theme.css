@@ -557,3 +557,35 @@
         justify-content: flex-end;
     }
 }
+
+/* Baris Pilihan Jadwal */
+.kira-choice {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.875rem;
+    row-gap: 0.625rem;
+    padding-block: 0.875rem;
+}
+
+.kira-choice-detail,
+.kira-choice-actions {
+    grid-column: 2;
+}
+
+.kira-choice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (min-width: 64rem) {
+    .kira-choice {
+        grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.3fr) auto;
+    }
+
+    .kira-choice-detail,
+    .kira-choice-actions {
+        grid-column: auto;
+    }
+}
