@@ -109,4 +109,19 @@ class PortalHomeTest extends TestCase
         $this->actingAs($staff)->get('/akun/kata-sandi')->assertSee((new KiraAvatarProvider)->get($staff), false);
         $this->actingAs($staff)->get('/panel')->assertSee('kira-profile-header', false)->assertSee('rina@example.com');
     }
+
+    /** Setelah modul ditetapkan, Beranda menampilkan kelas itu, bukan lagi minat di formulir (28 Des 2026). */
+    public function test_home_shows_the_placed_class_instead_of_the_first_interest(): void
+    {
+        $parent = User::factory()->create(['role' => UserRole::Parent]);
+        $student = User::factory()->create(['role' => UserRole::Student]);
+        $lead = Lead::factory()->create(['status' => LeadStatus::TrialDone, 'entry_class' => EntryClass::Undecided, 'parent_user_id' => $parent->id, 'student_user_id' => $student->id]);
+
+        $this->actingAs($parent)->get('/orang-tua')->assertSee('Belum tahu, mohon disarankan');
+        $this->actingAs($student)->get('/siswa')->assertSee('Kelas yang kamu minati: Belum tahu');
+
+        $lead->update(['placement_class' => EntryClass::FantasyZoo]);
+        $this->actingAs($parent)->get('/orang-tua')->assertSee('AI Fantasy Zoo (SD 1–3)')->assertDontSee('Belum tahu');
+        $this->actingAs($student)->get('/siswa')->assertSee('Kelasmu: AI Fantasy Zoo (SD 1–3)')->assertDontSee('Kelas yang kamu minati');
+    }
 }
