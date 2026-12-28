@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\ChoiceStatus;
 use App\Enums\StudentStatus;
+use Carbon\CarbonInterface;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,6 +25,32 @@ class Student extends Model
     public function lead(): BelongsTo
     {
         return $this->belongsTo(Lead::class)->withTrashed();
+    }
+
+    /** Siswa yang punya kelas terkonfirmasi semester ini, dengan syarat kelas tertentu. */
+    public function scopeInConfirmedClass(Builder $query, Closure $class): void
+    {
+        $query->whereHas('lead.classChoice', fn (Builder $q) => $q
+            ->where('status', ChoiceStatus::Confirmed)->whereHas('classGroup', $class));
+    }
+
+    public function scopeTaughtBy(Builder $query, User $instructor): void
+    {
+        $query->inConfirmedClass(fn (Builder $class) => $class->where('instructor_id', $instructor->id));
+    }
+
+    /** @return list<array{string, CarbonInterface}> Terbaru di atas. */
+    public function history(): array
+    {
+        $lead = $this->lead;
+
+        return collect([
+            ['Mendaftar', $lead->created_at],
+            ['Pendaftaran disetujui', $lead->decided_at],
+            ['Trial selesai, rapor terbit', $lead->trial?->placed_at],
+            ['Menjadi siswa resmi', $this->joined_at],
+            ['Berhenti', $this->left_at],
+        ])->filter(fn (array $row) => $row[1] !== null)->sortBy(fn (array $row) => $row[1]->getTimestamp())->reverse()->values()->all();
     }
 
     public function isActive(): bool
