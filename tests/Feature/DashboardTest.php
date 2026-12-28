@@ -140,7 +140,7 @@ class DashboardTest extends TestCase
 
     public function test_search_field_says_cari_calon_siswa(): void
     {
-        $this->get('/panel')->assertOk()->assertSee('placeholder="Cari calon siswa"', false);
+        $this->get('/panel')->assertOk()->assertSee('placeholder="Cari nama siswa"', false);
     }
 
     public function test_avatar_is_drawn_locally(): void

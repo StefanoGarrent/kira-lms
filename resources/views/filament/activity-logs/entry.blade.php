@@ -1,6 +1,6 @@
 {{-- Satu catatan log: kalimat, tanda koreksi, dan isi sebelum/sesudah. --}}
 @php $log = $getRecord(); @endphp
-<div class="min-w-0 px-3 py-4 text-sm whitespace-normal text-[#0b3b38]">
+<div class="min-w-0 text-sm sm:px-3 sm:py-4 whitespace-normal text-[#0b3b38]">
     <p class="font-medium break-words">
         {{ $log->description }}
         @if ($log->isCorrection())

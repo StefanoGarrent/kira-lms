@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orang-tua', [DashboardController::class, 'parent'])->middleware('role:orang_tua')->name('parent.dashboard');
 
     // Profil, kelas, dan jadwal semester satu anak (Sprint 4).
+    Route::get('/jadwal', [ChildController::class, 'index'])->middleware('role:siswa,orang_tua')->name('schedule');
     Route::get('/anak/{lead}', [ChildController::class, 'show'])->name('child.show');
 
     // Pilih jadwal kelas untuk satu anak (orang tua atau siswa itu sendiri; Sprint 3).

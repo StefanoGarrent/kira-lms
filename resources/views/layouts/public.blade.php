@@ -18,11 +18,11 @@
     $user = auth()->user();
     $nav = match ($user?->role) {
         \App\Enums\UserRole::Student => [
-            ['Beranda', 'student.dashboard', 'home'], ['Jadwal', null, 'calendar'], ['Materi', null, 'book-open'],
+            ['Beranda', 'student.dashboard', 'home'], ['Jadwal', 'schedule', 'calendar'], ['Materi', null, 'book-open'],
             ['Presensi', null, 'clipboard-document-check'], ['Tugas & Karya', null, 'paint-brush'], ['Rapor', null, 'document-text'],
         ],
         \App\Enums\UserRole::Parent => [
-            ['Beranda', 'parent.dashboard', 'home'], ['Jadwal Anak', null, 'calendar'], ['Presensi', null, 'clipboard-document-check'],
+            ['Beranda', 'parent.dashboard', 'home'], ['Jadwal Anak', 'schedule', 'calendar'], ['Presensi', null, 'clipboard-document-check'],
             ['Rapor', null, 'document-text'], ['Portofolio', null, 'photo'],
         ],
         default => [],

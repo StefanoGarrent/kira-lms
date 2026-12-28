@@ -20,6 +20,15 @@
         </div>
     </x-portal-banner>
 
+    @if ($siblings->count() > 1)
+        <nav aria-label="Pilih anak" class="mt-5 flex flex-wrap gap-2">
+            @foreach ($siblings as $child)
+                <a href="{{ route('child.show', $child) }}" @if ($child->is($lead)) aria-current="page" @endif
+                   class="rounded-full px-4 py-2 text-sm font-medium transition {{ $child->is($lead) ? 'bg-teal-dark text-white' : 'bg-white text-ink shadow-sm hover:bg-aqua' }}">{{ $child->child_name }}</a>
+            @endforeach
+        </nav>
+    @endif
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="{{ $card }}">
             <h2 class="text-lg font-bold">Kelas</h2>
@@ -65,7 +74,7 @@
                     @if (isset($row['holiday']))
                         <li class="-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 rounded-xl bg-[#fff8ef] px-3 py-3 sm:grid-cols-[2.5rem_11rem_minmax(0,1fr)_auto] sm:items-center">
                             <span></span>
-                            <p class="font-semibold">{{ $row['at']->translatedFormat('j M') }}–{{ $row['at']->addDays(5)->translatedFormat('j M') }}</p>
+                            <p class="font-semibold">{{ $row['at']->translatedFormat($row['at']->month === $row['at']->addDays(5)->month ? 'j' : 'j M') }}–{{ $row['at']->addDays(5)->translatedFormat('j M') }}</p>
                             <p class="max-sm:col-start-2">{{ $row['holiday'] }}</p>
                             <span class="justify-self-start rounded-full bg-[#fff1e0] px-3 py-1 text-xs font-medium text-[#8f4c00] max-sm:col-start-2 max-sm:mt-1">Libur</span>
                         </li>

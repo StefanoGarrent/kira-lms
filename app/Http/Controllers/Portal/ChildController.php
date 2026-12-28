@@ -9,7 +9,11 @@ use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\ModuleWeek;
 use App\Models\SemesterHoliday;
+use App\Models\User;
+use App\Enums\UserRole;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** Halaman satu anak untuk orang tua dan siswa: profil, kelas, dan jadwal semester (PB-14). Hanya untuk dilihat. */
@@ -18,6 +22,15 @@ class ChildController extends Controller
     use ServesFamily;
 
     public function __construct(private WeeklyPlan $plan) {}
+
+    /** Menu Jadwal: langsung ke anak yang sudah punya kelas, atau anak pertama. */
+    public function index(Request $request): RedirectResponse
+    {
+        $children = $this->children($request->user());
+        $lead = $children->first(fn (Lead $lead) => $lead->confirmedClass() !== null) ?? $children->first();
+
+        return $lead ? redirect()->route('child.show', $lead) : redirect()->route($this->homeRoute($request->user()));
+    }
 
     public function show(Request $request, Lead $lead): View
     {
@@ -29,8 +42,17 @@ class ChildController extends Controller
             'lead' => $lead,
             'class' => $class,
             'rows' => $class ? $this->schedule($class) : [],
+            'siblings' => $this->children($request->user()),
             'back' => $this->homeRoute($request->user()),
         ]);
+    }
+
+    /** @return Collection<int, Lead> Anak yang terhubung ke akun ini. */
+    private function children(User $user): Collection
+    {
+        return Lead::with('classChoice.classGroup')
+            ->where($user->hasRole(UserRole::Parent) ? 'parent_user_id' : 'student_user_id', $user->id)
+            ->orderBy('child_name')->get();
     }
 
     /** Pertemuan dan minggu libur menurut tanggal. @return list<array<string, mixed>> */

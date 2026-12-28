@@ -122,6 +122,22 @@ class ChildPageTest extends TestCase
         $this->actingAs($this->parent)->get("/jadwal-kelas/{$this->lead->id}")->assertRedirect($this->url());
     }
 
+    public function test_schedule_menu_opens_the_child_with_a_class(): void
+    {
+        $sibling = Lead::factory()->create(['child_name' => 'Adik Contoh', 'status' => LeadStatus::Approved, 'parent_user_id' => $this->parent->id]);
+        $this->enrol();
+
+        foreach ([$this->parent, $this->student] as $user) {
+            $this->actingAs($user)->get('/jadwal')->assertRedirect($this->url());
+        }
+        // Orang tua dengan beberapa anak bisa berpindah anak dari halaman ini.
+        $this->actingAs($this->parent)->get($this->url())->assertSee(route('child.show', $sibling))->assertSee('Adik Contoh');
+        $this->actingAs($this->student)->get($this->url())->assertDontSee('Adik Contoh');
+
+        $this->actingAs(User::factory()->create(['role' => UserRole::Parent]))->get('/jadwal')->assertRedirect('/orang-tua');
+        $this->actingAs($this->staff)->get('/jadwal')->assertForbidden();
+    }
+
     public function test_student_who_left_keeps_the_number_without_a_schedule(): void
     {
         $this->enrol();
