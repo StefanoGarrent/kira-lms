@@ -16,7 +16,9 @@
         <p class="text-sm text-white/85">{{ $date }}</p>
         <h2 class="mt-1 text-2xl font-bold sm:text-3xl" style="font-family: Montserrat, sans-serif">{{ $greeting }}, {{ $name }}</h2>
         <p class="mt-1 text-white/90">
-            @if ($waiting > 0)
+            @if ($classes !== null)
+                {{ $classes > 0 ? "Anda mengajar $classes kelas semester ini." : 'Belum ada kelas untuk Anda semester ini.' }}
+            @elseif ($waiting > 0)
                 {{ $waiting }} calon siswa menunggu persetujuan.
             @else
                 Tidak ada calon siswa yang menunggu persetujuan.

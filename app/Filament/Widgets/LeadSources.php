@@ -17,6 +17,12 @@ class LeadSources extends Widget
 
     protected string $view = 'filament.widgets.lead-sources';
 
+    /** Hanya untuk yang memegang data calon siswa (Instruktur tidak). */
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('viewAny', Lead::class) ?? false;
+    }
+
     protected function getViewData(): array
     {
         $counts = Lead::query()->selectRaw('source, count(*) as total')->groupBy('source')->pluck('total', 'source');

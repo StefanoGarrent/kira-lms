@@ -18,7 +18,7 @@ class LeadActions
             ->label('Setujui')
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('primary')
-            ->visible(fn (Lead $record) => $record->status?->canBeApproved() ?? false)
+            ->visible(fn (Lead $record) => auth()->user()->can('decide', Lead::class) && ($record->status?->canBeApproved() ?? false))
             ->requiresConfirmation()
             ->modalHeading('Setujui pendaftaran?')
             ->modalDescription('Siswa dan orang tua akan bisa membuat akun lewat halaman Cek Status.')
@@ -36,7 +36,7 @@ class LeadActions
             ->label('Tolak')
             ->icon(Heroicon::OutlinedXCircle)
             ->color('danger')
-            ->visible(fn (Lead $record) => $record->status?->canBeRejected() ?? false)
+            ->visible(fn (Lead $record) => auth()->user()->can('decide', Lead::class) && ($record->status?->canBeRejected() ?? false))
             ->modalHeading('Tolak pendaftaran')
             ->modalDescription('Alasan penolakan akan terlihat oleh orang tua di halaman Cek Status.')
             ->schema([

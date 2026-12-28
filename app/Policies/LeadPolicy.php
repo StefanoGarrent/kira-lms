@@ -2,27 +2,23 @@
 
 namespace App\Policies;
 
+use App\Actions\ClassChoices;
+use App\Enums\UserRole;
 use App\Models\Lead;
 use App\Models\User;
 
 /**
- * Rilis 1a: semua staf aktif boleh melihat, menambah, dan mengubah calon siswa.
- * Hak akses rinci per peran menyusul di Sprint 4 (PB-07).
- * Sprint 2: calon siswa boleh dihapus (bisa dipulihkan, tercatat penghapusnya); tidak dihapus permanen.
+ * Hak akses calon siswa (PB-07, 28 Des 2026): Super Admin, Manajer A&O, dan Kepala Cabang mengelola;
+ * Direktur melihat dan mengoreksi isi data tanpa mengambil keputusan; Instruktur tidak memegang data ini.
  */
 class LeadPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->canAccessPanel(filament()->getCurrentOrDefaultPanel());
+        return $this->decide($user) || ($user->is_active && $user->hasRole(UserRole::Director));
     }
 
     public function view(User $user, Lead $lead): bool
-    {
-        return $this->viewAny($user);
-    }
-
-    public function create(User $user): bool
     {
         return $this->viewAny($user);
     }
@@ -32,24 +28,35 @@ class LeadPolicy
         return $this->viewAny($user);
     }
 
+    public function create(User $user): bool
+    {
+        return $this->decide($user);
+    }
+
+    /** Menyetujui, menolak, mengganti status, dan mencatat tindak lanjut. */
+    public function decide(User $user): bool
+    {
+        return ClassChoices::canDecide($user);
+    }
+
     public function delete(User $user, Lead $lead): bool
     {
-        return $this->viewAny($user);
+        return $this->decide($user);
     }
 
     public function deleteAny(User $user): bool
     {
-        return $this->viewAny($user);
+        return $this->decide($user);
     }
 
     public function restore(User $user, Lead $lead): bool
     {
-        return $this->viewAny($user);
+        return $this->decide($user);
     }
 
     public function restoreAny(User $user): bool
     {
-        return $this->viewAny($user);
+        return $this->decide($user);
     }
 
     /** Data tidak pernah dihapus permanen dari panel. */

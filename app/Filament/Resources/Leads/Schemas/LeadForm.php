@@ -6,6 +6,7 @@ use App\Enums\EntryClass;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use App\Http\Requests\StoreRegistrationRequest;
+use App\Models\Lead;
 use App\Support\PhoneNumber;
 use Closure;
 use Filament\Forms\Components\Checkbox;
@@ -95,6 +96,8 @@ class LeadForm
                             ->label('Status')
                             ->options(LeadStatus::options())
                             ->default(LeadStatus::New->value)
+                            // Direktur mengoreksi isi data, bukan keputusan pendaftarannya.
+                            ->disabled(fn () => ! auth()->user()->can('decide', Lead::class))
                             ->required(),
                         Checkbox::make('consent_confirmed')
                             ->label('Orang tua sudah menyetujui data anak disimpan dan diolah KIRA Academy')
