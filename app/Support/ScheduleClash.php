@@ -17,25 +17,22 @@ class ScheduleClash
             ->whereDate('date', $slot->date)->where('time_slot_id', $slot->time_slot_id)
             ->when($slot->exists, fn ($q) => $q->whereKeyNot($slot->id))->get();
 
-        self::check($slot->room_id, $slot->instructor_id, $others, fn (TrialSlot $other) => 'trial', fn (TrialSlot $other) => $other->dateLabel('j F').' sesi '.$other->timeSlot->number);
+        self::check($slot->room_id, $slot->instructor_id, $others, fn (TrialSlot $other) => 'trial', fn (TrialSlot $other) => $other->dateLabel('j F').' '.lcfirst($other->timeSlot->name()));
 
-        $semester = Semester::current();
-        if ($semester?->meetingOn($slot->date)) {
-            $classes = ClassGroup::with(['room', 'instructor', 'timeSlot', 'module'])->where([
-                'semester_id' => $semester->id, 'weekday' => $slot->date->dayOfWeekIso, 'time_slot_id' => $slot->time_slot_id,
-            ])->get();
-            self::check($slot->room_id, $slot->instructor_id, $classes, fn (ClassGroup $c) => 'kelas '.$c->module->name, fn (ClassGroup $c) => $c->sessionLabel());
-        }
+        $classes = ClassGroup::with(['room', 'instructor', 'timeSlot', 'module', 'semester'])->where([
+            'semester_id' => Semester::current()?->id, 'weekday' => $slot->date->dayOfWeekIso, 'time_slot_id' => $slot->time_slot_id,
+        ])->get()->filter(fn (ClassGroup $group) => $group->meetsOn($slot->date));
+        self::check($slot->room_id, $slot->instructor_id, $classes, fn (ClassGroup $c) => 'kelas '.$c->module->name, fn (ClassGroup $c) => $c->sessionLabel());
     }
 
-    /** Kelas baru tidak boleh bentrok dengan trial mendatang pada minggu pertemuannya. */
+    /** Kelas baru tidak boleh bentrok dengan trial mendatang pada tanggal pertemuannya. */
     public static function forClass(ClassGroup $group): void
     {
         $trials = TrialSlot::with(['room', 'instructor', 'timeSlot'])
             ->whereDate('date', '>=', today())->where('time_slot_id', $group->time_slot_id)->get()
-            ->filter(fn (TrialSlot $slot) => $slot->date->dayOfWeekIso === (int) $group->weekday && $group->semester?->meetingOn($slot->date));
+            ->filter(fn (TrialSlot $slot) => $slot->date->dayOfWeekIso === (int) $group->weekday && $group->semester && $group->meetsOn($slot->date));
 
-        self::check($group->room_id, $group->instructor_id, $trials, fn (TrialSlot $slot) => 'trial', fn (TrialSlot $slot) => $slot->dateLabel('j F').' sesi '.$slot->timeSlot->number);
+        self::check($group->room_id, $group->instructor_id, $trials, fn (TrialSlot $slot) => 'trial', fn (TrialSlot $slot) => $slot->dateLabel('j F').' '.lcfirst($slot->timeSlot->name()));
     }
 
     private static function check(int|string|null $roomId, int|string|null $instructorId, iterable $others, callable $what, callable $when): void

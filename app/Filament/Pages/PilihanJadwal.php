@@ -116,6 +116,7 @@ class PilihanJadwal extends Page
     {
         return match (true) {
             $lead->placement() === null => 'Modul belum ditetapkan',
+            $lead->status !== LeadStatus::TrialScheduled && $lead->closedModule() !== null => "Kelas {$lead->closedModule()->level} belum dibuka",
             $lead->classChoice?->status === ChoiceStatus::Rejected => 'Pilihan sebelumnya ditolak: '.$lead->classChoice->reason,
             $lead->status === LeadStatus::TrialScheduled => 'Menunggu trial',
             ! $lead->canChooseClass() => 'Belum memutuskan trial',
@@ -131,7 +132,7 @@ class PilihanJadwal extends Page
             ->when($choice->class_group_id, fn (Builder $q, $id) => $q->whereKeyNot($id))
             ->orderBy('weekday')->orderBy('time_slot_id')->get()
             ->filter(fn (ClassGroup $group) => $group->seatsLeft() > 0)
-            ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->scheduleLabel()} · {$group->room->name} · sisa {$group->seatsLeft()} kursi"])->all();
+            ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->name()} · {$group->scheduleLabel()} · sisa {$group->seatsLeft()} kursi"])->all();
     }
 
     public function konfirmasiAction(): Action
@@ -141,10 +142,10 @@ class PilihanJadwal extends Page
             ->icon(Heroicon::OutlinedCheckCircle)
             ->modalHeading('Konfirmasi jadwal ini?')
             ->modalDescription(function (array $arguments) {
-                $choice = ClassChoice::with(['lead', 'classGroup.timeSlot'])->find($arguments['choice'] ?? null);
+                $choice = ClassChoice::with(['lead', 'classGroup' => ['timeSlot', 'room']])->find($arguments['choice'] ?? null);
 
                 return $choice?->lead && $choice->classGroup
-                    ? "{$choice->lead->child_name} akan tercatat di kelas {$choice->classGroup->scheduleLabel()}."
+                    ? "{$choice->lead->child_name} akan tercatat di kelas {$choice->classGroup->name()}, {$choice->classGroup->scheduleLabel()}."
                     : null;
             })
             ->modalSubmitActionLabel('Ya, konfirmasi')

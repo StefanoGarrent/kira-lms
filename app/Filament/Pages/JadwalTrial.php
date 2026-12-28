@@ -263,8 +263,8 @@ class JadwalTrial extends Page
             Grid::make(['default' => 1, 'sm' => 2])->schema([
                 DatePicker::make('date')->label('Tanggal')->required()->disabled($fixed),
                 Select::make('time_slot_id')->label('Sesi')->required()->disabled($fixed)
-                    ->options(TimeSlot::orderBy('number')->get()->mapWithKeys(fn (TimeSlot $s) => [$s->id => "Sesi {$s->number} · {$s->label()}"])),
-                Select::make('room_id')->label('Ruang')->required()->options(Room::orderBy('name')->pluck('name', 'id')),
+                    ->options(TimeSlot::orderBy('number')->get()->mapWithKeys(fn (TimeSlot $s) => [$s->id => "{$s->name()} · {$s->label()}"])),
+                Select::make('room_id')->label('Ruang')->required()->options(Room::orderBy('id')->pluck('name', 'id')),
                 Select::make('instructor_id')->label('Instruktur')->required()->options($teachers)
                     ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat dulu di Kelola User.' : null),
                 TextInput::make('capacity')->label('Kapasitas')->integer()->minValue(1)->maxValue(50)->required(),

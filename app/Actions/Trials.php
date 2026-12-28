@@ -8,7 +8,6 @@ use App\Enums\LeadStatus;
 use App\Enums\TrialAspect;
 use App\Enums\TrialStatus;
 use App\Enums\UserRole;
-use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\Module;
 use App\Models\Trial;
@@ -56,11 +55,11 @@ class Trials
         });
     }
 
-    /** @param array<int, int|string> $days Hari yang bisa, 1 (Senin) sampai 6 (Sabtu). */
+    /** @param array<int, int|string> $days Hari yang bisa, 1 (Senin) sampai 7 (Minggu). */
     public function requestOtherDays(Lead $lead, array $days, ?string $note, User $by): Trial
     {
         $days = collect($days)->map(fn ($day) => (int) $day)->unique()->sort()->values();
-        if ($days->isEmpty() || $days->diff(array_keys(ClassGroup::DAYS))->isNotEmpty()) {
+        if ($days->isEmpty() || $days->diff(array_keys(TrialSlot::DAYS))->isNotEmpty()) {
             $this->fail('preferred_days', 'Pilih paling sedikit satu hari.');
         }
 
@@ -229,6 +228,10 @@ class Trials
 
     private function guardRequest(Lead $lead, ?Trial $current): void
     {
+        if ($closed = $lead->closedModule()) {
+            $this->fail('trial_slot_id', "Kelas {$closed->level} belum dibuka, jadi trialnya belum tersedia.");
+        }
+
         $open = $current === null || in_array($current->status, [TrialStatus::Requested, TrialStatus::Absent], true);
         $choosing = $lead->classChoice()->where('status', '!=', ChoiceStatus::Rejected)->exists();
 

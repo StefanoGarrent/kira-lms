@@ -10,12 +10,11 @@ use App\Enums\UserRole;
 use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\Room;
-use App\Models\Semester;
+use App\Models\TimeSlot;
 use App\Models\Trial;
 use App\Models\TrialSlot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -58,7 +57,7 @@ class TrialSlotTest extends TestCase
     {
         $slot = $this->save($this->data('2026-12-30'));
 
-        $this->assertSame('Rabu, 30 Desember 2026, 13.30–15.00', $slot->scheduleLabel());
+        $this->assertSame('Rabu, 30 Desember 2026, 15.30–17.00', $slot->scheduleLabel());
         $this->assertSame(10, $slot->seatsLeft());
     }
 
@@ -67,30 +66,27 @@ class TrialSlotTest extends TestCase
         $first = TrialSlot::factory()->on('2026-12-30')->create();
 
         $this->assertSame(
-            ['room_id' => ['Ruang 1 sudah dipakai trial pada 30 Desember sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Aurora sudah dipakai trial pada 30 Desember sesi 1. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => $this->save($this->data('2026-12-30'))),
         );
         $this->assertArrayHasKey('instructor_id', $this->errorsFrom(fn () => $this->save($this->data('2026-12-30', [
-            'room_id' => Room::firstWhere('name', 'Ruang 2')->id, 'instructor_id' => $first->instructor_id,
+            'room_id' => Room::firstWhere('name', 'Sora')->id, 'instructor_id' => $first->instructor_id,
         ]))));
         $this->assertTrue($this->save($this->data('2026-12-31'))->exists);
     }
 
     public function test_trial_does_not_clash_with_a_class_during_the_semester(): void
     {
-        ClassGroup::factory()->create(); // Senin sesi 1, Ruang 1
+        ClassGroup::factory()->create(); // Senin sesi 1, Aurora
 
         $this->assertSame(
-            ['room_id' => ['Ruang 1 sudah dipakai kelas AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
-            $this->errorsFrom(fn () => $this->save($this->data('2027-01-11'))),
+            ['room_id' => ['Aurora sudah dipakai kelas AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
+            $this->errorsFrom(fn () => $this->save($this->data('2027-01-18'))),
         );
-        $this->assertTrue($this->save($this->data('2027-01-04'))->exists, 'Semester belum mulai');
-        $this->assertTrue($this->save($this->data('2027-01-12'))->exists, 'Hari lain');
-
-        Semester::current()->addHoliday(Carbon::parse('2027-03-08'), null);
-        $this->assertTrue($this->save($this->data('2027-03-08'))->exists, 'Minggu libur');
-        $this->assertTrue($this->save($this->data('2027-04-26'))->exists, 'Semester sudah selesai');
-        $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-04-19'))));
+        $this->assertTrue($this->save($this->data('2027-01-11'))->exists, 'Semester belum mulai');
+        $this->assertTrue($this->save($this->data('2027-01-19'))->exists, 'Hari lain');
+        $this->assertTrue($this->save($this->data('2027-05-10'))->exists, 'Semester sudah selesai');
+        $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-05-03'))), 'Pertemuan terakhir setelah dua Senin libur');
     }
 
     public function test_new_class_does_not_clash_with_an_upcoming_trial(): void
@@ -99,7 +95,7 @@ class TrialSlotTest extends TestCase
         $data = ClassGroup::factory()->make()->only(['module_id', 'weekday', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open']);
 
         $this->assertSame(
-            ['room_id' => ['Ruang 1 sudah dipakai trial pada 18 Januari sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Aurora sudah dipakai trial pada 18 Januari sesi 1. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => app(SaveClassGroup::class)->handle($data)),
         );
         $this->assertTrue(app(SaveClassGroup::class)->handle([...$data, 'weekday' => 2])->exists);
@@ -108,11 +104,14 @@ class TrialSlotTest extends TestCase
         $this->assertTrue(app(SaveClassGroup::class)->handle($data)->exists, 'Trial sudah lewat');
     }
 
-    public function test_past_dates_and_sundays_are_rejected(): void
+    public function test_past_dates_and_holidays_are_rejected_but_sundays_are_fine(): void
     {
         $this->assertArrayHasKey('date', $this->errorsFrom(fn () => $this->save($this->data('2026-12-26'))));
-        $this->assertArrayHasKey('date', $this->errorsFrom(fn () => $this->save($this->data('2027-01-03'))));
-        $this->travelTo('2026-12-28 13:31');
+        $this->assertSame(['date' => ['Tanggal ini libur (Isra Mikraj).']], $this->errorsFrom(fn () => $this->save($this->data('2027-01-05'))));
+
+        $sunday = $this->save($this->data('2027-01-10', ['time_slot_id' => TimeSlot::firstWhere('for_trial', true)->id]));
+        $this->assertSame('Minggu, 10 Januari 2027, 11.00–12.30', $sunday->scheduleLabel());
+        $this->travelTo('2026-12-28 15:31');
         $this->assertArrayHasKey('date', $this->errorsFrom(fn () => $this->save($this->data('2026-12-28'))));
     }
 

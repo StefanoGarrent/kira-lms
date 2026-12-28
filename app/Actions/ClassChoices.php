@@ -36,7 +36,7 @@ class ClassChoices
             $module = $this->moduleFor($lead, $current);
             $group = $this->lockGroup($group);
 
-            if (! $group->is_open || $group->module_id !== $module->id || $group->semester_id !== $this->semester()->id) {
+            if (! $module->is_open || ! $group->is_open || $group->module_id !== $module->id || $group->semester_id !== $this->semester()->id) {
                 $this->fail('class_group_id', 'Jadwal ini tidak tersedia untuk kelas anak Anda.');
             }
             $this->guardSeat($group, $lead);
@@ -49,14 +49,9 @@ class ClassChoices
     {
         return $this->locked($lead, function (Lead $lead, ?ClassChoice $current) use ($by) {
             $module = $this->moduleFor($lead, $current);
-            $open = ClassGroup::where('semester_id', $this->semester()->id)->where('module_id', $module->id)
-                ->where('is_open', true)->get();
-
-            if ($open->isEmpty()) {
-                $this->fail('class_group_id', 'Jadwal untuk kelas ini sedang disiapkan.');
-            }
-            if ($open->contains(fn (ClassGroup $group) => $group->seatsLeft() > 0)) {
-                $this->fail('class_group_id', 'Masih ada jadwal yang tersedia. Silakan pilih salah satu.');
+            // Jenjang yang belum dibuka selalu lewat daftar tunggu.
+            if ($module->is_open) {
+                $this->guardAllFull($module);
             }
 
             $choice = $this->write($lead, $module, null, ChoiceStatus::Waitlisted, $by);
@@ -64,6 +59,19 @@ class ClassChoices
 
             return $choice;
         });
+    }
+
+    private function guardAllFull(Module $module): void
+    {
+        $open = ClassGroup::where('semester_id', $this->semester()->id)->where('module_id', $module->id)
+            ->where('is_open', true)->get();
+
+        if ($open->isEmpty()) {
+            $this->fail('class_group_id', 'Jadwal untuk kelas ini sedang disiapkan.');
+        }
+        if ($open->contains(fn (ClassGroup $group) => $group->seatsLeft() > 0)) {
+            $this->fail('class_group_id', 'Masih ada jadwal yang tersedia. Silakan pilih salah satu.');
+        }
     }
 
     public function confirm(ClassChoice $choice, User $by): void
@@ -165,7 +173,8 @@ class ClassChoices
         if ($current?->status === ChoiceStatus::Confirmed) {
             $this->fail('class_group_id', 'Jadwal sudah dikonfirmasi, jadi tidak bisa diganti.');
         }
-        if (! $lead->canChooseClass()) {
+        $waitingForLevel = $lead->status === LeadStatus::Approved && $lead->closedModule() !== null;
+        if (! $lead->canChooseClass() && ! $waitingForLevel) {
             $this->fail('class_group_id', 'Jadwal bisa dipilih setelah pendaftaran disetujui dan pilihan trial selesai.');
         }
 

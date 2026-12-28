@@ -45,9 +45,17 @@ class WeeklyPlanPageTest extends TestCase
         ClassGroup::factory()->at(4, 1)->create();
 
         $this->page()->assertOk()
-            ->assertSee('Berlaku untuk semua kelas AI Fantasy Zoo.')
-            ->assertSee('Senin dan Kamis')
-            ->assertSeeInOrder(['11 Jan – 16 Jan', 'Fantasy Zoo', 'Selesai, terkunci', '25 Jan – 30 Jan', 'Whose Big Mouth', 'Sedang berjalan, terkunci', '1 Feb – 6 Feb', 'Talking Elephant', 'Ubah']);
+            ->assertSee('Berlaku untuk Aurora 1 (Senin) dan Aurora 1 (Kamis).')
+            ->assertSeeInOrder(['Aurora 1 (Senin)', '18 Jan', 'Aurora 1 (Kamis)', '21 Jan', 'Fantasy Zoo', 'Selesai, terkunci', '28 Jan', 'Cat Eyes', 'Sedang berjalan, terkunci', '4 Feb', 'Whose Big Mouth', 'Ubah']);
+    }
+
+    public function test_plan_shows_when_classes_drift_apart(): void
+    {
+        ClassGroup::factory()->at(2, 1, 1)->create();
+        ClassGroup::factory()->at(5, 1, 4)->create();
+
+        $this->page()->assertSee('Berlaku untuk Aurora 1 dan Nova 1.')
+            ->assertSeeInOrder(['29 Jan', '2 Feb', '12 Feb', 'Whose Big Mouth', 'selisih 1 minggu', '27 Apr', '14 Mei', 'Dinosaur', 'selisih 2 minggu']);
     }
 
     public function test_week_can_be_edited(): void
@@ -71,9 +79,9 @@ class WeeklyPlanPageTest extends TestCase
     public function test_locked_week_is_refused_even_when_called_directly(): void
     {
         $this->page()->callAction('ubahMinggu', ['topics' => [], 'activity' => 'Lain'], ['week' => $this->week(2)->id])->assertNotified();
-        $this->page()->call('geserMinggu', $this->week(4)->id, -1)->assertNotified();
+        $this->page()->call('geserMinggu', $this->week(3)->id, -1)->assertNotified();
 
-        $this->assertSame(['Cat Eyes', 'Talking Elephant'], [$this->week(2)->heading(), $this->week(4)->heading()]);
+        $this->assertSame(['Cat Eyes', 'Whose Big Mouth'], [$this->week(2)->heading(), $this->week(3)->heading()]);
     }
 
     public function test_instructor_edits_own_module_and_only_reads_others(): void
@@ -81,17 +89,9 @@ class WeeklyPlanPageTest extends TestCase
         $teacher = User::factory()->create(['role' => UserRole::Instructor]);
         ClassGroup::factory()->create(['instructor_id' => $teacher->id]);
 
-        $this->page($teacher)->assertSeeHtml("mountAction('ubahMinggu'")->assertActionHidden('tandaiLibur');
+        $this->page($teacher)->assertSeeHtml("mountAction('ubahMinggu'")->assertDontSee('selisih');
         $this->page($teacher, EntryClass::SmartLife)->assertSee('Smart Desk Lamp')->assertDontSeeHtml("mountAction('ubahMinggu'");
         $this->page($teacher, EntryClass::SmartLife)->call('geserMinggu', $this->week(5, EntryClass::SmartLife)->id, 1)->assertForbidden();
-    }
-
-    public function test_holiday_can_be_marked_and_cancelled(): void
-    {
-        $this->page()->callAction('tandaiLibur', ['week' => '2027-03-08', 'note' => 'Libur Lebaran'])->assertHasNoActionErrors();
-        $page = $this->page()->assertSeeInOrder(['1 Mar – 6 Mar', 'Snail Tentacles', '8 Mar – 13 Mar', 'Minggu libur', 'Libur Lebaran', '15 Mar – 20 Mar', 'Scorpion']);
-
-        $page->callAction('batalkanLibur', arguments: ['week' => '2027-03-08'])->assertDontSee('Minggu libur');
     }
 
     public function test_unknown_module_falls_back_to_the_first(): void

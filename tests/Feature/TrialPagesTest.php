@@ -76,7 +76,7 @@ class TrialPagesTest extends TestCase
         app(Trials::class)->requestOtherDays($lead, [1, 4], 'Setelah pukul 15.00', $this->teacher);
 
         $this->staff()->assertOk()
-            ->assertSeeInOrder(['Rani Contoh', 'Rabu, 30 Desember 2026, 15.30–17.00', 'Setujui', 'Jadwal lain', 'Tolak'])
+            ->assertSeeInOrder(['Rani Contoh', 'Rabu, 30 Desember 2026, 17.30–19.00', 'Setujui', 'Jadwal lain', 'Tolak'])
             ->assertSeeInOrder(['Bima Contoh', 'Bisa Senin dan Kamis', 'Setelah pukul 15.00', 'Pilihkan jadwal']);
         $this->assertSame('2', JadwalTrial::getNavigationBadge());
     }
@@ -117,7 +117,7 @@ class TrialPagesTest extends TestCase
     {
         $trial = $this->trial(approved: true);
         $this->assessPage()->assertSee('Rani Contoh')->assertSee('Dibuka saat trial dimulai');
-        $this->travelTo('2026-12-30 16:00');
+        $this->travelTo('2026-12-30 18:00');
         $this->assertSame('1', PenilaianTrial::getNavigationBadge());
 
         $this->assessPage()->mountAction('nilai', ['trial' => $trial->id])->setActionData(['score_understanding' => 2])->call('simpanDraf');
@@ -132,7 +132,7 @@ class TrialPagesTest extends TestCase
     public function test_instructor_marks_absent(): void
     {
         $trial = $this->trial(approved: true);
-        $this->travelTo('2026-12-30 16:00');
+        $this->travelTo('2026-12-30 18:00');
         $this->assessPage()->callAction('tidakHadir', arguments: ['trial' => $trial->id]);
         $this->assertSame(TrialStatus::Absent, $trial->refresh()->status);
     }
@@ -147,7 +147,7 @@ class TrialPagesTest extends TestCase
     public function test_staff_places_the_child(): void
     {
         $trial = $this->trial(approved: true);
-        $this->travelTo('2026-12-30 16:00');
+        $this->travelTo('2026-12-30 18:00');
         app(Trials::class)->submit($trial, $this->scores(), $this->teacher);
 
         $this->staff('keputusan')->assertSeeInOrder(['Rani Contoh', 'Saran instruktur', 'AI Smart Life', 'Penyelesaian proyek', '2', 'Berkembang', 'Tetapkan modul'])

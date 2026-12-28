@@ -28,7 +28,7 @@ class StudentsTable
                 TextColumn::make('module')->label('Modul')
                     ->state(fn (Student $record) => $record->lead->confirmedClass()?->module->name)->placeholder('Tidak ada'),
                 TextColumn::make('class')->label('Kelas')
-                    ->state(fn (Student $record) => $record->lead->confirmedClass()?->sessionLabel())->placeholder('Tidak ada'),
+                    ->state(fn (Student $record) => $record->lead->confirmedClass()?->fullName())->placeholder('Tidak ada'),
                 TextColumn::make('status')->label('Status')->badge()
                     ->formatStateUsing(fn (StudentStatus $state) => $state->label())
                     ->color(fn (StudentStatus $state) => $state->color()),
@@ -50,9 +50,9 @@ class StudentsTable
     {
         $user = auth()->user();
 
-        return ClassGroup::with(['module', 'timeSlot'])->where('semester_id', Semester::current()?->id)
+        return ClassGroup::with(['module', 'timeSlot', 'room'])->where('semester_id', Semester::current()?->id)
             ->when($user->hasRole(UserRole::Instructor), fn (Builder $q) => $q->where('instructor_id', $user->id))
             ->orderBy('weekday')->orderBy('time_slot_id')->get()
-            ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->sessionLabel()} · {$group->module->name}"])->all();
+            ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->fullName()} · {$group->module->name}"])->all();
     }
 }

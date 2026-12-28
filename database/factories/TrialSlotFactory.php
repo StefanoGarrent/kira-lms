@@ -12,13 +12,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /** @extends Factory<TrialSlot> */
 class TrialSlotFactory extends Factory
 {
-    /** Bawaan: tujuh hari lagi, sesi 1, Ruang 1, instruktur baru. */
+    /** Bawaan: tujuh hari lagi, sesi 1, Aurora, instruktur baru. */
     public function definition(): array
     {
         return [
             'date' => today()->addWeek()->toDateString(),
             'time_slot_id' => fn () => TimeSlot::firstWhere('number', 1)->id,
-            'room_id' => fn () => Room::firstWhere('name', 'Ruang 1')->id,
+            'room_id' => fn () => Room::firstWhere('name', 'Aurora')->id,
             'instructor_id' => User::factory()->state(['role' => UserRole::Instructor]),
             'capacity' => 10,
             'is_open' => true,
@@ -30,7 +30,7 @@ class TrialSlotFactory extends Factory
         return $this->state(fn () => [
             'date' => $date,
             'time_slot_id' => TimeSlot::firstWhere('number', $slot)->id,
-            'room_id' => Room::firstWhere('name', "Ruang $room")->id,
+            'room_id' => Room::firstWhere('name', Room::orderBy('id')->pluck('name')[$room - 1])->id,
         ]);
     }
 }

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /** @extends Factory<ClassGroup> */
 class ClassGroupFactory extends Factory
 {
-    /** Bawaan: AI Fantasy Zoo, Senin sesi 1, Ruang 1, instruktur baru. */
+    /** Bawaan: AI Fantasy Zoo, Senin sesi 1, Aurora, instruktur baru. */
     public function definition(): array
     {
         return [
@@ -23,7 +23,7 @@ class ClassGroupFactory extends Factory
             'module_id' => fn () => Module::forClass(EntryClass::FantasyZoo)->id,
             'weekday' => 1,
             'time_slot_id' => fn () => TimeSlot::firstWhere('number', 1)->id,
-            'room_id' => fn () => Room::firstWhere('name', 'Ruang 1')->id,
+            'room_id' => fn () => Room::firstWhere('name', 'Aurora')->id,
             'instructor_id' => User::factory()->state(['role' => UserRole::Instructor]),
             'capacity' => 10,
             'is_open' => true,
@@ -40,7 +40,7 @@ class ClassGroupFactory extends Factory
         return $this->state(fn () => [
             'weekday' => $weekday,
             'time_slot_id' => TimeSlot::firstWhere('number', $slot)->id,
-            'room_id' => Room::firstWhere('name', "Ruang $room")->id,
+            'room_id' => Room::firstWhere('name', Room::orderBy('id')->pluck('name')[$room - 1])->id,
         ]);
     }
 }

@@ -152,6 +152,12 @@ class Lead extends Model
         return $class === EntryClass::Undecided ? null : $class;
     }
 
+    /** Modul anak bila jenjangnya belum dibuka; anak yang sudah punya kelas tidak terpengaruh. */
+    public function closedModule(): ?Module
+    {
+        return $this->confirmedClass() ? null : Module::closedFor($this->placement());
+    }
+
     /** Boleh memilih jadwal: pendaftaran disetujui, dan trial selesai atau memilih tanpa trial. */
     public function canChooseClass(): bool
     {
@@ -235,7 +241,18 @@ class Lead extends Model
 
     public static function firstClassDate(): Carbon
     {
-        return Carbon::parse(Semester::current()?->starts_on ?? config('kira.first_class_date'))->locale('id');
+        $semester = Semester::current();
+        $planned = Carbon::parse(config('kira.first_class_date'));
+
+        if (! $semester) {
+            return $planned->locale('id');
+        }
+        if ($semester->classGroups()->exists()) {
+            return Carbon::parse($semester->earliest(1))->locale('id');
+        }
+
+        // Sebelum ada kelas: tanggal dari kalender lembaga, selama masih di minggu pertama semester.
+        return ($planned->isSameWeek($semester->starts_on) ? $planned : Carbon::parse($semester->starts_on))->locale('id');
     }
 
     /**
@@ -284,7 +301,7 @@ class Lead extends Model
     /** Boleh mengajukan atau mengganti trial: disetujui, belum disetujui trialnya, dan belum memilih kelas. */
     public function canRequestTrial(): bool
     {
-        return $this->status === LeadStatus::Approved
+        return $this->status === LeadStatus::Approved && $this->closedModule() === null
             && in_array($this->trial?->status, [null, TrialStatus::Requested, TrialStatus::Absent], true)
             && in_array($this->classChoice?->status, [null, ChoiceStatus::Rejected], true);
     }
@@ -321,13 +338,14 @@ class Lead extends Model
     private function classNote(): string
     {
         return match ($this->classChoice?->status) {
-            ChoiceStatus::Confirmed => $this->confirmedClass()->scheduleLabel(),
+            ChoiceStatus::Confirmed => $this->confirmedClass()->name().', '.$this->confirmedClass()->scheduleLabel(),
             ChoiceStatus::Pending => 'Menunggu konfirmasi admin',
             ChoiceStatus::Waitlisted => 'Daftar tunggu',
             ChoiceStatus::Rejected => 'Pilih jadwal lagi',
             default => match (true) {
                 $this->status === LeadStatus::Enrolled => 'Menunggu admin',
                 $this->activeTrial() !== null, $this->status === LeadStatus::TrialScheduled => 'Menunggu trial',
+                $this->closedModule() !== null => "Kelas {$this->closedModule()->level} belum dibuka",
                 ! $this->canChooseClass() => 'Tentukan dulu: ikut trial atau tidak',
                 $this->placement() === null => 'Menunggu admin menetapkan modul',
                 default => 'Belum memilih jadwal',
@@ -343,7 +361,7 @@ class Lead extends Model
         return [
             'label' => 'Kelas pertama',
             'done' => $first?->isPast() ?? false,
-            'note' => $first ? $first->locale('id')->translatedFormat('l, j F Y') : self::firstClassDate()->translatedFormat('j F Y'),
+            'note' => $first ? $first->locale('id')->translatedFormat('l, j F Y') : ($this->closedModule() ? 'Menunggu kelas dibuka' : self::firstClassDate()->translatedFormat('j F Y')),
         ];
     }
 
@@ -364,6 +382,10 @@ class Lead extends Model
 
     public function classStepLabel(): string
     {
+        if ($this->closedModule()) {
+            return $this->classChoice?->status === ChoiceStatus::Waitlisted ? 'Lihat daftar tunggu' : 'Masuk daftar tunggu';
+        }
+
         return match ($this->classChoice?->status) {
             ChoiceStatus::Pending, ChoiceStatus::Waitlisted => 'Lihat pilihan jadwal',
             default => 'Pilih jadwal kelas',

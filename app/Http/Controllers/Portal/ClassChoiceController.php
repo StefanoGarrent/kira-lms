@@ -38,12 +38,13 @@ class ClassChoiceController extends Controller
             return redirect()->route($this->homeRoute($request->user()));
         }
 
-        $lead->load(['classChoice.classGroup' => fn ($q) => $q->with(['timeSlot', 'room', 'instructor', 'semester.holidays'])]);
+        $lead->load(['classChoice.classGroup' => fn ($q) => $q->with(['timeSlot', 'room', 'instructor', 'semester'])]);
 
         return view('portal.choose-class', [
             'lead' => $lead,
             'choice' => $lead->classChoice,
             'module' => $lead->classChoice?->module ?? Module::forClass($lead->placement()),
+            'closed' => $lead->closedModule(),
             'groups' => $this->availableGroups($lead),
             'back' => $this->homeRoute($request->user()),
         ]);
@@ -66,7 +67,7 @@ class ClassChoiceController extends Controller
         $this->authorizeFamily($request->user(), $lead);
         $this->choices->joinWaitlist($lead, $request->user());
 
-        return redirect()->route('class-choice.show', $lead)->with('status', 'Anak sudah masuk daftar tunggu. Admin akan menghubungi bila ada kursi.');
+        return redirect()->route('class-choice.show', $lead)->with('status', 'Anak sudah masuk daftar tunggu. Admin akan menghubungi Anda.');
     }
 
     public function skipTrial(Request $request, Lead $lead, Trials $trials): RedirectResponse
@@ -82,11 +83,11 @@ class ClassChoiceController extends Controller
     {
         $module = Module::forClass($lead->placement());
 
-        if (! $module || ! $lead->canChooseClass() || $lead->classChoice?->status === ChoiceStatus::Confirmed) {
+        if (! $module?->is_open || ! $lead->canChooseClass() || $lead->classChoice?->status === ChoiceStatus::Confirmed) {
             return collect();
         }
 
-        return ClassGroup::with(['timeSlot', 'instructor'])->withCount('seatedChoices')
+        return ClassGroup::with(['timeSlot', 'room', 'instructor', 'semester'])->withCount('seatedChoices')
             ->where('semester_id', Semester::current()?->id)->where('module_id', $module->id)
             ->where(fn ($q) => $q->where('is_open', true)->orWhere('id', $lead->classChoice?->class_group_id))
             ->orderBy('weekday')->orderBy('time_slot_id')->get();

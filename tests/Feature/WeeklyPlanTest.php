@@ -100,10 +100,10 @@ class WeeklyPlanTest extends TestCase
         ClassGroup::factory()->at(6, 1)->create();
         ClassGroup::factory()->at(4, 1)->create();
 
-        $this->travelTo('2027-01-21 13:29');
+        $this->travelTo('2027-01-28 15:29');
         $this->assertFalse($this->plan->isLocked($this->week(2)));
 
-        $this->travelTo('2027-01-21 13:30');
+        $this->travelTo('2027-01-28 15:30');
         $this->assertTrue($this->plan->isLocked($this->week(2)));
         $this->assertFalse($this->plan->isLocked($this->week(3)));
         $this->assertRejected(fn () => $this->plan->update($this->week(2), [], 'Lain', $this->admin));
@@ -112,9 +112,9 @@ class WeeklyPlanTest extends TestCase
 
     public function test_week_without_classes_locks_on_monday(): void
     {
-        $this->travelTo('2027-01-10 23:59');
+        $this->travelTo('2027-01-17 23:59');
         $this->assertFalse($this->plan->isLocked($this->week(1)));
-        $this->travelTo('2027-01-11 00:00');
+        $this->travelTo('2027-01-18 00:00');
         $this->assertTrue($this->plan->isLocked($this->week(1)));
     }
 

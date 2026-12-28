@@ -11,6 +11,7 @@ use App\Models\ClassChoice;
 use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\Room;
+use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -57,9 +58,10 @@ class ClassGroupTest extends TestCase
     {
         $group = $this->save($this->data());
 
-        $this->assertSame('Senin, 13.30–15.00', $group->scheduleLabel());
+        $this->assertSame('Senin, 15.30–17.00', $group->scheduleLabel());
         $this->assertSame(10, $group->seatsLeft());
-        $this->assertSame('2027-01-11', $group->semester->starts_on->toDateString());
+        $this->assertSame(Semester::current()->id, $group->semester_id);
+        $this->assertSame(['Aurora 1', 'Aurora 1 (Senin)'], [$group->name(), $group->fullName()]);
     }
 
     public function test_room_clash_is_rejected(): void
@@ -67,7 +69,7 @@ class ClassGroupTest extends TestCase
         ClassGroup::factory()->create();
 
         $this->assertSame(
-            ['room_id' => ['Ruang 1 sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Aurora sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => $this->save($this->data())),
         );
     }
@@ -78,7 +80,7 @@ class ClassGroupTest extends TestCase
         ClassGroup::factory()->create(['instructor_id' => $teacher->id]);
 
         $errors = $this->errorsFrom(fn () => $this->save($this->data([
-            'instructor_id' => $teacher->id, 'room_id' => Room::firstWhere('name', 'Ruang 2')->id,
+            'instructor_id' => $teacher->id, 'room_id' => Room::firstWhere('name', 'Sora')->id,
         ])));
 
         $this->assertSame(['instructor_id' => ['Pak Guru sudah mengajar AI Fantasy Zoo pada Senin sesi 1. Pilih instruktur atau sesi lain.']], $errors);
@@ -100,7 +102,7 @@ class ClassGroupTest extends TestCase
 
         $this->assertArrayHasKey('weekday', $this->errorsFrom(fn () => $this->save([...$data, 'weekday' => 2], $group)));
 
-        $room = Room::firstWhere('name', 'Ruang 3');
+        $room = Room::firstWhere('name', 'Vortex');
         $teacher = User::factory()->create(['role' => UserRole::Instructor]);
         $this->save([...$data, 'room_id' => $room->id, 'instructor_id' => $teacher->id], $group);
         $this->assertSame([$room->id, $teacher->id], [$group->refresh()->room_id, $group->instructor_id]);

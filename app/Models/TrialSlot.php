@@ -18,6 +18,9 @@ class TrialSlot extends Model
     /** @use HasFactory<\Database\Factories\TrialSlotFactory> */
     use HasFactory, LogsActivity;
 
+    /** Trial juga diadakan hari Minggu; kelas tetap Senin sampai Sabtu. */
+    public const DAYS = ClassGroup::DAYS + [7 => 'Minggu'];
+
     protected $fillable = ['date', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open'];
 
     protected function casts(): array
@@ -93,6 +96,6 @@ class TrialSlot extends Model
 
     public function activityName(): string
     {
-        return 'jadwal trial '.$this->dateLabel().' sesi '.TimeSlot::find($this->time_slot_id)?->number;
+        return 'jadwal trial '.$this->dateLabel().' '.lcfirst(TimeSlot::find($this->time_slot_id)?->name() ?? '');
     }
 }

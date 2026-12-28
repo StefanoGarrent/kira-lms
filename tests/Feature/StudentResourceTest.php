@@ -64,7 +64,7 @@ class StudentResourceTest extends TestCase
 
         Livewire::test(ListStudents::class)
             ->assertCanSeeTableRecords([$this->rani, $this->bima])
-            ->assertSee(['KIRA-2027-0001', 'Rani Contoh', 'Senin sesi 1'])
+            ->assertSee(['KIRA-2027-0001', 'Rani Contoh', 'Aurora 1 (Senin)'])
             ->searchTable('Bima')->assertCanSeeTableRecords([$this->bima])->assertCanNotSeeTableRecords([$this->rani])
             ->searchTable('2027-0001')->assertCanSeeTableRecords([$this->rani])->assertCanNotSeeTableRecords([$this->bima])
             ->searchTable('')
@@ -86,7 +86,7 @@ class StudentResourceTest extends TestCase
     public function test_detail_shows_class_child_parent_and_history(): void
     {
         $this->actingAs($this->manager)->get("/panel/siswa/{$this->rani->id}")->assertOk()
-            ->assertSee(['KIRA-2027-0001', 'Rani Contoh', 'AI Fantasy Zoo', 'Ruang 1', $this->zoo->instructor->name, 'SD Contoh Satu', 'Wali Rani Contoh', '6281299990000', 'Menjadi siswa resmi', '11 Januari 2027']);
+            ->assertSee(['KIRA-2027-0001', 'Rani Contoh', 'AI Fantasy Zoo', 'Aurora', $this->zoo->instructor->name, 'SD Contoh Satu', 'Wali Rani Contoh', '6281299990000', 'Menjadi siswa resmi', '18 Januari 2027']);
     }
 
     public function test_manager_marks_left_and_reopens(): void
@@ -98,7 +98,7 @@ class StudentResourceTest extends TestCase
         $page()->callAction('berhenti', ['reason' => 'Pindah kota'])->assertHasNoActionErrors();
         $this->assertSame(StudentStatus::Left, $this->rani->refresh()->status);
 
-        $page()->assertSee(['Pindah kota', 'AI Fantasy Zoo, Senin sesi 1'])->assertActionHidden('berhenti')->callAction('aktifkan');
+        $page()->assertSee(['Pindah kota', 'AI Fantasy Zoo, Aurora 1 (Senin)'])->assertActionHidden('berhenti')->callAction('aktifkan');
         $this->assertSame(LeadStatus::WaitingClass, $this->rani->lead->refresh()->status);
         $page()->assertActionHidden('aktifkan');
     }

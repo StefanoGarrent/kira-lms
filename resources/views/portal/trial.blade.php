@@ -110,7 +110,7 @@
                         <fieldset>
                             <legend class="font-medium">Hari yang bisa</legend>
                             <div class="mt-2 flex flex-wrap gap-2">
-                                @foreach (\App\Models\ClassGroup::DAYS as $number => $day)
+                                @foreach (\App\Models\TrialSlot::DAYS as $number => $day)
                                     <label class="cursor-pointer rounded-full border border-teal/30 bg-white px-4 py-2 has-checked:border-teal-dark has-checked:bg-teal-dark has-checked:text-white has-focus-visible:ring-4 has-focus-visible:ring-teal/30">
                                         <input type="checkbox" name="preferred_days[]" value="{{ $number }}" @checked(in_array($number, $days)) class="sr-only">{{ $day }}
                                     </label>

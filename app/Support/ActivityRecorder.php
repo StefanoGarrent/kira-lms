@@ -73,7 +73,7 @@ class ActivityRecorder
             $value instanceof CarbonInterface => $value->locale('id')->translatedFormat('j F Y'),
             is_bool($value) => $value ? 'Ya' : 'Tidak',
             $field === 'weekday' => ClassGroup::DAYS[$value] ?? (string) $value,
-            $field === 'class_group_id' => ClassGroup::with('timeSlot')->find($value)?->scheduleLabel(),
+            $field === 'class_group_id' => ($class = ClassGroup::with(['timeSlot', 'room'])->find($value)) ? $class->name().', '.$class->scheduleLabel() : null,
             $field === 'trial_slot_id' => TrialSlot::with('timeSlot')->find($value)?->scheduleLabel(),
             $field === 'time_slot_id' => TimeSlot::find($value)?->label(),
             $field === 'room_id' => Room::find($value)?->name,

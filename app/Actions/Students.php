@@ -62,7 +62,7 @@ class Students
             $class = $lead->confirmedClass();
             $student->update([
                 'status' => StudentStatus::Left, 'left_at' => now(), 'left_reason' => $reason,
-                'last_class' => $class ? "{$class->module->name}, {$class->sessionLabel()}" : null,
+                'last_class' => $class ? "{$class->module->name}, {$class->fullName()}" : null,
             ]);
             // Pilihan jadwalnya dilepas oleh Lead saat status menjadi Tidak lanjut.
             $lead->update(['status' => LeadStatus::Dropped]);
