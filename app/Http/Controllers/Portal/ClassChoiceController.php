@@ -31,6 +31,9 @@ class ClassChoiceController extends Controller
         if ($lead->trial?->status === TrialStatus::Requested) {
             return redirect()->route('trial.show', $lead);
         }
+        if ($lead->confirmedClass()) {
+            return redirect()->route('child.show', $lead);
+        }
         if (! $lead->hasClassStep()) {
             return redirect()->route($this->homeRoute($request->user()));
         }

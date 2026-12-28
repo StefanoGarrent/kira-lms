@@ -4,15 +4,14 @@
 @php
     use App\Enums\ChoiceStatus;
     $status = $choice?->status;
-    $confirmed = $lead->confirmedClass();
-    $needsTrialDecision = ! $confirmed && $lead->status === \App\Enums\LeadStatus::Approved && ! $lead->trial_skipped_at;
+    $needsTrialDecision = $lead->status === \App\Enums\LeadStatus::Approved && ! $lead->trial_skipped_at;
     $allFull = $groups->isNotEmpty() && $groups->every(fn ($g) => $g->seatsLeft() === 0);
     $primary = 'inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-3 font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark sm:w-auto';
     $secondary = 'inline-flex w-full items-center justify-center gap-2 rounded-full border border-teal/40 bg-white px-6 py-3 font-semibold text-teal-dark transition hover:bg-aqua sm:w-auto';
 @endphp
 
 @section('content')
-    <x-portal-banner :title="($confirmed ? 'Jadwal kelas ' : 'Pilih jadwal kelas ') . $lead->childFirstName()"
+    <x-portal-banner :title="'Pilih jadwal kelas ' . $lead->childFirstName()"
                      :text="$module ? $module->name . ' · ' . $module->level . ' · seminggu sekali' : 'Modul belum ditetapkan'" />
 
     <div class="mt-6 rounded-3xl border border-teal/10 bg-white p-5 shadow-lg shadow-teal/10 sm:p-6">
@@ -23,15 +22,7 @@
             <p role="alert" class="mb-5 rounded-2xl bg-[#fde8e8] px-4 py-3 text-sm text-[#9b1c1c]">{{ $message }}</p>
         @enderror
 
-        @if ($confirmed)
-            <h2 class="text-lg font-bold">Jadwal sudah dikonfirmasi</h2>
-            <p class="mt-3 font-heading text-xl font-bold text-teal-dark">{{ $confirmed->scheduleLabel() }}</p>
-            <p class="mt-1 text-ink/70">{{ $confirmed->room->name }} &middot; {{ $confirmed->instructor->name }}</p>
-            @if ($next = $lead->nextMeeting())
-                <p class="mt-4 text-sm text-ink/70">Pertemuan berikutnya: {{ $next->translatedFormat('l, j F Y') }}</p>
-            @endif
-            <p class="mt-1 text-sm text-ink/70">Jadwal ini berlaku satu semester.</p>
-        @elseif ($needsTrialDecision)
+        @if ($needsTrialDecision)
             <h2 class="text-lg font-bold">Ikut kelas trial dulu?</h2>
             <p class="mt-2 text-ink/70">Trial tidak wajib. Anda bisa langsung memilih jadwal semester, atau mencoba satu kelas dulu.</p>
             <div class="mt-5 flex flex-wrap gap-3">

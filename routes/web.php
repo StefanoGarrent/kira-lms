@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\Portal\ChildController;
 use App\Http\Controllers\Portal\ClassChoiceController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\TrialController;
@@ -35,6 +36,9 @@ Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware('auth')->group(function () {
     Route::get('/siswa', [DashboardController::class, 'student'])->middleware('role:siswa')->name('student.dashboard');
     Route::get('/orang-tua', [DashboardController::class, 'parent'])->middleware('role:orang_tua')->name('parent.dashboard');
+
+    // Profil, kelas, dan jadwal semester satu anak (Sprint 4).
+    Route::get('/anak/{lead}', [ChildController::class, 'show'])->name('child.show');
 
     // Pilih jadwal kelas untuk satu anak (orang tua atau siswa itu sendiri; Sprint 3).
     Route::controller(ClassChoiceController::class)->prefix('/jadwal-kelas/{lead}')->name('class-choice.')->group(function () {

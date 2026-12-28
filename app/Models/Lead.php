@@ -300,6 +300,7 @@ class Lead extends Model
     {
         return match (true) {
             $this->activeTrial() !== null => ['label' => 'Lihat trial', 'url' => route('trial.show', $this)],
+            $this->confirmedClass() !== null => ['label' => 'Lihat jadwal kelas', 'url' => route('child.show', $this)],
             $this->hasClassStep() => ['label' => $this->classStepLabel(), 'url' => route('class-choice.show', $this)],
             default => null,
         };
@@ -363,7 +364,6 @@ class Lead extends Model
     public function classStepLabel(): string
     {
         return match ($this->classChoice?->status) {
-            ChoiceStatus::Confirmed => 'Lihat jadwal kelas',
             ChoiceStatus::Pending, ChoiceStatus::Waitlisted => 'Lihat pilihan jadwal',
             default => 'Pilih jadwal kelas',
         };

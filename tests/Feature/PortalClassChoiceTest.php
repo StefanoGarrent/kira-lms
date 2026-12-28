@@ -182,7 +182,7 @@ class PortalClassChoiceTest extends TestCase
         $home()->assertSeeInOrder(['Pertemuan berikutnya', 'Kamis, 14 Jan, 15.30', 'Pembagian kelas', 'Kamis, 15.30–17.00', 'Kelas pertama', 'Kamis, 14 Januari 2027'])
             ->assertSee($group->room->name);
         $this->actingAs($this->parent)->get('/orang-tua')->assertSee('Terdaftar')->assertSee('Kamis, 15.30–17.00');
-        $this->get($this->url())->assertSee('Jadwal sudah dikonfirmasi')->assertDontSee('Simpan pilihan');
+        $this->get($this->url())->assertRedirect(route('child.show', $this->lead));
     }
 
     public function test_first_class_step_is_done_after_the_first_meeting(): void
