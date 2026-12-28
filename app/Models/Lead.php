@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Actions\Students;
 use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
 class Lead extends Model
 {
     /** @use HasFactory<\Database\Factories\LeadFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, LogsActivity;
 
     protected $fillable = [
         'child_name',
@@ -389,5 +390,42 @@ class Lead extends Model
             .' dengan email yang diisi di formulir pendaftaran. Terima kasih.';
 
         return $url.'?text='.urlencode($message);
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'child_name' => 'Nama anak',
+            'child_birth_date' => 'Tanggal lahir',
+            'child_school' => 'Sekolah',
+            'child_grade' => 'Kelas di sekolah',
+            'child_email' => 'Email anak',
+            'entry_class' => 'Kelas yang diminati',
+            'placement_class' => 'Modul yang ditetapkan',
+            'parent_name' => 'Nama orang tua',
+            'parent_domicile' => 'Domisili',
+            'parent_whatsapp' => 'WhatsApp',
+            'parent_email' => 'Email orang tua',
+            'source' => 'Kanal',
+            'source_note' => 'Keterangan kanal',
+            'status' => 'Status',
+            'rejection_reason' => 'Alasan penolakan',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return 'calon siswa '.$this->child_name;
+    }
+
+    public function activitySentence(string $event): ?string
+    {
+        return match (true) {
+            $event === 'created' && ! auth()->check() => 'Pendaftaran baru: '.$this->child_name,
+            $event !== 'updated' || ! $this->wasChanged('status') => null,
+            $this->status === LeadStatus::Approved && $this->wasChanged('decided_at') => 'Menyetujui pendaftaran '.$this->child_name,
+            $this->status === LeadStatus::Rejected => 'Menolak pendaftaran '.$this->child_name,
+            default => null,
+        };
     }
 }

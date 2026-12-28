@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Enums\ChoiceStatus;
 use App\Enums\StudentStatus;
 use Carbon\CarbonInterface;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Siswa resmi: nomor induk dan statusnya. Nama, sekolah, dan kontak tetap di data pendaftaran (Lead). */
 class Student extends Model
 {
+    use LogsActivity;
+
     protected $fillable = [
         'lead_id', 'number', 'year', 'sequence', 'status', 'joined_at', 'left_at', 'left_reason', 'last_class',
     ];
@@ -56,5 +59,30 @@ class Student extends Model
     public function isActive(): bool
     {
         return $this->status === StudentStatus::Active;
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'number' => 'Nomor induk',
+            'status' => 'Status',
+            'left_reason' => 'Alasan berhenti',
+            'last_class' => 'Kelas terakhir',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return 'siswa '.$this->lead->child_name;
+    }
+
+    public function activitySentence(string $event): ?string
+    {
+        return match (true) {
+            $event === 'created' => "{$this->lead->child_name} menjadi siswa resmi {$this->number}",
+            $event !== 'updated' || ! $this->wasChanged('status') => null,
+            $this->isActive() => "Mengaktifkan lagi {$this->lead->child_name}",
+            default => "Menandai {$this->lead->child_name} berhenti",
+        };
     }
 }

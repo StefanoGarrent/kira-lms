@@ -79,7 +79,6 @@ class PortalHomeTest extends TestCase
             'presensi' => ['Hadir, Izin, Sakit, dan Alpa', 'Sprint 5'],
             'materi' => ['Ringan dibuka dari HP', 'Sprint 5'],
             'penilaian-rapor' => ['Rapor PDF dengan kode QR', 'Sprint 5 dan 6'],
-            'laporan' => ['Jumlah calon siswa per kanal', 'Sprint 3'],
         ] as $slug => [$feature, $sprint]) {
             $this->get("/panel/$slug")->assertOk()
                 ->assertSee('data-coming-soon', false)

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, LogsActivity;
 
     protected function casts(): array
     {
@@ -38,5 +39,20 @@ class User extends Authenticatable implements FilamentUser
     public function hasRole(UserRole ...$roles): bool
     {
         return in_array($this->role, $roles, true);
+    }
+
+    public function loggedFields(): array
+    {
+        return [
+            'name' => 'Nama',
+            'email' => 'Email',
+            'role' => 'Peran',
+            'is_active' => 'Akun aktif',
+        ];
+    }
+
+    public function activityName(): string
+    {
+        return 'akun '.$this->name;
     }
 }
