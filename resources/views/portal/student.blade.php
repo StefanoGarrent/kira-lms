@@ -25,7 +25,7 @@
             </div>
         @endif
         <div class="{{ $lead ? 'lg:col-span-2' : 'lg:col-span-5' }}">
-            @include('portal._next-step', ['step' => $lead?->hasClassStep() ? $lead : null, 'message' => 'Jadwal kelasmu bisa dipilih setelah pendaftaran disetujui.'])
+            @include('portal._next-step', ['step' => $lead?->homeStep() ? $lead : null, 'message' => 'Jadwal kelasmu bisa dipilih setelah pendaftaran disetujui.'])
         </div>
     </div>
 @endsection

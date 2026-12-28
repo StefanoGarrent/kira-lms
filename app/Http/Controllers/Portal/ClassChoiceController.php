@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Actions\ClassChoices;
+use App\Actions\Trials;
 use App\Enums\ChoiceStatus;
-use App\Enums\UserRole;
+use App\Enums\TrialStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Portal\Concerns\ServesFamily;
 use App\Models\ClassGroup;
 use App\Models\Lead;
 use App\Models\Module;
 use App\Models\Semester;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -19,14 +20,19 @@ use Illuminate\View\View;
 /** Orang tua atau siswa memilih jadwal kelas. Akun orang tua dan siswa mengubah pilihan yang sama. */
 class ClassChoiceController extends Controller
 {
+    use ServesFamily;
+
     public function __construct(private ClassChoices $choices) {}
 
     public function show(Request $request, Lead $lead): View|RedirectResponse
     {
         $this->authorizeFamily($request->user(), $lead);
 
+        if ($lead->trial?->status === TrialStatus::Requested) {
+            return redirect()->route('trial.show', $lead);
+        }
         if (! $lead->hasClassStep()) {
-            return redirect()->route($request->user()->hasRole(UserRole::Parent) ? 'parent.dashboard' : 'student.dashboard');
+            return redirect()->route($this->homeRoute($request->user()));
         }
 
         $lead->load(['classChoice.classGroup' => fn ($q) => $q->with(['timeSlot', 'room', 'instructor', 'semester.holidays'])]);
@@ -36,7 +42,7 @@ class ClassChoiceController extends Controller
             'choice' => $lead->classChoice,
             'module' => $lead->classChoice?->module ?? Module::forClass($lead->placement()),
             'groups' => $this->availableGroups($lead),
-            'back' => $request->user()->hasRole(UserRole::Parent) ? 'parent.dashboard' : 'student.dashboard',
+            'back' => $this->homeRoute($request->user()),
         ]);
     }
 
@@ -60,20 +66,12 @@ class ClassChoiceController extends Controller
         return redirect()->route('class-choice.show', $lead)->with('status', 'Anak sudah masuk daftar tunggu. Admin akan menghubungi bila ada kursi.');
     }
 
-    public function skipTrial(Request $request, Lead $lead): RedirectResponse
+    public function skipTrial(Request $request, Lead $lead, Trials $trials): RedirectResponse
     {
         $this->authorizeFamily($request->user(), $lead);
-        $lead->skipTrial();
+        $trials->skip($lead, $request->user());
 
         return redirect()->route('class-choice.show', $lead);
-    }
-
-    private function authorizeFamily(User $user, Lead $lead): void
-    {
-        $isParent = $user->hasRole(UserRole::Parent) && $lead->parent_user_id === $user->id;
-        $isStudent = $user->hasRole(UserRole::Student) && $lead->student_user_id === $user->id;
-
-        abort_unless($user->is_active && ($isParent || $isStudent), 403);
     }
 
     /** Kelas terbuka untuk modul anak, ditambah kelas yang sedang dipilihnya. */
