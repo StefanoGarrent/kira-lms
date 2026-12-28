@@ -22,13 +22,19 @@
                         } }}">{{ $child->status->label() }}</span>
                     </div>
                     @include('portal._journey', ['steps' => $child->journey()])
-                    @if ($child->hasClassStep())
-                        <div class="mt-5 border-t border-teal/10 pt-5">
-                            <a href="{{ route('class-choice.show', $child) }}"
+                    @if ($step = $child->homeStep())
+                        <div class="mt-5 flex flex-wrap gap-3 border-t border-teal/10 pt-5">
+                            <a href="{{ $step['url'] }}"
                                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark sm:w-auto">
                                 <x-heroicon-o-calendar-days class="h-5 w-5" aria-hidden="true" />
-                                {{ $child->classStepLabel() }}<span class="sr-only"> {{ $child->child_name }}</span>
+                                {{ $step['label'] }}<span class="sr-only"> {{ $child->child_name }}</span>
                             </a>
+                            @if ($report = $child->trialReportUrl())
+                                <a href="{{ $report }}" target="_blank" class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-teal/40 bg-white px-5 py-3 text-sm font-semibold text-teal-dark transition hover:bg-aqua sm:w-auto">
+                                    <x-heroicon-o-document-text class="h-5 w-5" aria-hidden="true" />
+                                    Rapor trial<span class="sr-only"> {{ $child->child_name }}</span>
+                                </a>
+                            @endif
                         </div>
                     @endif
                 </article>

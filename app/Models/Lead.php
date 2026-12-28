@@ -6,6 +6,7 @@ use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
+use App\Enums\TrialStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -85,12 +86,15 @@ class Lead extends Model
         static::restored(function (Lead $lead) {
             $lead->forceFill(['deleted_by' => null])->saveQuietly();
             $lead->giveUpSeatIfClassIsFull();
+            $lead->giveUpTrialIfSlotIsFull();
         });
 
-        // Pendaftaran ditolak atau berhenti: pilihan jadwalnya dilepas.
+        // Pendaftaran ditolak atau berhenti: pilihan jadwal dan trial yang belum berjalan dilepas.
         static::updated(function (Lead $lead) {
             if ($lead->wasChanged('status') && in_array($lead->status, [LeadStatus::Rejected, LeadStatus::Dropped], true)) {
                 $lead->classChoices()->delete();
+                // Hasil trial yang sudah dinilai tetap tersimpan sebagai riwayat.
+                $lead->trial()->whereIn('status', [TrialStatus::Requested, TrialStatus::Scheduled])->delete();
             }
         });
     }
@@ -127,6 +131,11 @@ class Lead extends Model
             ->whereIn('semester_id', Semester::where('is_active', true)->select('id'));
     }
 
+    public function trial(): HasOne
+    {
+        return $this->hasOne(Trial::class);
+    }
+
     /** Modul anak: ketetapan staf atau hasil trial, lalu minat di formulir; null bila "Belum tahu". */
     public function placement(): ?EntryClass
     {
@@ -161,6 +170,21 @@ class Lead extends Model
                 $choice->delete();
                 if ($this->status === LeadStatus::Enrolled) {
                     $this->update(['status' => LeadStatus::WaitingClass]);
+                }
+            }
+        });
+    }
+
+    private function giveUpTrialIfSlotIsFull(): void
+    {
+        DB::transaction(function () {
+            $trial = $this->trial()->whereIn('status', [TrialStatus::Requested, TrialStatus::Scheduled])->first();
+            $slot = $trial?->trial_slot_id ? TrialSlot::whereKey($trial->trial_slot_id)->lockForUpdate()->first() : null;
+
+            if ($slot && $slot->seatedTrials()->sharedLock()->count() > $slot->capacity) {
+                $trial->delete();
+                if ($this->status === LeadStatus::TrialScheduled) {
+                    $this->update(['status' => LeadStatus::Approved]);
                 }
             }
         });
@@ -216,9 +240,57 @@ class Lead extends Model
         return [
             ['label' => 'Pendaftaran disetujui', 'done' => true, 'note' => 'Sudah selesai'],
             ['label' => 'Akun LMS dibuat', 'done' => $hasAccount, 'note' => $hasAccount ? 'Sudah selesai' : 'Akun siswa belum dibuat'],
+            ...$this->trialStep(),
             ['label' => 'Pembagian kelas', 'done' => $this->confirmedClass() !== null, 'note' => $this->classNote()],
             $this->firstClassStep(),
         ];
+    }
+
+    /** Tahap trial hanya tampil bila keluarga mengajukannya. @return list<array{label: string, done: bool, note: string}> */
+    private function trialStep(): array
+    {
+        $trial = $this->trial;
+
+        if (! $trial || $trial->status === TrialStatus::Rejected) {
+            return [];
+        }
+
+        return [['label' => 'Kelas trial', 'done' => $trial->status === TrialStatus::Done, 'note' => match ($trial->status) {
+            TrialStatus::Scheduled => $trial->slot->scheduleLabel(),
+            TrialStatus::Assessed => 'Hasil sedang disiapkan',
+            TrialStatus::Done => 'Sudah selesai',
+            default => $trial->status->label(),
+        }]];
+    }
+
+    /** Boleh mengajukan atau mengganti trial: disetujui, belum disetujui trialnya, dan belum memilih kelas. */
+    public function canRequestTrial(): bool
+    {
+        return $this->status === LeadStatus::Approved
+            && in_array($this->trial?->status, [null, TrialStatus::Requested, TrialStatus::Absent], true)
+            && in_array($this->classChoice?->status, [null, ChoiceStatus::Rejected], true);
+    }
+
+    /** Trial yang belum selesai, supaya Beranda mengarah ke halaman trial. */
+    public function activeTrial(): ?Trial
+    {
+        return in_array($this->trial?->status, [TrialStatus::Requested, TrialStatus::Scheduled, TrialStatus::Assessed, TrialStatus::Absent], true)
+            && $this->confirmedClass() === null && $this->trial_skipped_at === null ? $this->trial : null;
+    }
+
+    /** Tombol utama di Beranda: halaman trial selama trial berjalan, lalu halaman jadwal kelas. @return ?array{label: string, url: string} */
+    public function homeStep(): ?array
+    {
+        return match (true) {
+            $this->activeTrial() !== null => ['label' => 'Lihat trial', 'url' => route('trial.show', $this)],
+            $this->hasClassStep() => ['label' => $this->classStepLabel(), 'url' => route('class-choice.show', $this)],
+            default => null,
+        };
+    }
+
+    public function trialReportUrl(): ?string
+    {
+        return $this->trial?->status === TrialStatus::Done ? route('trial-report.show', $this->trial) : null;
     }
 
     /** Kelas yang sudah dikonfirmasi staf pada semester berjalan. */
@@ -236,7 +308,7 @@ class Lead extends Model
             ChoiceStatus::Rejected => 'Pilih jadwal lagi',
             default => match (true) {
                 $this->status === LeadStatus::Enrolled => 'Menunggu admin',
-                $this->status === LeadStatus::TrialScheduled => 'Menunggu trial',
+                $this->activeTrial() !== null, $this->status === LeadStatus::TrialScheduled => 'Menunggu trial',
                 ! $this->canChooseClass() => 'Tentukan dulu: ikut trial atau tidak',
                 $this->placement() === null => 'Menunggu admin menetapkan modul',
                 default => 'Belum memilih jadwal',
@@ -259,7 +331,9 @@ class Lead extends Model
     /** Pertemuan berikutnya untuk kartu ringkasan Beranda. */
     public function nextMeeting(): ?CarbonImmutable
     {
-        return $this->confirmedClass()?->meetingAfter(now())?->locale('id');
+        $trial = $this->trial?->status === TrialStatus::Scheduled ? $this->trial->slot->startsAt() : null;
+
+        return ($this->confirmedClass()?->meetingAfter(now()) ?? ($trial?->isFuture() ? $trial : null))?->locale('id');
     }
 
     /** Tampilkan tombol ke halaman pilih jadwal: setelah disetujui dan bukan sedang menunggu trial. */

@@ -5,8 +5,10 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Portal\ClassChoiceController;
 use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\TrialController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TrialReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/daftar');
@@ -41,6 +43,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/tunggu', 'waitlist')->name('waitlist');
         Route::post('/tanpa-trial', 'skipTrial')->name('skip-trial');
     });
+
+    // Kelas trial untuk satu anak, dan rapor trialnya.
+    Route::controller(TrialController::class)->prefix('/trial/{lead}')->name('trial.')->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/', 'store')->name('store');
+        Route::post('/hari-lain', 'otherDays')->name('other-days');
+        Route::post('/batal', 'cancel')->name('cancel');
+    });
+    Route::get('/rapor-trial/{trial}', [TrialReportController::class, 'show'])->name('trial-report.show');
 
     // Ganti kata sandi sendiri (22 Des 2026).
     Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');

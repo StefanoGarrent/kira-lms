@@ -76,7 +76,6 @@ class PortalHomeTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
 
         foreach ([
-            'jadwal-trial' => ['Slot jadwal trial', 'Sprint 3'],
             'siswa' => ['Nomor induk', 'Sprint 4'],
             'presensi' => ['Hadir, Izin, Sakit, dan Alpa', 'Sprint 5'],
             'materi' => ['Ringan dibuka dari HP', 'Sprint 5'],

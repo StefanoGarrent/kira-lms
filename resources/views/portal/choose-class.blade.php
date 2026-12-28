@@ -9,7 +9,6 @@
     $allFull = $groups->isNotEmpty() && $groups->every(fn ($g) => $g->seatsLeft() === 0);
     $primary = 'inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-6 py-3 font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark sm:w-auto';
     $secondary = 'inline-flex w-full items-center justify-center gap-2 rounded-full border border-teal/40 bg-white px-6 py-3 font-semibold text-teal-dark transition hover:bg-aqua sm:w-auto';
-    $wa = 'https://wa.me/' . config('kira.whatsapp_admin') . '?text=' . urlencode("Halo Admin KIRA, saya ingin {$lead->childFirstName()} ikut kelas trial dulu.");
 @endphp
 
 @section('content')
@@ -40,9 +39,8 @@
                     @csrf
                     <button class="{{ $primary }}">Lanjut tanpa trial</button>
                 </form>
-                <a href="{{ $wa }}" target="_blank" rel="noopener" class="{{ $secondary }}">Ikut trial dulu<span class="sr-only"> (membuka WhatsApp admin)</span></a>
+                <a href="{{ route('trial.show', $lead) }}" class="{{ $secondary }}">Ikut trial dulu</a>
             </div>
-            <p class="mt-3 text-sm text-ink/60">Untuk trial, admin mengatur jadwalnya lewat WhatsApp.</p>
         @elseif (! $module)
             <h2 class="text-lg font-bold">Menunggu modul</h2>
             <p class="mt-2 text-ink/70">Admin akan menetapkan modul yang sesuai untuk {{ $lead->childFirstName() }}. Setelah itu jadwalnya bisa dipilih di sini.</p>

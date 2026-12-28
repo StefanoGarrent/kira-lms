@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\ClassGroup;
 use App\Models\Semester;
 use App\Models\User;
+use App\Support\ScheduleClash;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,7 @@ class SaveClassGroup
                 $this->guardStudents($candidate);
                 $this->guardInstructor($candidate);
                 $this->guardClash($candidate);
+                ScheduleClash::forClass($candidate);
                 $candidate->save();
 
                 return $candidate;

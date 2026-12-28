@@ -52,6 +52,20 @@ class Semester extends Model
         return $week;
     }
 
+    /** Nomor pertemuan pada minggu tanggal itu; null bila libur atau di luar semester. */
+    public function meetingOn(CarbonInterface $date): ?int
+    {
+        $monday = CarbonImmutable::parse($date)->startOfWeek(CarbonInterface::MONDAY);
+
+        foreach (range(1, $this->meetings) as $meeting) {
+            if ($this->weekStart($meeting)->isSameDay($monday)) {
+                return $meeting;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Ubah nama, tanggal mulai, atau jumlah pertemuan. Yang sudah berjalan tidak ikut berubah.
      *
