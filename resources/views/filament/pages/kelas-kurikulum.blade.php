@@ -1,6 +1,6 @@
 {{-- Kelas & Kurikulum (mockup disetujui Stefano, 28 Des 2026). --}}
 <x-filament-panels::page>
-    <nav aria-label="Bagian halaman" class="kira-pills">
+    <nav aria-label="Bagian halaman" class="kira-pills" x-data x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })">
         @foreach ($this->tabs() as $key => $label)
             <button type="button" wire:click="$set('tab', '{{ $key }}')" @if ($tab === $key) aria-current="page" @endif class="kira-pill">{{ $label }}</button>
         @endforeach

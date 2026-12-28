@@ -36,4 +36,12 @@ class CurriculumDataTest extends TestCase
         $this->assertNull(Module::forClass(EntryClass::Undecided));
         $this->assertNull(Module::forClass(null));
     }
+
+    /** Deploy yang terputus bisa menjalankan migrasi pengisi sekali lagi. */
+    public function test_filling_twice_does_not_duplicate_data(): void
+    {
+        (require database_path('migrations/2026_12_28_000003_fill_curriculum.php'))->up();
+
+        $this->assertSame([4, 3, 4, 1], [Module::count(), TimeSlot::count(), Room::count(), Semester::count()]);
+    }
 }

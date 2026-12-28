@@ -8,6 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Semua atau tidak sama sekali, dan aman dijalankan ulang bila deploy terputus.
+        if (DB::table('modules')->doesntExist()) {
+            DB::transaction(fn () => $this->fill());
+        }
+    }
+
+    private function fill(): void
+    {
         $now = ['created_at' => now(), 'updated_at' => now()];
         $position = 0;
 

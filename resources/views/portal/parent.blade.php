@@ -37,7 +37,7 @@
             @endforelse
         </div>
 
-        <div class="lg:col-span-2 lg:mt-11">
+        <div class="lg:col-span-2 lg:mt-11 {{ $children->count() > 1 ? 'lg:self-start' : '' }}">
             @include('portal._next-step', ['step' => null, 'message' => 'Pilih jadwal kelas dari kartu anak setelah pendaftarannya disetujui.'])
         </div>
     </div>

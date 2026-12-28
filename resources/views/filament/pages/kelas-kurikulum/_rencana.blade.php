@@ -5,8 +5,8 @@
     $canEdit = $this->canEditPlan();
     $last = collect($rows)->pluck('week')->filter(fn ($w) => $w?->updated_by)->sortByDesc('updated_at')->first();
 @endphp
-<div class="space-y-4">
-    <nav aria-label="Pilih modul" class="kira-pills">
+<div class="flex flex-col gap-4">
+    <nav aria-label="Pilih modul" class="kira-pills" x-data x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })">
         @foreach ($this->modules as $item)
             <button type="button" wire:click="$set('modul', '{{ $item->code }}')" @if ($item->is($module)) aria-current="true" @endif class="kira-pill">{{ $item->name }}</button>
         @endforeach
