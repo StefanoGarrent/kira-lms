@@ -45,7 +45,7 @@ class SaveClassGroup
         DB::transaction(function () use ($group) {
             $locked = ClassGroup::whereKey($group->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->seatsTaken() > 0) {
+            if ($locked->seatedChoices()->sharedLock()->exists()) {
                 throw ValidationException::withMessages(['class_group' => 'Kelas ini sudah berisi siswa, jadi tidak bisa dihapus.']);
             }
 
@@ -57,7 +57,7 @@ class SaveClassGroup
 
     private function guardStudents(ClassGroup $group): void
     {
-        $taken = $group->exists ? $group->seatsTaken() : 0;
+        $taken = $group->exists ? $group->seatedChoices()->sharedLock()->count() : 0;
 
         if ($taken > 0 && $group->isDirty(['weekday', 'time_slot_id', 'module_id'])) {
             throw ValidationException::withMessages([

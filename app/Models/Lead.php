@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
@@ -10,8 +11,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** Calon siswa (CRM). */
@@ -27,6 +30,7 @@ class Lead extends Model
         'child_grade',
         'child_email',
         'entry_class',
+        'placement_class',
         'parent_name',
         'parent_domicile',
         'parent_whatsapp',
@@ -51,6 +55,8 @@ class Lead extends Model
             'consent_at' => 'datetime',
             'decided_at' => 'datetime',
             'entry_class' => EntryClass::class,
+            'placement_class' => EntryClass::class,
+            'trial_skipped_at' => 'datetime',
             'source' => LeadSource::class,
             'status' => LeadStatus::class,
         ];
@@ -77,6 +83,14 @@ class Lead extends Model
         });
         static::restored(function (Lead $lead) {
             $lead->forceFill(['deleted_by' => null])->saveQuietly();
+            $lead->giveUpSeatIfClassIsFull();
+        });
+
+        // Pendaftaran ditolak atau berhenti: pilihan jadwalnya dilepas.
+        static::updated(function (Lead $lead) {
+            if ($lead->wasChanged('status') && in_array($lead->status, [LeadStatus::Rejected, LeadStatus::Dropped], true)) {
+                $lead->classChoices()->delete();
+            }
         });
     }
 
@@ -98,6 +112,57 @@ class Lead extends Model
     public function parentUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function classChoices(): HasMany
+    {
+        return $this->hasMany(ClassChoice::class);
+    }
+
+    /** Pilihan jadwal pada semester berjalan. */
+    public function classChoice(): HasOne
+    {
+        return $this->hasOne(ClassChoice::class)
+            ->whereIn('semester_id', Semester::where('is_active', true)->select('id'));
+    }
+
+    /** Modul anak: ketetapan staf atau hasil trial, lalu minat di formulir; null bila "Belum tahu". */
+    public function placement(): ?EntryClass
+    {
+        $class = $this->placement_class ?? $this->entry_class;
+
+        return $class === EntryClass::Undecided ? null : $class;
+    }
+
+    /** Boleh memilih jadwal: pendaftaran disetujui, dan trial selesai atau memilih tanpa trial. */
+    public function canChooseClass(): bool
+    {
+        return in_array($this->status, [LeadStatus::TrialDone, LeadStatus::WaitingClass], true)
+            || ($this->status === LeadStatus::Approved && $this->trial_skipped_at !== null);
+    }
+
+    /** Keluarga memilih langsung masuk semester tanpa trial. */
+    public function skipTrial(): void
+    {
+        if ($this->status === LeadStatus::Approved && $this->trial_skipped_at === null) {
+            $this->forceFill(['trial_skipped_at' => now()])->save();
+        }
+    }
+
+    /** Setelah dipulihkan, kursi lama mungkin sudah dipakai anak lain. */
+    private function giveUpSeatIfClassIsFull(): void
+    {
+        DB::transaction(function () {
+            $choice = $this->classChoice()->whereIn('status', ChoiceStatus::holdingSeat())->first();
+            $group = $choice ? ClassGroup::whereKey($choice->class_group_id)->lockForUpdate()->first() : null;
+
+            if ($group && $group->seatedChoices()->sharedLock()->count() > $group->capacity) {
+                $choice->delete();
+                if ($this->status === LeadStatus::Enrolled) {
+                    $this->update(['status' => LeadStatus::WaitingClass]);
+                }
+            }
+        });
     }
 
     public function scopeActive(Builder $query): void
