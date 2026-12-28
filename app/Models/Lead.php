@@ -6,6 +6,7 @@ use App\Enums\ChoiceStatus;
 use App\Enums\EntryClass;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -192,12 +193,11 @@ class Lead extends Model
 
     public static function firstClassDate(): Carbon
     {
-        return Carbon::parse(config('kira.first_class_date'))->locale('id');
+        return Carbon::parse(Semester::current()?->starts_on ?? config('kira.first_class_date'))->locale('id');
     }
 
     /**
      * Tahap dari pendaftaran sampai kelas pertama untuk Beranda siswa dan orang tua.
-     * "Pembagian kelas" tetap menunggu sampai fitur kelas dibuat (Sprint 3 dan 4).
      *
      * @return list<array{label: string, done: bool, note: string}>
      */
@@ -216,9 +216,66 @@ class Lead extends Model
         return [
             ['label' => 'Pendaftaran disetujui', 'done' => true, 'note' => 'Sudah selesai'],
             ['label' => 'Akun LMS dibuat', 'done' => $hasAccount, 'note' => $hasAccount ? 'Sudah selesai' : 'Akun siswa belum dibuat'],
-            ['label' => 'Pembagian kelas', 'done' => false, 'note' => 'Menunggu admin'],
-            ['label' => 'Kelas pertama', 'done' => false, 'note' => self::firstClassDate()->translatedFormat('j F Y')],
+            ['label' => 'Pembagian kelas', 'done' => $this->confirmedClass() !== null, 'note' => $this->classNote()],
+            $this->firstClassStep(),
         ];
+    }
+
+    /** Kelas yang sudah dikonfirmasi staf pada semester berjalan. */
+    public function confirmedClass(): ?ClassGroup
+    {
+        return $this->classChoice?->status === ChoiceStatus::Confirmed ? $this->classChoice->classGroup : null;
+    }
+
+    private function classNote(): string
+    {
+        return match ($this->classChoice?->status) {
+            ChoiceStatus::Confirmed => $this->confirmedClass()->scheduleLabel(),
+            ChoiceStatus::Pending => 'Menunggu konfirmasi admin',
+            ChoiceStatus::Waitlisted => 'Daftar tunggu',
+            ChoiceStatus::Rejected => 'Pilih jadwal lagi',
+            default => match (true) {
+                $this->status === LeadStatus::Enrolled => 'Menunggu admin',
+                $this->status === LeadStatus::TrialScheduled => 'Menunggu trial',
+                ! $this->canChooseClass() => 'Tentukan dulu: ikut trial atau tidak',
+                $this->placement() === null => 'Menunggu admin menetapkan modul',
+                default => 'Belum memilih jadwal',
+            },
+        };
+    }
+
+    /** @return array{label: string, done: bool, note: string} */
+    private function firstClassStep(): array
+    {
+        $first = $this->confirmedClass()?->meetingAfter($this->classChoice->decided_at);
+
+        return [
+            'label' => 'Kelas pertama',
+            'done' => $first?->isPast() ?? false,
+            'note' => $first ? $first->locale('id')->translatedFormat('l, j F Y') : self::firstClassDate()->translatedFormat('j F Y'),
+        ];
+    }
+
+    /** Pertemuan berikutnya untuk kartu ringkasan Beranda. */
+    public function nextMeeting(): ?CarbonImmutable
+    {
+        return $this->confirmedClass()?->meetingAfter(now())?->locale('id');
+    }
+
+    /** Tampilkan tombol ke halaman pilih jadwal: setelah disetujui dan bukan sedang menunggu trial. */
+    public function hasClassStep(): bool
+    {
+        return $this->status->allowsAccount() && $this->status !== LeadStatus::TrialScheduled
+            && ($this->status !== LeadStatus::Enrolled || $this->classChoice !== null);
+    }
+
+    public function classStepLabel(): string
+    {
+        return match ($this->classChoice?->status) {
+            ChoiceStatus::Confirmed => 'Lihat jadwal kelas',
+            ChoiceStatus::Pending, ChoiceStatus::Waitlisted => 'Lihat pilihan jadwal',
+            default => 'Pilih jadwal kelas',
+        };
     }
 
     /** Nama depan anak, satu-satunya data pribadi yang tampil di halaman Cek Status. */

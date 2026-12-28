@@ -52,6 +52,9 @@ class ClassChoices
             $open = ClassGroup::where('semester_id', $this->semester()->id)->where('module_id', $module->id)
                 ->where('is_open', true)->get();
 
+            if ($open->isEmpty()) {
+                $this->fail('class_group_id', 'Jadwal untuk kelas ini sedang disiapkan.');
+            }
             if ($open->contains(fn (ClassGroup $group) => $group->seatsLeft() > 0)) {
                 $this->fail('class_group_id', 'Masih ada jadwal yang tersedia. Silakan pilih salah satu.');
             }

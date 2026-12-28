@@ -27,7 +27,7 @@ class PortalHomeTest extends TestCase
             ->assertSee('data-portal-banner', false)
             ->assertSee('Halo, Rafi!')
             ->assertSee('AI Smart Life (SD 4–6)')
-            ->assertSeeInOrder(['Perjalananmu di KIRA', 'Pendaftaran disetujui', 'Akun LMS dibuat', 'Pembagian kelas', 'Menunggu admin', 'Kelas pertama', '11 Januari 2027']);
+            ->assertSeeInOrder(['Perjalananmu di KIRA', 'Pendaftaran disetujui', 'Akun LMS dibuat', 'Pembagian kelas', 'Tentukan dulu: ikut trial atau tidak', 'Kelas pertama', '11 Januari 2027']);
     }
 
     public function test_journey_marks_only_finished_steps(): void

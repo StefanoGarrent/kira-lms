@@ -22,6 +22,15 @@
                         } }}">{{ $child->status->label() }}</span>
                     </div>
                     @include('portal._journey', ['steps' => $child->journey()])
+                    @if ($child->hasClassStep())
+                        <div class="mt-5 border-t border-teal/10 pt-5">
+                            <a href="{{ route('class-choice.show', $child) }}"
+                               class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal/30 transition hover:bg-teal-dark sm:w-auto">
+                                <x-heroicon-o-calendar-days class="h-5 w-5" aria-hidden="true" />
+                                {{ $child->classStepLabel() }}<span class="sr-only"> {{ $child->child_name }}</span>
+                            </a>
+                        </div>
+                    @endif
                 </article>
             @empty
                 <p class="rounded-3xl border border-teal/10 bg-white p-6 text-ink/70 shadow-lg shadow-teal/10">Belum ada data anak yang terhubung. Silakan hubungi admin.</p>
@@ -29,12 +38,12 @@
         </div>
 
         <div class="lg:col-span-2 lg:mt-11">
-            @include('portal._next-step', ['message' => 'Jadwal kelas anak akan muncul di sini setelah dibagi admin. Pengajuan kelas trial juga segera tersedia.'])
+            @include('portal._next-step', ['step' => null, 'message' => 'Pilih jadwal kelas dari kartu anak setelah pendaftarannya disetujui.'])
         </div>
     </div>
 
     @include('portal._summary', ['items' => [
-        ['Pertemuan berikutnya', 'Belum dijadwalkan', 'calendar', 'bg-[#dff4f1] text-teal-dark'],
+        ['Pertemuan berikutnya', $children->map->nextMeeting()->filter()->sort()->first()?->translatedFormat('l, j M, H.i') ?? 'Belum dijadwalkan', 'calendar', 'bg-[#dff4f1] text-teal-dark'],
         ['Kehadiran anak', 'Belum ada', 'clipboard-document-check', 'bg-[#e6f0ff] text-[#1f5fbf]'],
         ['Rapor', 'Akhir semester', 'document-text', 'bg-[#fff1e0] text-[#a85a00]'],
     ]])

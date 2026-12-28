@@ -12,7 +12,7 @@
     </x-portal-banner>
 
     @include('portal._summary', ['items' => [
-        ['Pertemuan berikutnya', 'Belum dijadwalkan', 'calendar', 'bg-[#dff4f1] text-teal-dark'],
+        ['Pertemuan berikutnya', $lead?->nextMeeting()?->translatedFormat('l, j M, H.i') ?? 'Belum dijadwalkan', 'calendar', 'bg-[#dff4f1] text-teal-dark'],
         ['Kehadiran', 'Belum ada', 'clipboard-document-check', 'bg-[#e6f0ff] text-[#1f5fbf]'],
         ['Tugas aktif', 'Belum ada', 'paint-brush', 'bg-[#fff1e0] text-[#a85a00]'],
     ]])
@@ -25,7 +25,7 @@
             </div>
         @endif
         <div class="{{ $lead ? 'lg:col-span-2' : 'lg:col-span-5' }}">
-            @include('portal._next-step', ['message' => 'Jadwal dan ruang kelasmu akan muncul di sini setelah dibagi admin. Pengajuan kelas trial juga segera tersedia.'])
+            @include('portal._next-step', ['step' => $lead?->hasClassStep() ? $lead : null, 'message' => 'Jadwal kelasmu bisa dipilih setelah pendaftaran disetujui.'])
         </div>
     </div>
 @endsection

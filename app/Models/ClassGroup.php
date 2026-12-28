@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ChoiceStatus;
 use App\Enums\LeadStatus;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -100,11 +101,11 @@ class ClassGroup extends Model
             ->setTimeFromTimeString($this->timeSlot->starts_at);
     }
 
-    /** Pertemuan berikutnya yang belum dimulai; null bila semester sudah selesai. */
-    public function nextMeetingAt(): ?CarbonImmutable
+    /** Pertemuan pertama setelah waktu tertentu; null bila semester sudah selesai. */
+    public function meetingAfter(CarbonInterface $time): ?CarbonImmutable
     {
         foreach (range(1, $this->semester->meetings) as $meeting) {
-            if (($at = $this->meetingAt($meeting))->isFuture()) {
+            if (($at = $this->meetingAt($meeting))->gt($time)) {
                 return $at;
             }
         }
