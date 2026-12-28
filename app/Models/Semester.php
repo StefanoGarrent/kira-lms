@@ -44,12 +44,31 @@ class Semester extends Model
         $week = $this->starts_on->addWeeks($meeting - 1);
 
         foreach ($this->holidays as $holiday) {
-            if ($holiday->week_start->lte($week)) {
+            if ($holiday->week_start->between($this->starts_on, $week)) {
                 $week = $week->addWeek();
             }
         }
 
         return $week;
+    }
+
+    /**
+     * Ubah nama, tanggal mulai, atau jumlah pertemuan. Yang sudah berjalan tidak ikut berubah.
+     *
+     * @param array{name?: string, starts_on?: string, meetings?: int|string} $data
+     */
+    public function reschedule(array $data): void
+    {
+        $meetings = (int) ($data['meetings'] ?? $this->meetings);
+
+        if ($meetings < $this->meetings && now()->gte($this->weekStart($meetings + 1))) {
+            throw ValidationException::withMessages(['meetings' => 'Pertemuan terakhir sudah dimulai, jadi jumlahnya tidak bisa dikurangi.']);
+        }
+        if (isset($data['starts_on']) && $this->hasStarted() && ! $this->starts_on->isSameDay($data['starts_on'])) {
+            throw ValidationException::withMessages(['starts_on' => 'Semester sudah dimulai, jadi tanggalnya tidak bisa diganti.']);
+        }
+
+        $this->update([...$data, 'meetings' => $meetings]);
     }
 
     /** Tandai satu minggu libur; pertemuan sesudahnya bergeser satu minggu. */

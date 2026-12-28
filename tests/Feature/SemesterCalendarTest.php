@@ -74,4 +74,14 @@ class SemesterCalendarTest extends TestCase
         $this->expectException(ValidationException::class);
         $semester->removeHoliday(Carbon::parse('2027-02-01'));
     }
+
+    /** Tanggal mulai dimundurkan melewati minggu libur: libur lama tidak lagi menggeser pertemuan. */
+    public function test_holiday_before_the_start_is_ignored(): void
+    {
+        $semester = Semester::current();
+        $semester->addHoliday(Carbon::parse('2027-02-01'), null);
+        $semester->update(['starts_on' => '2027-02-08']);
+
+        $this->assertSame('2027-02-08', $semester->weekStart(1)->toDateString());
+    }
 }

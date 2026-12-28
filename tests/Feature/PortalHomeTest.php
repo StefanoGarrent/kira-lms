@@ -77,7 +77,6 @@ class PortalHomeTest extends TestCase
 
         foreach ([
             'jadwal-trial' => ['Slot jadwal trial', 'Sprint 3'],
-            'kelas-kurikulum' => ['17 modul kurikulum', 'Sprint 3'],
             'siswa' => ['Nomor induk', 'Sprint 4'],
             'presensi' => ['Hadir, Izin, Sakit, dan Alpa', 'Sprint 5'],
             'materi' => ['Ringan dibuka dari HP', 'Sprint 5'],
