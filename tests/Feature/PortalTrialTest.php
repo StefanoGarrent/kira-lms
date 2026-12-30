@@ -125,7 +125,7 @@ class PortalTrialTest extends TestCase
 
         $this->actingAs($this->student)->get('/siswa')->assertSeeInOrder(['Trial dijadwalkan', 'Rabu, 30 Des, 17.30', 'Kelas trial', 'Rabu, 30 Desember 2026, 17.30–19.00', 'Datang ke kelas trial']);
         $this->actingAs($this->parent)->get('/orang-tua')->assertSee('Lihat trial')->assertSee($this->url());
-        $this->get($this->url())->assertSee('Trial sudah dijadwalkan')->assertSee('Aurora')->assertDontSee('Batalkan pengajuan');
+        $this->get($this->url())->assertSee('Trial sudah dijadwalkan')->assertSee('Ruang 1')->assertDontSee('Batalkan pengajuan');
     }
 
     public function test_rejection_reason_leads_to_class_choice(): void

@@ -22,6 +22,9 @@ class ClassGroup extends Model
 
     public const DAYS = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'];
 
+    /** Nama kelas tiap hari dari Pak Andi (30 Des 2026); Senin belum punya nama. */
+    public const DAY_CLASSES = [2 => 'Aurora', 3 => 'Sora', 4 => 'Vortex', 5 => 'Nova', 6 => 'Kira'];
+
     protected $fillable = [
         'semester_id', 'module_id', 'weekday', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open',
     ];
@@ -95,16 +98,33 @@ class ClassGroup extends Model
         return max(0, $this->capacity - $this->seatsTaken());
     }
 
-    /** Nama yang dipilih keluarga: ruang dan nomor sesi, misalnya "Sora 1". */
-    public function name(): string
+    /** Nama kelas hari itu, misalnya "Sora" untuk Rabu. */
+    public static function dayClass(int $weekday): string
     {
-        return $this->room->name.' '.$this->timeSlot->number;
+        return self::DAY_CLASSES[$weekday] ?? self::DAYS[$weekday];
     }
 
-    /** Dengan hari, karena satu ruang bisa dipakai di beberapa hari. */
+    /** Misalnya "Sora (Rabu)"; hari tanpa nama kelas cukup harinya. */
+    public static function dayLabel(int $weekday): string
+    {
+        return isset(self::DAY_CLASSES[$weekday]) ? self::DAY_CLASSES[$weekday].' ('.self::DAYS[$weekday].')' : self::DAYS[$weekday];
+    }
+
+    /** Nama yang dipilih keluarga: hari, ruang, dan sesi, misalnya "Sora 1 sesi 2". */
+    public function name(): string
+    {
+        return self::makeName($this->weekday, $this->room, $this->timeSlot);
+    }
+
+    /** Dengan nama harinya, misalnya "Sora 1 sesi 2 (Rabu)". */
     public function fullName(): string
     {
-        return $this->name().' ('.$this->dayName().')';
+        return $this->name().(isset(self::DAY_CLASSES[$this->weekday]) ? ' ('.$this->dayName().')' : '');
+    }
+
+    private static function makeName(int $weekday, ?Room $room, ?TimeSlot $slot): string
+    {
+        return self::dayClass($weekday).' '.$room?->shortName().' sesi '.$slot?->number;
     }
 
     /**
@@ -171,6 +191,6 @@ class ClassGroup extends Model
     public function activityName(): string
     {
         // Dibaca ulang: relasi yang sudah dimuat bisa masih berisi data sebelum diubah.
-        return 'kelas '.Room::find($this->room_id)?->name.' '.TimeSlot::find($this->time_slot_id)?->number.' ('.self::DAYS[$this->weekday].'), '.Module::find($this->module_id)?->name;
+        return 'kelas '.self::makeName($this->weekday, Room::find($this->room_id), TimeSlot::find($this->time_slot_id)).', '.Module::find($this->module_id)?->name;
     }
 }

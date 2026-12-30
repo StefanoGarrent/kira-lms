@@ -72,7 +72,7 @@
             @if ($groups->isEmpty())
                 <p class="mt-2 text-ink/70">Belum ada jadwal {{ $module->name }} yang dibuka. Silakan cek lagi nanti atau tanya admin.</p>
             @else
-                <p class="mt-2 text-ink/70">Nama kelas adalah nama ruang dan nomor sesi. {{ $groups->first()->name() }} berarti ruang {{ $groups->first()->room->name }}, sesi {{ $groups->first()->timeSlot->number }}. Jadwal berlaku satu semester dan tidak bisa diganti setelah dikonfirmasi admin.</p>
+                <p class="mt-2 text-ink/70">Nama kelas menunjukkan hari, ruang, dan sesinya. {{ $groups->first()->name() }} berarti hari {{ $groups->first()->dayName() }}, {{ $groups->first()->room->name }}, sesi {{ $groups->first()->timeSlot->number }}. Jadwal berlaku satu semester dan tidak bisa diganti setelah dikonfirmasi admin.</p>
                 <form method="post" action="{{ route('class-choice.store', $lead) }}" class="mt-5">
                     @csrf
                     <fieldset>

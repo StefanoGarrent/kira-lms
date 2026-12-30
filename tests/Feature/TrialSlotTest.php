@@ -66,21 +66,21 @@ class TrialSlotTest extends TestCase
         $first = TrialSlot::factory()->on('2026-12-30')->create();
 
         $this->assertSame(
-            ['room_id' => ['Aurora sudah dipakai trial pada 30 Desember 15.30–17.00. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Ruang 1 sudah dipakai trial pada 30 Desember 15.30–17.00. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => $this->save($this->data('2026-12-30'))),
         );
         $this->assertArrayHasKey('instructor_id', $this->errorsFrom(fn () => $this->save($this->data('2026-12-30', [
-            'room_id' => Room::firstWhere('name', 'Sora')->id, 'instructor_id' => $first->instructor_id,
+            'room_id' => Room::firstWhere('name', 'Ruang 2')->id, 'instructor_id' => $first->instructor_id,
         ]))));
         $this->assertTrue($this->save($this->data('2026-12-31'))->exists);
     }
 
     public function test_trial_does_not_clash_with_a_class_during_the_semester(): void
     {
-        ClassGroup::factory()->create(); // Senin sesi 1, Aurora
+        ClassGroup::factory()->create(); // Senin sesi 1, Ruang 1
 
         $this->assertSame(
-            ['room_id' => ['Aurora sudah dipakai kelas AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Ruang 1 sudah dipakai kelas AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => $this->save($this->data('2027-01-18'))),
         );
         $this->assertTrue($this->save($this->data('2027-01-11'))->exists, 'Semester belum mulai');
@@ -95,7 +95,7 @@ class TrialSlotTest extends TestCase
         $data = ClassGroup::factory()->make()->only(['module_id', 'weekday', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open']);
 
         $this->assertSame(
-            ['room_id' => ['Aurora sudah dipakai trial pada 18 Januari 15.30–17.00. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Ruang 1 sudah dipakai trial pada 18 Januari 15.30–17.00. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => app(SaveClassGroup::class)->handle($data)),
         );
         $this->assertTrue(app(SaveClassGroup::class)->handle([...$data, 'weekday' => 2])->exists);
@@ -112,11 +112,11 @@ class TrialSlotTest extends TestCase
 
         $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-06', $at('16:00:00')))));
         $this->assertArrayHasKey('instructor_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-06', [
-            ...$at('16:00:00'), 'room_id' => Room::firstWhere('name', 'Sora')->id, 'instructor_id' => $first->instructor_id,
+            ...$at('16:00:00'), 'room_id' => Room::firstWhere('name', 'Ruang 2')->id, 'instructor_id' => $first->instructor_id,
         ]))));
         $this->assertTrue($this->save($this->data('2027-01-06', $at('14:30:00')))->exists, 'Selesai tepat saat sesi lain mulai');
 
-        ClassGroup::factory()->create(); // Senin 15.30, Aurora
+        ClassGroup::factory()->create(); // Senin 15.30, Ruang 1
         $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-18', $at('16:00:00')))));
     }
 
@@ -124,7 +124,7 @@ class TrialSlotTest extends TestCase
     {
         $slot = $this->save($this->data('2027-01-06', ['instructor_id' => null]));
         $this->assertSame('Instruktur menyusul', $slot->instructorLabel());
-        $this->assertTrue($this->save($this->data('2027-01-06', ['instructor_id' => null, 'room_id' => Room::firstWhere('name', 'Sora')->id]))->exists);
+        $this->assertTrue($this->save($this->data('2027-01-06', ['instructor_id' => null, 'room_id' => Room::firstWhere('name', 'Ruang 2')->id]))->exists);
 
         $teacher = User::factory()->create(['role' => UserRole::Instructor, 'name' => 'Pak Guru']);
         $this->assertSame('Pak Guru', $this->save(['instructor_id' => $teacher->id], $slot)->instructorLabel());

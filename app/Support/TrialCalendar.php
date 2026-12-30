@@ -20,9 +20,6 @@ class TrialCalendar
 
     private const FRIDAY_SATURDAY = ['09:00', '10:30', '13:00', '14:00'];
 
-    /** Ruang per hari sama dengan kelasnya; Senin dan Sabtu memakai Aurora. */
-    private const ROOMS = [1 => 'Aurora', 2 => 'Aurora', 3 => 'Sora', 4 => 'Vortex', 5 => 'Nova', 6 => 'Aurora'];
-
     /** Mengganti satu sesi trial bawaan (11.00–12.30) dengan enam sesi 60 menit. */
     public function prepareSessions(): void
     {
@@ -45,16 +42,16 @@ class TrialCalendar
         });
     }
 
+    /** Semua jadwal memakai ruang pertama; staf bisa mengubahnya. Minggu tidak dibuka. */
     public function openSeason(): void
     {
         $sessions = DB::table('time_slots')->where('for_trial', true)->get()->keyBy(fn ($s) => substr($s->starts_at, 0, 5));
-        $rooms = DB::table('rooms')->pluck('id', 'name');
+        $room = DB::table('rooms')->min('id');
         $holidays = DB::table('holidays')->pluck('date')->map(fn ($date) => substr((string) $date, 0, 10));
 
-        DB::transaction(function () use ($sessions, $rooms, $holidays) {
+        DB::transaction(function () use ($sessions, $room, $holidays) {
             for ($date = CarbonImmutable::parse('2027-01-06'); $date->lte('2027-01-18'); $date = $date->addDay()) {
-                $room = $rooms[self::ROOMS[$date->dayOfWeekIso] ?? ''] ?? null;
-                if (! $room || $holidays->contains($date->toDateString())) {
+                if (! $room || $date->isSunday() || $holidays->contains($date->toDateString())) {
                     continue;
                 }
                 foreach ($date->dayOfWeekIso >= 5 ? self::FRIDAY_SATURDAY : self::WEEKDAY as $start) {

@@ -45,8 +45,8 @@ class WeeklyPlanPageTest extends TestCase
         ClassGroup::factory()->at(4, 1)->create();
 
         $this->page()->assertOk()
-            ->assertSee('Berlaku untuk Aurora 1 (Senin) dan Aurora 1 (Kamis).')
-            ->assertSeeInOrder(['Aurora 1 (Senin)', '18 Jan', 'Aurora 1 (Kamis)', '21 Jan', 'Fantasy Zoo', 'Selesai, terkunci', '28 Jan', 'Cat Eyes', 'Sedang berjalan, terkunci', '4 Feb', 'Whose Big Mouth', 'Ubah']);
+            ->assertSee('Berlaku untuk Senin dan Vortex (Kamis).')
+            ->assertSeeInOrder(['Senin', '18 Jan', 'Vortex', '21 Jan', 'Fantasy Zoo', 'Selesai, terkunci', '28 Jan', 'Cat Eyes', 'Sedang berjalan, terkunci', '4 Feb', 'Whose Big Mouth', 'Ubah']);
     }
 
     public function test_plan_shows_when_classes_drift_apart(): void
@@ -54,7 +54,7 @@ class WeeklyPlanPageTest extends TestCase
         ClassGroup::factory()->at(2, 1, 1)->create();
         ClassGroup::factory()->at(5, 1, 4)->create();
 
-        $this->page()->assertSee('Berlaku untuk Aurora 1 dan Nova 1.')
+        $this->page()->assertSee('Berlaku untuk Aurora (Selasa) dan Nova (Jumat).')
             ->assertSeeInOrder(['29 Jan', '2 Feb', '12 Feb', 'Whose Big Mouth', 'selisih 1 minggu', '27 Apr', '14 Mei', 'Dinosaur', 'selisih 2 minggu']);
     }
 

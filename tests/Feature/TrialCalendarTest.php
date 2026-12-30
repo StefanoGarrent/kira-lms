@@ -50,12 +50,12 @@ class TrialCalendarTest extends TestCase
         }
         $this->assertSame(37, TrialSlot::count());
         $this->assertSame(0, TrialSlot::whereNotNull('instructor_id')->count());
-        $this->assertSame('Sora', TrialSlot::whereDate('date', '2027-01-06')->first()->room->name);
+        $this->assertSame(['Ruang 1'], Room::whereHas('trialSlots')->pluck('name')->all());
     }
 
     public function test_opening_again_adds_nothing_and_keeps_staff_changes(): void
     {
-        $taken = TrialSlot::factory()->on('2027-01-06', 1, 2)->create(); // Sora 15.30–17.00
+        $taken = TrialSlot::factory()->on('2027-01-06', 1)->create(); // Ruang 1, 15.30–17.00
         app(TrialCalendar::class)->openSeason();
         app(TrialCalendar::class)->openSeason();
 
@@ -119,12 +119,5 @@ class TrialCalendarTest extends TestCase
 
         $this->assertSame(TrialStatus::Done, $trial->refresh()->status);
         $this->assertStringContainsString('Admin Penilai', app(TrialReport::class)->html($trial));
-    }
-
-    public function test_rooms_per_weekday_exist(): void
-    {
-        app(TrialCalendar::class)->openSeason();
-
-        $this->assertSame(['Aurora', 'Nova', 'Sora', 'Vortex'], Room::whereHas('trialSlots')->orderBy('name')->pluck('name')->all());
     }
 }

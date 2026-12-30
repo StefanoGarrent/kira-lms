@@ -54,7 +54,7 @@ class PortalClassChoiceTest extends TestCase
         ClassGroup::factory()->module(EntryClass::MagicWorld)->at(5, 1)->create();
 
         $this->actingAs($this->parent)->get($this->url())->assertOk()
-            ->assertSeeInOrder(['Pilih jadwal kelas Rani', 'AI Fantasy Zoo', 'Aurora 1 berarti ruang Aurora, sesi 1', 'Senin, 15.30–17.00', $group->instructor->name, 'mulai 18 Jan', 'Sisa 10 kursi'])
+            ->assertSeeInOrder(['Pilih jadwal kelas Rani', 'AI Fantasy Zoo', 'Senin 1 sesi 1 berarti hari Senin, Ruang 1, sesi 1', 'Senin, 15.30–17.00', $group->instructor->name, 'mulai 18 Jan', 'Sisa 10 kursi'])
             ->assertDontSee('Kamis')->assertDontSee('Jumat');
     }
 
@@ -180,7 +180,7 @@ class PortalClassChoiceTest extends TestCase
         $home()->assertSeeInOrder(['Pembagian kelas', 'Menunggu konfirmasi admin']);
 
         $choices->confirm($choice, $this->staff());
-        $home()->assertSeeInOrder(['Pertemuan berikutnya', 'Kamis, 21 Jan, 17.30', 'Pembagian kelas', 'Aurora 2, Kamis, 17.30–19.00', 'Kelas pertama', 'Kamis, 21 Januari 2027'])
+        $home()->assertSeeInOrder(['Pertemuan berikutnya', 'Kamis, 21 Jan, 17.30', 'Pembagian kelas', 'Vortex 1 sesi 2, Kamis, 17.30–19.00', 'Kelas pertama', 'Kamis, 21 Januari 2027'])
             ->assertSee($group->room->name);
         $this->actingAs($this->parent)->get('/orang-tua')->assertSee('Terdaftar')->assertSee('Kamis, 17.30–19.00');
         $this->get($this->url())->assertRedirect(route('child.show', $this->lead));
@@ -219,7 +219,7 @@ class PortalClassChoiceTest extends TestCase
         $group = ClassGroup::factory()->module(EntryClass::MagicWorld)->at(5, 2)->create();
         $this->actingAs($this->parent)->post($this->url('store', $lead), ['class_group_id' => $group->id])->assertSessionHasErrors('class_group_id');
         Module::forClass(EntryClass::MagicWorld)->toggleOpen();
-        $this->get($this->url('show', $lead))->assertSee('Aurora 2')->assertDontSee('belum dibuka');
+        $this->get($this->url('show', $lead))->assertSee('Nova 1 sesi 2')->assertDontSee('belum dibuka');
         $this->post($this->url('store', $lead), ['class_group_id' => $group->id])->assertSessionHasNoErrors();
         $this->assertSame(ChoiceStatus::Pending, $lead->classChoice()->sole()->status);
     }

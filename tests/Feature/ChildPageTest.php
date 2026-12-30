@@ -63,9 +63,8 @@ class ChildPageTest extends TestCase
 
         foreach ([$this->parent, $this->student] as $user) {
             $html = $this->actingAs($user)->get($this->url())->assertOk()
-                ->assertSee(['Rani Contoh', 'KIRA-2027-0001', 'SD Contoh Satu', '4 Mei 2018', 'Senin, 15.30–17.00', 'Aurora', $group->instructor->name, '14 pertemuan'])
+                ->assertSee(['Rani Contoh', 'KIRA-2027-0001', 'SD Contoh Satu', '4 Mei 2018', 'Senin, 15.30–17.00', 'Senin 1 sesi 1', $group->instructor->name, '14 pertemuan'])
                 ->assertSeeInOrder(['Senin, 18 Januari', 'Fantasy Zoo', 'Berikutnya', 'Senin, 25 Januari', 'Cat Eyes', 'Senin, 3 Mei', 'Dinosaur'])
-                ->assertSee('Aurora 1')
                 ->getContent();
             $this->assertSame(14, substr_count($html, 'data-meeting='));
             $this->assertSame(1, substr_count($html, 'Berikutnya'));

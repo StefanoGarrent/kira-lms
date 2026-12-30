@@ -130,7 +130,7 @@ class PilihanJadwal extends Page
         return ClassGroup::with(['timeSlot', 'room'])->withCount('seatedChoices')
             ->where('semester_id', $choice->semester_id)->where('module_id', $choice->module_id)
             ->when($choice->class_group_id, fn (Builder $q, $id) => $q->whereKeyNot($id))
-            ->orderBy('weekday')->orderBy('time_slot_id')->get()
+            ->orderBy('weekday')->orderBy('room_id')->orderBy('time_slot_id')->get()
             ->filter(fn (ClassGroup $group) => $group->seatsLeft() > 0)
             ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->name()} · {$group->scheduleLabel()} · sisa {$group->seatsLeft()} kursi"])->all();
     }
