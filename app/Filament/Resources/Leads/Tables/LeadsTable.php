@@ -60,6 +60,9 @@ class LeadsTable
                 TextColumn::make('created_at')
                     ->label('Tgl daftar')
                     ->date('d M Y')
+                    // Baris kedua, bukan kolom sendiri, supaya tombol aksi tetap muat di laptop.
+                    ->description(fn (Lead $record) => $record->referral_code ? 'Referral '.$record->referral_code : null)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->orWhere('referral_code', 'like', "%{$search}%"))
                     ->tooltip(fn (Lead $record) => $record->created_at->locale('id')->translatedFormat('d M Y H:i'))
                     ->sortable(),
             ])

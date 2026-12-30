@@ -41,6 +41,7 @@ class Lead extends Model
         'parent_email',
         'source',
         'source_note',
+        'referral_code',
         'consent_at',
         'status',
         'rejection_reason',
@@ -73,6 +74,8 @@ class Lead extends Model
             if (! $lead->source?->needsNote()) {
                 $lead->source_note = null;
             }
+            // Kode referral: huruf besar tanpa spasi, supaya "sales 01" dan "SALES01" terhitung sama.
+            $lead->referral_code = Str::upper(preg_replace('/\s+/u', '', (string) $lead->referral_code)) ?: null;
             // Email disimpan huruf kecil supaya cek status dan buat akun cocok.
             foreach (['child_email', 'parent_email'] as $field) {
                 if (is_string($lead->{$field})) {
@@ -430,6 +433,7 @@ class Lead extends Model
             'parent_email' => 'Email orang tua',
             'source' => 'Kanal',
             'source_note' => 'Keterangan kanal',
+            'referral_code' => 'Kode referral',
             'status' => 'Status',
             'rejection_reason' => 'Alasan penolakan',
         ];

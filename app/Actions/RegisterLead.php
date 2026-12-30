@@ -69,6 +69,11 @@ class RegisterLead
             'consent_at' => now(),
         ];
 
+        // Daftar ulang tanpa kode tidak menghapus kode yang sudah tercatat.
+        if (filled($validated['referral_code'] ?? null)) {
+            $attributes['referral_code'] = $validated['referral_code'];
+        }
+
         $existing = Lead::active()
             ->where('parent_whatsapp', $whatsapp)
             ->whereRaw('LOWER(child_name) = ?', [Str::lower($childName)])

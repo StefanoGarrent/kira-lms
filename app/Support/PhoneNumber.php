@@ -28,13 +28,13 @@ final class PhoneNumber
 
     /**
      * Mengubah potongan nomor yang diketik staf (mis. "0812-9503") menjadi potongan format tersimpan
-     * ("628129503") untuk pencarian. Null bila tidak berisi angka.
+     * ("628129503") untuk pencarian. Null bila tidak berisi angka, atau berisi huruf (nama, kode referral).
      */
     public static function searchFragment(string $search): ?string
     {
         $digits = preg_replace('/\D+/', '', $search) ?? '';
 
-        if ($digits === '') {
+        if ($digits === '' || preg_match('/\pL/u', $search)) {
             return null;
         }
 

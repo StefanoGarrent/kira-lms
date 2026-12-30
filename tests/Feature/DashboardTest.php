@@ -71,6 +71,15 @@ class DashboardTest extends TestCase
             ->assertDontSee('Anak 1');
     }
 
+    public function test_latest_leads_show_the_referral_code_when_there_is_one(): void
+    {
+        Lead::factory()->create();
+        Livewire::test(LatestLeads::class)->assertDontSee('Referral');
+
+        Lead::factory()->create(['referral_code' => 'SALES01']);
+        Livewire::test(LatestLeads::class)->assertSee('Referral SALES01');
+    }
+
     public function test_lead_sources_counts_per_channel(): void
     {
         Lead::factory()->count(3)->create(['source' => LeadSource::SocialMedia]);

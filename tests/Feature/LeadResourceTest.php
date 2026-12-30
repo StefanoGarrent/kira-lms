@@ -49,6 +49,33 @@ class LeadResourceTest extends TestCase
             ->assertCanNotSeeTableRecords([$other]);
     }
 
+    public function test_referral_code_is_listed_and_searchable(): void
+    {
+        $match = Lead::factory()->create(['referral_code' => 'SALES01']);
+        // "01" pada kode bukan potongan nomor WhatsApp (621...).
+        $other = Lead::factory()->create(['parent_whatsapp' => '6281262100000']);
+
+        Livewire::test(ListLeads::class)
+            ->assertTableColumnHasDescription('created_at', 'Referral SALES01', $match)
+            ->assertTableColumnDoesNotHaveDescription('created_at', 'Referral', $other)
+            ->searchTable('sales01')
+            ->assertCanSeeTableRecords([$match])
+            ->assertCanNotSeeTableRecords([$other]);
+    }
+
+    public function test_view_page_shows_referral_code_and_staff_can_correct_it(): void
+    {
+        $lead = Lead::factory()->create(['referral_code' => 'SALES01']);
+
+        Livewire::test(ViewLead::class, ['record' => $lead->id])->assertSee('Kode referral')->assertSee('SALES01');
+        Livewire::test(EditLead::class, ['record' => $lead->id])
+            ->fillForm(['referral_code' => 'sales02'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('SALES02', $lead->fresh()->referral_code);
+    }
+
     public function test_filter_by_status(): void
     {
         $new = Lead::factory()->create(['status' => LeadStatus::New]);

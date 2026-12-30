@@ -73,7 +73,7 @@ class ReleaseUnzipTest extends TestCase
 
     private function put(string $path, string $content): void
     {
-        @mkdir(dirname($this->root.'/'.$path), 0777, true);
+        (new Filesystem)->ensureDirectoryExists(dirname($this->root.'/'.$path));
         file_put_contents($this->root.'/'.$path, $content);
     }
 

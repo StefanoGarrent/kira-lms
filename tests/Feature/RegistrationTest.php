@@ -62,6 +62,44 @@ class RegistrationTest extends TestCase
         $this->assertNotNull($lead->consent_at);
     }
 
+    /** Tambahan Pak Andi, 30 Des 2026: kode dari sales, boleh kosong. */
+    public function test_form_offers_an_optional_referral_code(): void
+    {
+        $html = $this->get('/daftar/formulir')->assertOk()->assertSee('Kode referral (opsional)')->getContent();
+
+        $this->assertMatchesRegularExpression('/<input[^>]*name="referral_code"[^>]*>/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*name="referral_code"[^>]*\srequired/', $html);
+    }
+
+    public function test_referral_code_is_saved_tidily(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['referral_code' => ' sales 01 ']))->assertRedirect(route('registration.thanks'));
+
+        $this->assertSame('SALES01', Lead::first()->referral_code);
+    }
+
+    public function test_referral_code_may_be_empty(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['referral_code' => '']))->assertRedirect(route('registration.thanks'));
+
+        $this->assertNull(Lead::first()->referral_code);
+    }
+
+    public function test_too_long_referral_code_is_refused(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['referral_code' => str_repeat('A', 31)]))->assertSessionHasErrors('referral_code');
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_registering_again_without_a_code_keeps_the_first_code(): void
+    {
+        $this->post('/daftar/formulir', $this->validData(['referral_code' => 'SALES01']));
+        $this->post('/daftar/formulir', $this->validData());
+
+        $this->assertSame(1, Lead::count());
+        $this->assertSame('SALES01', Lead::first()->referral_code);
+    }
+
     public function test_thanks_page_shows_whatsapp_button(): void
     {
         $this->get('/daftar/terima-kasih')->assertOk()->assertSee('https://wa.me/6281295031000');
@@ -237,10 +275,12 @@ class RegistrationTest extends TestCase
 
     public function test_form_shows_steps_and_new_fields(): void
     {
-        $this->get('/daftar/formulir')
+        $response = $this->get('/daftar/formulir')
             ->assertSee('data-form-steps', false)
-            ->assertSeeInOrder(['id="data-anak"', 'name="child_school"', 'id="data-orang-tua"', 'name="parent_domicile"', 'id="persetujuan"'], false)
-            ->assertDontSee('(opsional)');
+            ->assertSeeInOrder(['id="data-anak"', 'name="child_school"', 'id="data-orang-tua"', 'name="parent_domicile"', 'id="persetujuan"'], false);
+
+        // Hanya kode referral yang boleh kosong.
+        $this->assertSame(1, substr_count($response->getContent(), '(opsional)'));
     }
 
     public function test_old_choices_and_errors_are_kept_after_failed_submission(): void
