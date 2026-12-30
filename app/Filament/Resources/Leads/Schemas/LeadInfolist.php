@@ -51,6 +51,7 @@ class LeadInfolist
                             ->label('Kanal')
                             ->formatStateUsing(fn (LeadSource $state) => $state->label()),
                         TextEntry::make('source_note')->label('Keterangan kanal')->placeholder('-'),
+                        TextEntry::make('referral_code')->label('Kode referral')->placeholder('-'),
                     ]),
                 Section::make('Status')
                     ->icon(Heroicon::OutlinedShieldCheck)

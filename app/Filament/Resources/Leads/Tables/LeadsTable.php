@@ -53,6 +53,11 @@ class LeadsTable
                             PhoneNumber::searchFragment($search),
                             fn (Builder $q, string $fragment) => $q->orWhere('parent_whatsapp', 'like', "%{$fragment}%"),
                         )),
+                TextColumn::make('referral_code')
+                    ->label('Kode referral')
+                    ->placeholder('-')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('source')
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())

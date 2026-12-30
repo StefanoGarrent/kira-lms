@@ -85,6 +85,10 @@ class LeadForm
                             ->label('Keterangan kanal (nama sekolah / sumber lain)')
                             ->maxLength(150)
                             ->required(fn (Get $get) => LeadSource::tryFrom((string) $get('source'))?->needsNote() ?? false),
+                        TextInput::make('referral_code')
+                            ->label('Kode referral')
+                            ->helperText('Kode dari sales, bila ada.')
+                            ->maxLength(30),
                     ]),
                 Section::make('Status')
                     ->icon(Heroicon::OutlinedShieldCheck)

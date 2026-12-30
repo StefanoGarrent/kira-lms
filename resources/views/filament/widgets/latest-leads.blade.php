@@ -21,7 +21,7 @@
                 </span>
                 <span class="min-w-0 flex-1">
                     <span class="block truncate font-medium text-[#0b3b38]">{{ $lead->child_name }}</span>
-                    <span class="block truncate text-xs text-[#0b3b38]/60">{{ $lead->entry_class?->label() }} &middot; {{ $lead->created_at->locale('id')->translatedFormat('j M Y') }}</span>
+                    <span class="block truncate text-xs text-[#0b3b38]/60">{{ $lead->entry_class?->label() }} &middot; {{ $lead->created_at->locale('id')->translatedFormat('j M Y') }}@if ($lead->referral_code) &middot; Referral {{ $lead->referral_code }}@endif</span>
                 </span>
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $badge($lead->status) }}">{{ $lead->status->label() }}</span>
             </a>

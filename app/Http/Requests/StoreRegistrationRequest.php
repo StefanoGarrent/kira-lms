@@ -46,6 +46,7 @@ class StoreRegistrationRequest extends FormRequest
             'parent_email' => ['required', 'email', 'max:150'],
             'source' => ['required', Rule::enum(LeadSource::class)],
             'source_note' => ['nullable', 'string', 'max:150'],
+            'referral_code' => ['nullable', 'string', 'max:30'],
             'consent' => ['accepted'],
             'website' => ['nullable'],
         ];
