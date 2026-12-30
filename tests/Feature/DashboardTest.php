@@ -128,6 +128,12 @@ class DashboardTest extends TestCase
         );
     }
 
+    /** Isi halaman mengikuti ruang yang ada, juga saat sidebar ditutup (permintaan Stefano, 30 Des 2026). */
+    public function test_page_content_fills_the_available_width(): void
+    {
+        $this->get('/panel')->assertOk()->assertSee('fi-width-full')->assertDontSee('fi-width-7xl');
+    }
+
     /** Di tablet (md) banner dan kartu ringkasan tetap selebar halaman (cek 22 Des 2026). */
     public function test_banner_and_stats_span_full_width_from_tablet(): void
     {
