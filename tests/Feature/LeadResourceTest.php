@@ -52,7 +52,8 @@ class LeadResourceTest extends TestCase
     public function test_referral_code_is_listed_and_searchable(): void
     {
         $match = Lead::factory()->create(['referral_code' => 'SALES01']);
-        $other = Lead::factory()->create();
+        // "01" pada kode bukan potongan nomor WhatsApp (621...).
+        $other = Lead::factory()->create(['parent_whatsapp' => '6281262100000']);
 
         Livewire::test(ListLeads::class)
             ->assertTableColumnHasDescription('created_at', 'Referral SALES01', $match)
