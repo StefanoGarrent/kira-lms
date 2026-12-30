@@ -62,15 +62,16 @@ class ClassSchedulePageTest extends TestCase
 
         $this->page()->assertOk()
             ->assertSee('Semester Genap 2027, 14 pertemuan per kelas')
-            ->assertSeeInOrder(['Aurora', 'Senin dan Rabu', 'Aurora 1', 'Senin, 15.30–17.00', 'AI Fantasy Zoo', $group->instructor->name, '1 dari 10 kursi', 'Rabu, 15.30–17.00', 'AI Smart Life', 'Ditutup', 'Sora', 'Belum ada kelas']);
+            ->assertSeeInOrder(['Senin 1 sesi 1', '15.30–17.00', 'AI Fantasy Zoo', $group->instructor->name, '1 dari 10 kursi', 'Aurora', 'Belum ada kelas', 'Sora', 'Rabu', 'Sora 1 sesi 1', 'AI Smart Life', 'Ditutup', 'Vortex', 'Nova', 'Kira', 'Sabtu', 'Belum ada kelas']);
     }
 
-    public function test_room_used_on_one_day_shows_its_period(): void
+    public function test_day_shows_its_period_and_every_room(): void
     {
-        ClassGroup::factory()->at(3, 1, 2)->create();
-        ClassGroup::factory()->module(EntryClass::SmartLife)->at(3, 2, 2)->create();
+        ClassGroup::factory()->module(EntryClass::SmartLife)->at(3, 1, 2)->create();
+        ClassGroup::factory()->at(3, 2)->create();
+        ClassGroup::factory()->at(3, 1)->create();
 
-        $this->page()->assertSeeInOrder(['Sora', 'Rabu', '20 Jan sampai 28 Apr', 'Sora 1', '15.30–17.00', 'Sora 2', '17.30–19.00']);
+        $this->page()->assertSeeInOrder(['Sora', 'Rabu', '20 Jan sampai 28 Apr', 'Sora 1 sesi 1', '15.30–17.00', 'Sora 1 sesi 2', '17.30–19.00', 'Sora 2 sesi 1', 'AI Smart Life']);
     }
 
     public function test_holiday_can_be_added_with_a_preview_and_cancelled(): void
@@ -78,12 +79,12 @@ class ClassSchedulePageTest extends TestCase
         ClassGroup::factory()->at(4, 1, 3)->create();
         $page = $this->page(params: ['tab' => 'semester']);
 
-        $page->assertSeeInOrder(['Kamis, 11 Maret', 'Idul Fitri', 'Vortex 1 mundur', 'Libur di luar semester ini'])
+        $page->assertSeeInOrder(['Kamis, 11 Maret', 'Idul Fitri', 'Vortex mundur', 'Libur di luar semester ini'])
             ->mountAction('tambahLibur')->setActionData(['from' => '2027-04-08'])
-            ->assertMountedActionModalSee('Vortex 1: pertemuan terakhir pindah dari Kamis, 13 Mei ke Kamis, 27 Mei.')
+            ->assertMountedActionModalSee('Vortex: pertemuan terakhir pindah dari Kamis, 13 Mei ke Kamis, 27 Mei.')
             ->setActionData(['from' => '2027-04-07', 'name' => 'Rapat'])->assertMountedActionModalSee('jadwal kelas tidak berubah')
             ->setActionData(['from' => '2027-04-08'])->callMountedAction()->assertHasNoActionErrors()
-            ->assertSeeInOrder(['Kamis, 8 April', 'Rapat', 'Vortex 1 mundur']);
+            ->assertSeeInOrder(['Kamis, 8 April', 'Rapat', 'Vortex mundur']);
 
         $page->mountAction('batalkanLibur', ['holiday' => Holiday::firstWhere('name', 'Rapat')->id])
             ->assertMountedActionModalSee('pindah dari Kamis, 27 Mei ke Kamis, 13 Mei')->callMountedAction();
@@ -129,7 +130,7 @@ class ClassSchedulePageTest extends TestCase
         ClassGroup::factory()->create();
 
         $this->page()->callAction('tambahKelas', $this->formData())
-            ->assertHasActionErrors(['room_id' => 'Aurora sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']);
+            ->assertHasActionErrors(['room_id' => 'Ruang 1 sudah dipakai AI Fantasy Zoo pada Senin sesi 1. Pilih ruang atau sesi lain.']);
         $this->assertSame(1, ClassGroup::count());
     }
 
@@ -140,10 +141,10 @@ class ClassSchedulePageTest extends TestCase
 
         $this->page()->mountAction('ubahKelas', ['group' => $group->id])
             ->assertActionDataSet(['weekday' => 1, 'capacity' => 10])
-            ->setActionData(['room_id' => Room::firstWhere('name', 'Sora')->id, 'is_open' => false])
+            ->setActionData(['room_id' => Room::firstWhere('name', 'Ruang 2')->id, 'is_open' => false])
             ->callMountedAction()->assertHasNoActionErrors();
 
-        $this->assertSame(['Sora', false, 1], [$group->refresh()->room->name, $group->is_open, $group->weekday]);
+        $this->assertSame(['Ruang 2', false, 1], [$group->refresh()->room->name, $group->is_open, $group->weekday]);
     }
 
     public function test_only_an_empty_class_can_be_deleted(): void
@@ -201,14 +202,27 @@ class ClassSchedulePageTest extends TestCase
         $this->assertSame('18.00–19.30', $slot->refresh()->label());
     }
 
+    public function test_trial_session_may_overlap_until_a_schedule_really_clashes(): void
+    {
+        $slot = TimeSlot::where('for_trial', true)->where('starts_at', '16:00:00')->sole();
+        $page = $this->page(params: ['tab' => 'semester']);
+        $page->callAction('ubahSesi', ['starts_at' => '15:45', 'ends_at' => '16:45'], ['slot' => $slot->id])->assertHasNoActionErrors();
+
+        \App\Models\TrialSlot::factory()->create(['time_slot_id' => $slot->id]);
+        \App\Models\TrialSlot::factory()->create(['time_slot_id' => TimeSlot::where('starts_at', '14:30:00')->sole()->id]);
+        $page->unmountAction()->callAction('ubahSesi', ['starts_at' => '15:00', 'ends_at' => '16:00'], ['slot' => $slot->id])->assertHasActionErrors(['starts_at']);
+
+        $this->assertSame('15.45–16.45', $slot->refresh()->label());
+    }
+
     public function test_rooms_can_be_added_and_renamed(): void
     {
         $page = $this->page(params: ['tab' => 'semester']);
-        $page->callAction('ubahRuang', ['name' => 'Aurora'])->assertHasActionErrors(['name']);
-        $page->unmountAction()->callAction('ubahRuang', ['name' => 'Lab Robotik'], ['room' => Room::firstWhere('name', 'Nova')->id])->assertHasNoActionErrors();
+        $page->callAction('ubahRuang', ['name' => 'Ruang 1'])->assertHasActionErrors(['name']);
+        $page->unmountAction()->callAction('ubahRuang', ['name' => 'Lab Robotik'], ['room' => Room::firstWhere('name', 'Ruang 4')->id])->assertHasNoActionErrors();
         $page->callAction('ubahRuang', ['name' => 'Ruang 5'])->assertHasNoActionErrors();
 
-        $this->assertSame(['Aurora', 'Sora', 'Vortex', 'Lab Robotik', 'Ruang 5'], Room::orderBy('id')->pluck('name')->all());
+        $this->assertSame(['Ruang 1', 'Ruang 2', 'Ruang 3', 'Lab Robotik', 'Ruang 5'], Room::orderBy('id')->pluck('name')->all());
     }
 
     public function test_director_and_instructor_only_look(): void

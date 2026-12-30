@@ -90,6 +90,6 @@ class ClassChoiceController extends Controller
         return ClassGroup::with(['timeSlot', 'room', 'instructor', 'semester'])->withCount('seatedChoices')
             ->where('semester_id', Semester::current()?->id)->where('module_id', $module->id)
             ->where(fn ($q) => $q->where('is_open', true)->orWhere('id', $lead->classChoice?->class_group_id))
-            ->orderBy('weekday')->orderBy('time_slot_id')->get();
+            ->orderBy('weekday')->orderBy('room_id')->orderBy('time_slot_id')->get();
     }
 }

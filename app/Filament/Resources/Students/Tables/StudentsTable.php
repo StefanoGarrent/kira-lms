@@ -52,7 +52,7 @@ class StudentsTable
 
         return ClassGroup::with(['module', 'timeSlot', 'room'])->where('semester_id', Semester::current()?->id)
             ->when($user->hasRole(UserRole::Instructor), fn (Builder $q) => $q->where('instructor_id', $user->id))
-            ->orderBy('weekday')->orderBy('time_slot_id')->get()
+            ->orderBy('weekday')->orderBy('room_id')->orderBy('time_slot_id')->get()
             ->mapWithKeys(fn (ClassGroup $group) => [$group->id => "{$group->fullName()} · {$group->module->name}"])->all();
     }
 }

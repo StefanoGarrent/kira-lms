@@ -27,7 +27,7 @@
                     <div class="kira-choice-detail">
                         @if ($group)
                             <p><strong>{{ $group->name() }}</strong>, {{ $group->scheduleLabel() }}</p>
-                            <p class="text-sm text-[#0b3b38]/65">{{ $group->instructor->name }} &middot; Sisa {{ $group->seatsLeft() }} kursi</p>
+                            <p class="text-sm text-[#0b3b38]/65">{{ $group->instructorLabel() }} &middot; Sisa {{ $group->seatsLeft() }} kursi</p>
                         @else
                             <p>Menunggu kursi</p>
                             <p class="text-sm text-[#0b3b38]/65">Sejak {{ $choice->updated_at->locale('id')->translatedFormat('j F Y') }}</p>

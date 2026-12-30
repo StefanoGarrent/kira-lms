@@ -15,6 +15,8 @@ class TrialReport
 
         return view('reports.trial', [
             'trial' => $trial,
+            // Trial tanpa instruktur terjadwal: nama staf yang menilai.
+            'teacher' => $trial->slot->instructor?->name ?? $trial->assessor?->name ?? '-',
             // PNG transparan butuh ekstensi GD; tanpa GD kepala rapor memakai teks saja.
             'logo' => extension_loaded('gd')
                 ? 'data:image/png;base64,'.base64_encode((string) file_get_contents(public_path('images/kira-logo.png')))

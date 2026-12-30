@@ -76,9 +76,8 @@ class SaveClassGroup
 
     private function guardInstructor(ClassGroup $group): void
     {
-        $valid = User::whereKey($group->instructor_id)->where('role', UserRole::Instructor)->where('is_active', true)->exists();
-
-        if (! $valid && $group->isDirty('instructor_id')) {
+        if ($group->instructor_id !== null && $group->isDirty('instructor_id')
+            && ! User::whereKey($group->instructor_id)->where('role', UserRole::Instructor)->where('is_active', true)->exists()) {
             throw ValidationException::withMessages(['instructor_id' => 'Pilih akun instruktur yang aktif.']);
         }
     }
@@ -96,7 +95,7 @@ class SaveClassGroup
             ]);
         }
 
-        if ($clash = $sameTime->firstWhere('instructor_id', (int) $group->instructor_id)) {
+        if ($group->instructor_id !== null && $clash = $sameTime->firstWhere('instructor_id', (int) $group->instructor_id)) {
             throw ValidationException::withMessages([
                 'instructor_id' => "{$clash->instructor->name} sudah mengajar {$clash->module->name} pada {$clash->sessionLabel()}. Pilih instruktur atau sesi lain.",
             ]);

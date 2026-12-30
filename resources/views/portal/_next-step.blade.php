@@ -20,9 +20,9 @@
     @endunless
     <p class="mt-1 text-sm text-ink/70">
         @if ($class)
-            {{ $class->name() }} &middot; {{ $class->timeSlot->label() }} &middot; {{ $class->instructor->name }}
+            {{ $class->name() }} &middot; {{ $class->room->name }} &middot; {{ $class->timeSlot->label() }} &middot; {{ $class->instructorLabel() }}
         @elseif ($trialSlot)
-            {{ $trialSlot->timeSlot->label() }} &middot; {{ $trialSlot->room->name }} &middot; {{ $trialSlot->instructor->name }}
+            {{ $trialSlot->timeSlot->label() }} &middot; {{ $trialSlot->room->name }} &middot; {{ $trialSlot->instructorLabel() }}
         @elseif ($closed)
             {{ $step->classChoice?->status === \App\Enums\ChoiceStatus::Waitlisted ? 'Sudah di daftar tunggu. Admin akan menghubungi saat kelasnya dibuka.' : 'Masuk daftar tunggu supaya admin bisa menghubungi saat kelasnya dibuka.' }}
         @elseif ($step)

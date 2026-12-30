@@ -50,7 +50,7 @@
         <tr><th>Sekolah</th><td>{{ $lead->child_school }}</td></tr>
         <tr><th>Kelas di sekolah</th><td>{{ $lead->child_grade }}</td></tr>
         <tr><th>Tanggal trial</th><td>{{ $trial->slot->scheduleLabel() }}</td></tr>
-        <tr><th>Instruktur</th><td>{{ $trial->slot->instructor->name }}</td></tr>
+        <tr><th>Instruktur</th><td>{{ $teacher }}</td></tr>
     </table>
 
     <h2>Hasil penilaian</h2>
@@ -72,7 +72,7 @@
     <p class="placed">{{ $placed }}</p>
 
     <table class="plain sign" style="page-break-inside: avoid"><tr>
-        <td><div class="line">{{ $trial->slot->instructor->name }}<br><span class="muted small">Instruktur</span></div></td>
+        <td><div class="line">{{ $teacher }}<br><span class="muted small">Instruktur</span></div></td>
         <td><div class="line">&nbsp;<br><span class="muted small">Pengelola KIRA Academy</span></div></td>
     </tr></table>
 

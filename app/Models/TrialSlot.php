@@ -43,6 +43,12 @@ class TrialSlot extends Model
         return $this->belongsTo(User::class, 'instructor_id');
     }
 
+    /** Instruktur boleh ditentukan belakangan (Pak Andi, 30 Des 2026). */
+    public function instructorLabel(): string
+    {
+        return $this->instructor?->name ?? 'Instruktur menyusul';
+    }
+
     public function trials(): HasMany
     {
         return $this->hasMany(Trial::class);
@@ -96,6 +102,6 @@ class TrialSlot extends Model
 
     public function activityName(): string
     {
-        return 'jadwal trial '.$this->dateLabel().' '.lcfirst(TimeSlot::find($this->time_slot_id)?->name() ?? '');
+        return 'jadwal trial '.$this->dateLabel().' '.TimeSlot::find($this->time_slot_id)?->label();
     }
 }

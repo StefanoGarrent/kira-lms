@@ -1,6 +1,6 @@
 @php
     $module = $this->currentModule();
-    $names = $this->planClasses()->map(fn ($group) => $this->classLabel($group));
+    $names = $this->planDays()->map(fn ($group) => \App\Models\ClassGroup::dayLabel($group->weekday));
     $rows = $this->planRows();
     $canEdit = $this->canEditPlan();
     $last = collect($rows)->pluck('week')->filter(fn ($w) => $w?->updated_by)->sortByDesc('updated_at')->first();

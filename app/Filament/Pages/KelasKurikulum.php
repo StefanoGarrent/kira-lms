@@ -125,7 +125,17 @@ class KelasKurikulum extends Page
         return ClassGroup::with(['module', 'timeSlot', 'room', 'instructor'])->withCount('seatedChoices')
             ->where('semester_id', $this->semester?->id)->get()
             ->each(fn (ClassGroup $group) => $group->setRelation('semester', $this->semester))
-            ->sortBy([['weekday', 'asc'], ['timeSlot.number', 'asc']])->values();
+            ->sortBy([['weekday', 'asc'], ['room_id', 'asc'], ['timeSlot.number', 'asc']])->values();
+    }
+
+    /** Hari yang tampil di jadwal: yang punya nama kelas, ditambah hari lain bila ada kelasnya. @return Collection<int, Collection<int, ClassGroup>> */
+    public function days(): Collection
+    {
+        $groups = $this->groups->groupBy('weekday');
+
+        return collect(ClassGroup::DAYS)->keys()
+            ->filter(fn (int $day) => isset(ClassGroup::DAY_CLASSES[$day]) || $groups->has($day))
+            ->mapWithKeys(fn (int $day) => [$day => $groups->get($day, collect())]);
     }
 
     public function currentModule(): Module
@@ -204,13 +214,13 @@ class KelasKurikulum extends Page
             Grid::make(['default' => 1, 'sm' => 2])->schema([
                 Select::make('module_id')->label('Modul')->required()->disabled($fixed)
                     ->options($this->modules->filter(fn (Module $m) => $m->is_open || $m->id === $group?->module_id)->mapWithKeys(fn (Module $m) => [$m->id => "{$m->name} ({$m->level})"])),
-                Select::make('weekday')->label('Hari')->required()->disabled($fixed)->options(ClassGroup::DAYS),
+                Select::make('weekday')->label('Hari')->required()->disabled($fixed)->options(collect(ClassGroup::DAYS)->map(fn (string $name, int $day) => ClassGroup::dayLabel($day))),
                 Select::make('time_slot_id')->label('Sesi')->required()->disabled($fixed)
                     ->options($this->timeSlots->where('for_trial', false)->mapWithKeys(fn (TimeSlot $s) => [$s->id => "{$s->name()} · {$s->label()}"])),
                 Select::make('room_id')->label('Ruang')->required()->options(Room::orderBy('id')->pluck('name', 'id'))
-                    ->helperText('Nama kelas mengikuti ruang dan sesi, misalnya Sora 1.'),
-                Select::make('instructor_id')->label('Instruktur')->required()->options($teachers)
-                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat dulu di Kelola User.' : null),
+                    ->helperText('Nama kelas mengikuti hari, ruang, dan sesi, misalnya Sora 1 sesi 2.'),
+                Select::make('instructor_id')->label('Instruktur')->options($teachers)->placeholder('Menyusul')
+                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat di Kelola User.' : 'Boleh dikosongkan dulu.'),
                 TextInput::make('capacity')->label('Kapasitas')->integer()->minValue(1)->maxValue(50)->required(),
             ]),
             Toggle::make('is_open')->label('Bisa dipilih orang tua dan siswa'),
@@ -224,22 +234,13 @@ class KelasKurikulum extends Page
         return $this->semester !== null && app(WeeklyPlan::class)->canEdit(auth()->user(), $this->currentModule(), $this->semester);
     }
 
-    /** Nama kelas; ditambah hari bila ruang dan sesi yang sama dipakai di beberapa hari. */
-    public function classLabel(ClassGroup $group): string
+    /** Satu kelas per hari untuk modul yang dibuka; semua kelas di hari yang sama bertanggal sama. */
+    public function planDays(): Collection
     {
-        $same = $this->groups->filter(fn (ClassGroup $other) => $other->room_id === $group->room_id && $other->time_slot_id === $group->time_slot_id);
-
-        return $same->count() > 1 ? $group->fullName() : $group->name();
+        return $this->groups->where('module_id', $this->currentModule()->id)->unique('weekday')->values();
     }
 
-    /** Kelas modul yang sedang dibuka, berurutan menurut hari dan sesi. */
-    public function planClasses(): Collection
-    {
-        return $this->groups->where('module_id', $this->currentModule()->id)
-            ->sortBy([['weekday', 'asc'], ['timeSlot.number', 'asc']])->values();
-    }
-
-    /** @return list<array<string, mixed>> Pertemuan berurutan, dengan tanggal tiap kelas. */
+    /** @return list<array<string, mixed>> Pertemuan berurutan, dengan tanggal tiap hari kelas. */
     public function planRows(): array
     {
         if (! $this->semester) {
@@ -249,7 +250,7 @@ class KelasKurikulum extends Page
         $plan = app(WeeklyPlan::class);
         $weeks = $plan->for($this->semester, $this->currentModule());
         $locked = $weeks->mapWithKeys(fn (ModuleWeek $w) => [$w->meeting => $plan->isLocked($w)]);
-        $dates = $this->planClasses()->mapWithKeys(fn (ClassGroup $group) => [$this->classLabel($group) => $group->meetingDates()]);
+        $dates = $this->planDays()->mapWithKeys(fn (ClassGroup $group) => [ClassGroup::dayClass($group->weekday) => $group->meetingDates()]);
 
         return $weeks->map(function (ModuleWeek $week) use ($locked, $weeks, $dates) {
             $days = $dates->map(fn (Collection $all) => $all[$week->meeting - 1]->locale('id'));
@@ -329,8 +330,9 @@ class KelasKurikulum extends Page
     /** Kelas yang mundur karena tanggal ini. */
     public function movedBy(Holiday $holiday): string
     {
-        return $this->groups->where('weekday', $holiday->date->dayOfWeekIso)
-            ->sortBy('timeSlot.number')->map(fn (ClassGroup $group) => $this->classLabel($group))->join(', ', ' dan ');
+        $day = $holiday->date->dayOfWeekIso;
+
+        return $this->groups->contains('weekday', $day) ? ClassGroup::dayClass($day) : '';
     }
 
     /**
@@ -343,12 +345,12 @@ class KelasKurikulum extends Page
     {
         $label = fn (CarbonImmutable $day) => $day->locale('id')->translatedFormat('l, j F');
 
-        return $this->groups->sortBy([['weekday', 'asc'], ['timeSlot.number', 'asc']])->map(function (ClassGroup $group) use ($dates, $cancel, $label) {
+        return $this->groups->unique('weekday')->map(function (ClassGroup $group) use ($dates, $cancel, $label) {
             $before = $group->meetingDates()->last();
             $after = ($cancel ? $group->meetingDates(notOff: $dates) : $group->meetingDates(alsoOff: $dates))->last();
 
             return $before->equalTo($after) ? null
-                : "{$this->classLabel($group)}: pertemuan terakhir pindah dari {$label($before)} ke {$label($after)}.";
+                : ClassGroup::dayClass($group->weekday).": pertemuan terakhir pindah dari {$label($before)} ke {$label($after)}.";
         })->filter()->values()->all();
     }
 

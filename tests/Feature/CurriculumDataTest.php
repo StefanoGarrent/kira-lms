@@ -38,6 +38,6 @@ class CurriculumDataTest extends TestCase
     {
         (require database_path('migrations/2026_12_28_000003_fill_curriculum.php'))->up();
 
-        $this->assertSame([4, 3, 4, 1], [Module::count(), TimeSlot::count(), Room::count(), Semester::count()]);
+        $this->assertSame([4, 8, 4, 1], [Module::count(), TimeSlot::count(), Room::count(), Semester::count()]);
     }
 }

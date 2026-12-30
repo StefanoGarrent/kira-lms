@@ -105,7 +105,7 @@ class ActivityLogTest extends TestCase
         Holiday::add(CarbonImmutable::parse('2027-04-08'), null, 'Pelatihan');
 
         $all = $this->descriptions();
-        foreach (['Mengajukan trial untuk Rani Contoh', 'Menjadwalkan trial Rani Contoh', 'Menambah kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Mengubah kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Menghapus kelas Aurora 1 (Senin), AI Fantasy Zoo', 'Menambah libur Pelatihan, Kamis, 8 April 2027'] as $sentence) {
+        foreach (['Mengajukan trial untuk Rani Contoh', 'Menjadwalkan trial Rani Contoh', 'Menambah kelas Senin 1 sesi 1, AI Fantasy Zoo', 'Mengubah kelas Senin 1 sesi 1, AI Fantasy Zoo', 'Menghapus kelas Senin 1 sesi 1, AI Fantasy Zoo', 'Menambah libur Pelatihan, Kamis, 8 April 2027'] as $sentence) {
             $this->assertContains($sentence, $all);
         }
     }

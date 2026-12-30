@@ -34,7 +34,7 @@
             <h2 class="text-lg font-bold">Kelas</h2>
             @if ($class)
                 <dl class="mt-4 space-y-2.5">
-                    @foreach (['Kelas' => $class->name(), 'Modul' => $module, 'Jadwal' => $class->scheduleLabel(), 'Instruktur' => $class->instructor->name] as $label => $value)
+                    @foreach (['Kelas' => $class->name(), 'Modul' => $module, 'Jadwal' => $class->scheduleLabel(), 'Instruktur' => $class->instructorLabel()] as $label => $value)
                         <div class="flex justify-between gap-4"><dt class="text-ink/65">{{ $label }}</dt><dd class="min-w-0 text-right font-medium break-words">{{ $value }}</dd></div>
                     @endforeach
                 </dl>

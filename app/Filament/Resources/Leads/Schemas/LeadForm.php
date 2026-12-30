@@ -87,7 +87,7 @@ class LeadForm
                             ->required(fn (Get $get) => LeadSource::tryFrom((string) $get('source'))?->needsNote() ?? false),
                         TextInput::make('referral_code')
                             ->label('Kode referral')
-                            ->helperText('Kode dari sales, bila ada.')
+                            ->helperText('Kosongkan bila tidak ada.')
                             ->maxLength(30),
                     ]),
                 Section::make('Status')

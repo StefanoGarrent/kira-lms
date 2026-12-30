@@ -42,7 +42,7 @@
             <div class="{{ $card }}">
                 <h2 class="text-lg font-bold">Trial sudah dijadwalkan</h2>
                 <p class="mt-3 font-heading text-xl font-bold text-teal-dark">{{ $slot->scheduleLabel() }}</p>
-                <p class="mt-1 text-ink/70">{{ $slot->room->name }} &middot; {{ $slot->instructor->name }}</p>
+                <p class="mt-1 text-ink/70">{{ $slot->room->name }} &middot; {{ $slot->instructorLabel() }}</p>
                 <p class="mt-4 text-sm text-ink/70">Bila berhalangan hadir, kabari admin supaya bisa dijadwalkan ulang.</p>
             </div>
         @elseif ($status === TrialStatus::Assessed)
@@ -81,19 +81,27 @@
                         @csrf
                         <fieldset>
                             <legend class="sr-only">Pilih satu jadwal trial</legend>
-                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                @foreach ($slots as $option)
-                                    @php
-                                        $mine = $status === TrialStatus::Requested && $trial->trial_slot_id === $option->id;
-                                        $full = ! $mine && $option->seatsLeft() === 0;
-                                    @endphp
-                                    <label class="relative block rounded-2xl border-2 p-4 transition has-checked:border-teal has-checked:bg-[#f0fbf9] has-focus-visible:ring-4 has-focus-visible:ring-teal/30 {{ $full ? 'cursor-not-allowed border-teal/10 bg-ink/5 text-ink/60' : 'cursor-pointer border-teal/15 hover:border-teal/50' }}">
-                                        <input type="radio" name="trial_slot_id" value="{{ $option->id }}" required @checked($mine) @disabled($full) class="absolute top-4 right-4 h-5 w-5 accent-teal">
-                                        <span class="block pr-8 font-heading text-lg font-bold">{{ $option->dateLabel('l, j M') }}</span>
-                                        <span class="block">{{ $option->timeSlot->label() }}</span>
-                                        <span class="block text-sm break-words">{{ $option->instructor->name }}</span>
-                                        <span class="mt-2 inline-block rounded-full px-3 py-0.5 text-sm font-medium {{ $full ? 'bg-ink/10' : 'bg-[#dff4f1] text-[#00665f]' }}">{{ $mine ? 'Pilihan saat ini' : ($full ? 'Penuh' : 'Sisa ' . $option->seatsLeft() . ' tempat') }}</span>
-                                    </label>
+                            <div class="grid gap-4 lg:grid-cols-2">
+                                @foreach ($slots->groupBy(fn ($option) => $option->date->toDateString()) as $day)
+                                    <div class="rounded-2xl border border-teal/15 p-4">
+                                        <h3 class="font-heading text-lg font-bold">{{ $day->first()->dateLabel('l, j F') }}</h3>
+                                        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+                                            @foreach ($day as $option)
+                                                @php
+                                                    $mine = $status === TrialStatus::Requested && $trial->trial_slot_id === $option->id;
+                                                    $full = ! $mine && $option->seatsLeft() === 0;
+                                                @endphp
+                                                <label class="relative block rounded-xl border-2 px-1 py-3 text-center transition has-checked:border-teal has-checked:bg-[#dff4f1] has-focus-visible:ring-4 has-focus-visible:ring-teal/30 {{ $full ? 'cursor-not-allowed border-teal/10 bg-ink/5 text-ink/60' : 'cursor-pointer border-teal/15 hover:border-teal/50' }}">
+                                                    <input type="radio" name="trial_slot_id" value="{{ $option->id }}" required @checked($mine) @disabled($full) class="sr-only">
+                                                    <span class="block font-semibold whitespace-nowrap lg:text-sm">{{ $option->timeSlot->label() }}</span>
+                                                    @if ($option->instructor)
+                                                        <span class="block text-xs break-words text-ink/70">{{ $option->instructor->name }}</span>
+                                                    @endif
+                                                    <span class="mt-1 block text-xs {{ $full ? '' : 'text-[#00665f]' }}">{{ $mine ? 'Pilihan saat ini' : ($full ? 'Penuh' : 'Sisa ' . $option->seatsLeft() . ' tempat') }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
                                 @endforeach
                             </div>
                         </fieldset>

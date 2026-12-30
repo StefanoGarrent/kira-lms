@@ -17,7 +17,7 @@
                         @if ($tab === 'pengajuan')
                             @if ($trial->slot)
                                 <p>{{ $trial->slot->scheduleLabel() }}</p>
-                                <p class="text-sm text-[#0b3b38]/65">{{ $trial->slot->room->name }} &middot; {{ $trial->slot->instructor->name }} &middot; Sisa {{ $trial->slot->seatsLeft() }} tempat</p>
+                                <p class="text-sm text-[#0b3b38]/65">{{ $trial->slot->room->name }} &middot; {{ $trial->slot->instructorLabel() }} &middot; Sisa {{ $trial->slot->seatsLeft() }} tempat</p>
                             @else
                                 <p>Bisa {{ $trial->preferredDaysLabel() }}</p>
                                 <p class="text-sm break-words text-[#0b3b38]/65">{{ $trial->note ?: 'Tidak ada jadwal yang cocok' }}</p>
