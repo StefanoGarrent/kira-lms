@@ -201,6 +201,19 @@ class ClassSchedulePageTest extends TestCase
         $this->assertSame('18.00–19.30', $slot->refresh()->label());
     }
 
+    public function test_trial_session_may_overlap_until_a_schedule_really_clashes(): void
+    {
+        $slot = TimeSlot::where('for_trial', true)->where('starts_at', '16:00:00')->sole();
+        $page = $this->page(params: ['tab' => 'semester']);
+        $page->callAction('ubahSesi', ['starts_at' => '15:45', 'ends_at' => '16:45'], ['slot' => $slot->id])->assertHasNoActionErrors();
+
+        \App\Models\TrialSlot::factory()->create(['time_slot_id' => $slot->id]);
+        \App\Models\TrialSlot::factory()->create(['time_slot_id' => TimeSlot::where('starts_at', '14:30:00')->sole()->id]);
+        $page->unmountAction()->callAction('ubahSesi', ['starts_at' => '15:00', 'ends_at' => '16:00'], ['slot' => $slot->id])->assertHasActionErrors(['starts_at']);
+
+        $this->assertSame('15.45–16.45', $slot->refresh()->label());
+    }
+
     public function test_rooms_can_be_added_and_renamed(): void
     {
         $page = $this->page(params: ['tab' => 'semester']);

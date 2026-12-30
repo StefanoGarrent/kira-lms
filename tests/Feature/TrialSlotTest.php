@@ -66,7 +66,7 @@ class TrialSlotTest extends TestCase
         $first = TrialSlot::factory()->on('2026-12-30')->create();
 
         $this->assertSame(
-            ['room_id' => ['Aurora sudah dipakai trial pada 30 Desember sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Aurora sudah dipakai trial pada 30 Desember 15.30–17.00. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => $this->save($this->data('2026-12-30'))),
         );
         $this->assertArrayHasKey('instructor_id', $this->errorsFrom(fn () => $this->save($this->data('2026-12-30', [
@@ -95,7 +95,7 @@ class TrialSlotTest extends TestCase
         $data = ClassGroup::factory()->make()->only(['module_id', 'weekday', 'time_slot_id', 'room_id', 'instructor_id', 'capacity', 'is_open']);
 
         $this->assertSame(
-            ['room_id' => ['Aurora sudah dipakai trial pada 18 Januari sesi 1. Pilih ruang atau sesi lain.']],
+            ['room_id' => ['Aurora sudah dipakai trial pada 18 Januari 15.30–17.00. Pilih ruang atau sesi lain.']],
             $this->errorsFrom(fn () => app(SaveClassGroup::class)->handle($data)),
         );
         $this->assertTrue(app(SaveClassGroup::class)->handle([...$data, 'weekday' => 2])->exists);
@@ -104,13 +104,39 @@ class TrialSlotTest extends TestCase
         $this->assertTrue(app(SaveClassGroup::class)->handle($data)->exists, 'Trial sudah lewat');
     }
 
+    /** Sesi trial 14.30–15.30 dan 16.00–17.00 bersinggungan dengan sesi kelas 15.30–17.00. */
+    public function test_overlapping_hours_clash_even_in_another_session(): void
+    {
+        $at = fn (string $start) => ['time_slot_id' => TimeSlot::where('for_trial', true)->where('starts_at', $start)->sole()->id];
+        $first = TrialSlot::factory()->on('2027-01-06')->create();
+
+        $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-06', $at('16:00:00')))));
+        $this->assertArrayHasKey('instructor_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-06', [
+            ...$at('16:00:00'), 'room_id' => Room::firstWhere('name', 'Sora')->id, 'instructor_id' => $first->instructor_id,
+        ]))));
+        $this->assertTrue($this->save($this->data('2027-01-06', $at('14:30:00')))->exists, 'Selesai tepat saat sesi lain mulai');
+
+        ClassGroup::factory()->create(); // Senin 15.30, Aurora
+        $this->assertArrayHasKey('room_id', $this->errorsFrom(fn () => $this->save($this->data('2027-01-18', $at('16:00:00')))));
+    }
+
+    public function test_instructor_can_follow_later(): void
+    {
+        $slot = $this->save($this->data('2027-01-06', ['instructor_id' => null]));
+        $this->assertSame('Instruktur menyusul', $slot->instructorLabel());
+        $this->assertTrue($this->save($this->data('2027-01-06', ['instructor_id' => null, 'room_id' => Room::firstWhere('name', 'Sora')->id]))->exists);
+
+        $teacher = User::factory()->create(['role' => UserRole::Instructor, 'name' => 'Pak Guru']);
+        $this->assertSame('Pak Guru', $this->save(['instructor_id' => $teacher->id], $slot)->instructorLabel());
+    }
+
     public function test_past_dates_and_holidays_are_rejected_but_sundays_are_fine(): void
     {
         $this->assertArrayHasKey('date', $this->errorsFrom(fn () => $this->save($this->data('2026-12-26'))));
         $this->assertSame(['date' => ['Tanggal ini libur (Isra Mikraj).']], $this->errorsFrom(fn () => $this->save($this->data('2027-01-05'))));
 
         $sunday = $this->save($this->data('2027-01-10', ['time_slot_id' => TimeSlot::firstWhere('for_trial', true)->id]));
-        $this->assertSame('Minggu, 10 Januari 2027, 11.00–12.30', $sunday->scheduleLabel());
+        $this->assertSame('Minggu, 10 Januari 2027, 09.00–10.00', $sunday->scheduleLabel());
         $this->travelTo('2026-12-28 15:31');
         $this->assertArrayHasKey('date', $this->errorsFrom(fn () => $this->save($this->data('2026-12-28'))));
     }

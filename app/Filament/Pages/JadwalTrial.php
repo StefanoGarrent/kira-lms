@@ -118,7 +118,7 @@ class JadwalTrial extends Page
         return $this->upcomingSlots()->with([
             'timeSlot', 'room', 'instructor',
             'trials' => fn ($q) => $q->whereHas('lead')->whereNot('status', TrialStatus::Rejected)->with('lead'),
-        ])->withCount('seatedTrials')->orderBy('date')->orderBy('time_slot_id')->get();
+        ])->withCount('seatedTrials')->get()->sortBy(fn (TrialSlot $slot) => $slot->startsAt())->values();
     }
 
     protected function getHeaderActions(): array
@@ -198,7 +198,7 @@ class JadwalTrial extends Page
     {
         return $this->upcomingSlots()->with(['timeSlot', 'room'])->withCount('seatedTrials')
             ->when($trial->trial_slot_id, fn (Builder $q, $id) => $q->whereKeyNot($id))
-            ->orderBy('date')->orderBy('time_slot_id')->get()
+            ->get()->sortBy(fn (TrialSlot $slot) => $slot->startsAt())
             ->filter(fn (TrialSlot $slot) => $slot->seatsLeft() > 0 && $slot->startsAt()->isFuture())
             ->mapWithKeys(fn (TrialSlot $slot) => [$slot->id => "{$slot->scheduleLabel()} · {$slot->room->name} · sisa {$slot->seatsLeft()} tempat"])->all();
     }
@@ -263,10 +263,10 @@ class JadwalTrial extends Page
             Grid::make(['default' => 1, 'sm' => 2])->schema([
                 DatePicker::make('date')->label('Tanggal')->required()->disabled($fixed),
                 Select::make('time_slot_id')->label('Sesi')->required()->disabled($fixed)
-                    ->options(TimeSlot::orderBy('number')->get()->mapWithKeys(fn (TimeSlot $s) => [$s->id => "{$s->name()} · {$s->label()}"])),
+                    ->options(TimeSlot::orderBy('starts_at')->get()->mapWithKeys(fn (TimeSlot $s) => [$s->id => "{$s->name()} · {$s->label()}"])),
                 Select::make('room_id')->label('Ruang')->required()->options(Room::orderBy('id')->pluck('name', 'id')),
-                Select::make('instructor_id')->label('Instruktur')->required()->options($teachers)
-                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat dulu di Kelola User.' : null),
+                Select::make('instructor_id')->label('Instruktur')->options($teachers)->placeholder('Menyusul')
+                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat di Kelola User.' : 'Boleh dikosongkan dulu.'),
                 TextInput::make('capacity')->label('Kapasitas')->integer()->minValue(1)->maxValue(50)->required(),
             ]),
             Toggle::make('is_open')->label('Bisa dipilih orang tua dan siswa'),

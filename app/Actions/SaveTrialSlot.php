@@ -82,7 +82,7 @@ class SaveTrialSlot
 
     private function guardInstructor(TrialSlot $slot): void
     {
-        if ($slot->isDirty('instructor_id')
+        if ($slot->instructor_id !== null && $slot->isDirty('instructor_id')
             && ! User::whereKey($slot->instructor_id)->where('role', UserRole::Instructor)->where('is_active', true)->exists()) {
             throw ValidationException::withMessages(['instructor_id' => 'Pilih akun instruktur yang aktif.']);
         }

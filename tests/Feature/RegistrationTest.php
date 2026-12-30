@@ -65,7 +65,7 @@ class RegistrationTest extends TestCase
     /** Tambahan Pak Andi, 30 Des 2026: kode dari sales, boleh kosong. */
     public function test_form_offers_an_optional_referral_code(): void
     {
-        $html = $this->get('/daftar/formulir')->assertOk()->assertSee('Kode referral (opsional)')->getContent();
+        $html = $this->get('/daftar/formulir')->assertOk()->assertSee('Kode referral (opsional)')->assertDontSee('sales', false)->getContent();
 
         $this->assertMatchesRegularExpression('/<input[^>]*name="referral_code"[^>]*>/', $html);
         $this->assertDoesNotMatchRegularExpression('/<input[^>]*name="referral_code"[^>]*\srequired/', $html);

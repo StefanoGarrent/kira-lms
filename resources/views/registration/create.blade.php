@@ -100,8 +100,8 @@
                 </div>
             </fieldset>
 
-            <x-field name="referral_code" label="Kode referral (opsional)" icon="ticket" :required="false" maxlength="30" placeholder="SALES01"
-                     autocomplete="off" autocapitalize="characters" hint="Isi bila Anda mendapat kode dari sales KIRA. Kosongkan bila tidak ada." />
+            <x-field name="referral_code" label="Kode referral (opsional)" icon="ticket" :required="false" maxlength="30" placeholder="Masukkan kode"
+                     autocomplete="off" autocapitalize="characters" hint="Isi bila Anda punya kode referral. Kosongkan bila tidak ada." />
         </x-form-card>
 
         <x-form-card id="persetujuan" title="Persetujuan" icon="shield-check">

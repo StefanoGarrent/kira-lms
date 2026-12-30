@@ -22,7 +22,7 @@
         @if ($class)
             {{ $class->name() }} &middot; {{ $class->timeSlot->label() }} &middot; {{ $class->instructor->name }}
         @elseif ($trialSlot)
-            {{ $trialSlot->timeSlot->label() }} &middot; {{ $trialSlot->room->name }} &middot; {{ $trialSlot->instructor->name }}
+            {{ $trialSlot->timeSlot->label() }} &middot; {{ $trialSlot->room->name }} &middot; {{ $trialSlot->instructorLabel() }}
         @elseif ($closed)
             {{ $step->classChoice?->status === \App\Enums\ChoiceStatus::Waitlisted ? 'Sudah di daftar tunggu. Admin akan menghubungi saat kelasnya dibuka.' : 'Masuk daftar tunggu supaya admin bisa menghubungi saat kelasnya dibuka.' }}
         @elseif ($step)

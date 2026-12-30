@@ -9,7 +9,7 @@
             <section wire:key="nilai-{{ $slot->id }}" class="kira-card rounded-[1.25rem] bg-white px-4 sm:px-5">
                 <div class="border-b border-[#e6f1ef] py-4">
                     <h2 class="text-base font-bold" style="font-family: Montserrat, sans-serif">{{ $slot->dateLabel() }}</h2>
-                    <p class="text-sm text-[#0b3b38]/65">{{ $slot->timeSlot->label() }} &middot; {{ $slot->room->name }} &middot; {{ $slot->instructor->name }}</p>
+                    <p class="text-sm text-[#0b3b38]/65">{{ $slot->timeSlot->label() }} &middot; {{ $slot->room->name }} &middot; {{ $slot->instructorLabel() }}</p>
                 </div>
                 <ul class="divide-y divide-[#e6f1ef]">
                     @foreach ($trials as $trial)

@@ -81,7 +81,6 @@ class TrialController extends Controller
         return TrialSlot::with(['timeSlot', 'instructor'])->withCount('seatedTrials')
             ->whereDate('date', '>=', today())
             ->where(fn ($q) => $q->where('is_open', true)->orWhere('id', $current))
-            ->orderBy('date')->orderBy('time_slot_id')->get()
-            ->filter(fn (TrialSlot $slot) => $slot->startsAt()->isFuture())->values();
+            ->get()->filter(fn (TrialSlot $slot) => $slot->startsAt()->isFuture())->sortBy(fn (TrialSlot $slot) => $slot->startsAt())->values();
     }
 }

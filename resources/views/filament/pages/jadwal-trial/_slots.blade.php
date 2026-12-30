@@ -4,7 +4,7 @@
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <h2 class="text-base font-bold" style="font-family: Montserrat, sans-serif">{{ $slot->dateLabel() }}</h2>
-                    <p class="text-sm break-words text-[#0b3b38]/65">{{ $slot->timeSlot->label() }} &middot; {{ $slot->room->name }} &middot; {{ $slot->instructor->name }}</p>
+                    <p class="text-sm break-words text-[#0b3b38]/65">{{ $slot->timeSlot->label() }} &middot; {{ $slot->room->name }} &middot; {{ $slot->instructorLabel() }}</p>
                 </div>
                 <span class="shrink-0 rounded-full px-3 py-1 text-xs font-medium {{ $slot->seatsLeft() === 0 ? 'bg-[#fff1e0] text-[#8f4c00]' : 'bg-[#dff4f1] text-[#00665f]' }}">{{ $slot->seatsTaken() }} dari {{ $slot->capacity }}</span>
             </div>
