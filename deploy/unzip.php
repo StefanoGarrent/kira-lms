@@ -44,6 +44,10 @@ if ($zip->open($zipPath) !== true) {
 }
 
 $files = $zip->numFiles;
+$released = [];
+for ($i = 0; $i < $files; $i++) {
+    $released[$zip->getNameIndex($i)] = true;
+}
 $extracted = $zip->extractTo($root);
 $zip->close();
 
@@ -55,6 +59,25 @@ if (! $extracted) {
 
 @unlink($zipPath);
 
+// File PHP yang sudah tidak ada di rilis ini dihapus. Zip hanya menimpa, jadi tanpa langkah ini halaman yang
+// sudah dihapus dari kode tetap ditemukan Filament (30 Des 2026: Siswa.php lama membuat /panel error 500).
+// Hanya folder kode yang memang ada di rilis; .env, storage, public, dan vendor tidak disentuh.
+$removed = 0;
+foreach (['app', 'config', 'database', 'resources', 'routes'] as $folder) {
+    $inRelease = array_filter(array_keys($released), fn (string $name): bool => str_starts_with($name, $folder.'/') && str_ends_with($name, '.php'));
+    if ($inRelease === [] || ! is_dir($root.'/'.$folder)) {
+        continue;
+    }
+
+    $found = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$folder, FilesystemIterator::SKIP_DOTS));
+    foreach (iterator_to_array($found, false) as $file) {
+        $name = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+        if ($file->isFile() && str_ends_with($name, '.php') && ! isset($released[$name]) && @unlink($file->getPathname())) {
+            $removed++;
+        }
+    }
+}
+
 // Cache kompilasi rilis lama dibuang; Laravel membuatnya ulang.
 foreach (glob($root.'/bootstrap/cache/*.php') ?: [] as $cached) {
     @unlink($cached);
@@ -62,4 +85,4 @@ foreach (glob($root.'/bootstrap/cache/*.php') ?: [] as $cached) {
 
 @unlink(__FILE__);
 
-echo json_encode(['ok' => true, 'files' => $files]);
+echo json_encode(['ok' => true, 'files' => $files, 'removed' => $removed]);
