@@ -219,8 +219,8 @@ class KelasKurikulum extends Page
                     ->options($this->timeSlots->where('for_trial', false)->mapWithKeys(fn (TimeSlot $s) => [$s->id => "{$s->name()} · {$s->label()}"])),
                 Select::make('room_id')->label('Ruang')->required()->options(Room::orderBy('id')->pluck('name', 'id'))
                     ->helperText('Nama kelas mengikuti hari, ruang, dan sesi, misalnya Sora 1 sesi 2.'),
-                Select::make('instructor_id')->label('Instruktur')->required()->options($teachers)
-                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat dulu di Kelola User.' : null),
+                Select::make('instructor_id')->label('Instruktur')->options($teachers)->placeholder('Menyusul')
+                    ->helperText($teachers->isEmpty() ? 'Belum ada akun instruktur. Buat di Kelola User.' : 'Boleh dikosongkan dulu.'),
                 TextInput::make('capacity')->label('Kapasitas')->integer()->minValue(1)->maxValue(50)->required(),
             ]),
             Toggle::make('is_open')->label('Bisa dipilih orang tua dan siswa'),

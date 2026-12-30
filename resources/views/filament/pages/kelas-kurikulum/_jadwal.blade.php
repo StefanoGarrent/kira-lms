@@ -20,7 +20,7 @@
                     <span class="block text-base font-bold" style="font-family: Montserrat, sans-serif">{{ $group->name() }}</span>
                     <span class="block">{{ $group->timeSlot->label() }}</span>
                     <span class="block">{{ $group->module->name }} &middot; {{ $group->module->level }}</span>
-                    <span class="block break-words">{{ $group->instructor->name }}</span>
+                    <span class="block break-words">{{ $group->instructorLabel() }}</span>
                     <span class="block">{{ $full ? 'Penuh, ' : '' }}{{ $taken }} dari {{ $group->capacity }} kursi</span>
                     <span aria-hidden="true" class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/80">
                         <span class="block h-full rounded-full {{ $full ? 'bg-[#ff8a00]' : 'bg-[#009b91]' }}" style="width: {{ min(100, round($taken / $group->capacity * 100)) }}%"></span>

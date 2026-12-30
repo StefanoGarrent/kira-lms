@@ -59,6 +59,12 @@ class ClassGroup extends Model
         return $this->belongsTo(User::class, 'instructor_id');
     }
 
+    /** Instruktur boleh ditentukan belakangan (Pak Andi, 30 Des 2026). */
+    public function instructorLabel(): string
+    {
+        return $this->instructor?->name ?? 'Instruktur menyusul';
+    }
+
     public function choices(): HasMany
     {
         return $this->hasMany(ClassChoice::class);

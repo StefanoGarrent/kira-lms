@@ -29,7 +29,7 @@ class StudentInfolist
                     TextEntry::make('modul')->label('Modul')->state(fn (Student $record) => $class($record)?->module->name)->placeholder('Tidak ada'),
                     TextEntry::make('jadwal')->label('Jadwal')->state(fn (Student $record) => $class($record)?->scheduleLabel())->placeholder('Tidak ada'),
                     TextEntry::make('ruang')->label('Ruang')->state(fn (Student $record) => $class($record)?->room->name)->placeholder('Tidak ada'),
-                    TextEntry::make('instruktur')->label('Instruktur')->state(fn (Student $record) => $class($record)?->instructor->name)->placeholder('Tidak ada'),
+                    TextEntry::make('instruktur')->label('Instruktur')->state(fn (Student $record) => $class($record)?->instructorLabel())->placeholder('Tidak ada'),
                     TextEntry::make('berikutnya')->label('Pertemuan berikutnya')
                         ->state(fn (Student $record) => $record->lead->nextMeeting()?->translatedFormat('l, j F Y'))->placeholder('Tidak ada'),
                     TextEntry::make('last_class')->label('Kelas terakhir')->visible(fn (Student $record) => filled($record->last_class)),

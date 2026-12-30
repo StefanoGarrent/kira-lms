@@ -88,7 +88,7 @@
                                            class="absolute top-4 right-4 h-5 w-5 accent-teal">
                                     <span class="block pr-8 font-heading text-lg font-bold">{{ $group->name() }}</span>
                                     <span class="block">{{ $group->scheduleLabel() }}</span>
-                                    <span class="block text-sm break-words">{{ $group->instructor->name }} &middot; mulai {{ $group->meetingAt(1)->locale('id')->translatedFormat('j M') }}</span>
+                                    <span class="block text-sm break-words">{{ $group->instructorLabel() }} &middot; mulai {{ $group->meetingAt(1)->locale('id')->translatedFormat('j M') }}</span>
                                     <span class="mt-2 inline-block rounded-full px-3 py-0.5 text-sm font-medium {{ $closed ? 'bg-ink/10' : 'bg-[#dff4f1] text-[#00665f]' }}">{{ $mine ? 'Pilihan saat ini' : ($closed ? 'Penuh' : 'Sisa ' . $group->seatsLeft() . ' kursi') }}</span>
                                 </label>
                             @endforeach
