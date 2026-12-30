@@ -16,6 +16,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -47,6 +48,8 @@ class StaffPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
+            // Isi halaman selebar ruang yang ada, tidak dibatasi 80rem bawaan Filament (30 Des 2026).
+            ->maxContentWidth(Width::Full)
             // Bilah atas (mockup Dasbor, 22 Des 2026): lonceng calon siswa menunggu, nama + peran, avatar oranye lokal.
             ->defaultAvatarProvider(KiraAvatarProvider::class)
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.topbar.bell-and-profile'))
