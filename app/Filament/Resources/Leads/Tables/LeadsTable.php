@@ -53,11 +53,6 @@ class LeadsTable
                             PhoneNumber::searchFragment($search),
                             fn (Builder $q, string $fragment) => $q->orWhere('parent_whatsapp', 'like', "%{$fragment}%"),
                         )),
-                TextColumn::make('referral_code')
-                    ->label('Kode referral')
-                    ->placeholder('-')
-                    ->searchable()
-                    ->toggleable(),
                 TextColumn::make('source')
                     ->label('Kanal')
                     ->formatStateUsing(fn (LeadSource $state) => $state->label())
@@ -65,6 +60,9 @@ class LeadsTable
                 TextColumn::make('created_at')
                     ->label('Tgl daftar')
                     ->date('d M Y')
+                    // Baris kedua, bukan kolom sendiri, supaya tombol aksi tetap muat di laptop.
+                    ->description(fn (Lead $record) => $record->referral_code ? 'Referral '.$record->referral_code : null)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->orWhere('referral_code', 'like', "%{$search}%"))
                     ->tooltip(fn (Lead $record) => $record->created_at->locale('id')->translatedFormat('d M Y H:i'))
                     ->sortable(),
             ])

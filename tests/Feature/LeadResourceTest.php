@@ -55,8 +55,8 @@ class LeadResourceTest extends TestCase
         $other = Lead::factory()->create();
 
         Livewire::test(ListLeads::class)
-            ->assertTableColumnVisible('referral_code')
-            ->assertTableColumnStateSet('referral_code', 'SALES01', $match)
+            ->assertTableColumnHasDescription('created_at', 'Referral SALES01', $match)
+            ->assertTableColumnDoesNotHaveDescription('created_at', 'Referral', $other)
             ->searchTable('sales01')
             ->assertCanSeeTableRecords([$match])
             ->assertCanNotSeeTableRecords([$other]);
